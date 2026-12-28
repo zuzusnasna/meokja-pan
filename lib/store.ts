@@ -29,11 +29,13 @@ interface Shelf {
   count: number
   muted: boolean
   fast: boolean
+  /** 놀이 설명서를 본 적이 있는지 */
+  guide: boolean
   treats: Treat[]
 }
 
 /** 저장 모양이 바뀌면 숫자를 올린다. 예전 모양은 읽지 않는다. */
-const keyOf = (name: string) => `meokja-pan:1:${name}`
+export const keyOf = (name: string) => `meokja-pan:1:${name}`
 
 export function load<K extends keyof Shelf>(name: K): Shelf[K] | null {
   try {

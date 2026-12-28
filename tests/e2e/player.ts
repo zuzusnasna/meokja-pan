@@ -36,3 +36,16 @@ interface Saved {
 
 /** 브라우저에 저장된 두던 판 */
 export const savedGame = (page: Page) => page.evaluate(() => JSON.parse(localStorage.getItem('meokja-pan:1:game') ?? 'null') as Saved | null)
+
+/** 화면은 먼저 보이고 스크립트는 붙잡혀 있는 느린 휴대폰. 돌려주는 함수를 부르면 스크립트가 켜진다. */
+export async function slowPhone(page: Page, path: string) {
+  let release = () => {}
+  const held = new Promise<void>((ok) => (release = ok))
+  await page.route('**/_next/static/**/*.js*', async (route) => {
+    await held
+    await route.continue()
+  })
+  await page.goto(path, { waitUntil: 'commit' })
+  await expect(page.getByRole('button', { name: '판 벌이기' })).toBeVisible()
+  return release
+}

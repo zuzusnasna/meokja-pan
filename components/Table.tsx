@@ -14,8 +14,9 @@ import { Board, type Mark } from './Board'
 import { CellDialog } from './CellDialog'
 import { Dice } from './Dice'
 import type { FigureKind } from './Figure'
+import { Guide, openGuide } from './Guide'
 import { Logo, MenuSwitch, RegionPicker, type RegionLink } from './Header'
-import { Close, Fast, SoundOff, SoundOn } from './icons'
+import { Close, Fast, Help, SoundOff, SoundOn } from './icons'
 import { Panel } from './Panel'
 import { Pieces, type PieceView } from './Pieces'
 import { SayCard } from './SayCard'
@@ -58,6 +59,7 @@ export function Table({ headline, region, regions, menu, week: firstWeek, shops:
   const [other, setOther] = useState<SavedGame | null>(null)
   const played = useRef({ week: firstWeek, deal: 1 })
   const root = useRef<HTMLElement>(null)
+  const guide = useRef<HTMLDialogElement>(null)
 
   const { view, start, stop, act, skip, fast, setFast } = useGame((game) => {
     save('game', { region: region.slug, nick: region.nick, menu, ...played.current, game, at: Date.now() })
@@ -68,7 +70,7 @@ export function Table({ headline, region, regions, menu, week: firstWeek, shops:
     const n = Number(query.get('deal'))
     if (Number.isInteger(n) && n > 1 && n < 1000) setDeal(n)
     // 스크립트가 켜지기 전에 고르고 적은 것이 있으면 저장해 둔 것보다 먼저다
-    const early = asked(new FormData(root.current?.querySelector('form') ?? undefined))
+    const early = asked(new FormData(root.current?.querySelector<HTMLInputElement>('[name=count]')?.form ?? undefined))
     setNames((load('names') ?? ['', '', '', '']).map((name, i) => early.names[i] || name))
     setCount(early.count > 1 ? early.count : (load('count') ?? 1))
     const quiet = load('muted') ?? false
@@ -150,6 +152,7 @@ export function Table({ headline, region, regions, menu, week: firstWeek, shops:
 
   return (
     <section ref={root} style={stageVars} className={`${styles.table} ${styles[phase] ?? ''}`} aria-label={`${region.nick} 먹자판`} data-phase={phase}>
+      <Guide ref={guide} shop={firstShops[firstShops.length - 2]!} />
       <header className={styles.top}>
         <Logo small={view !== null} />
         {view === null ? (
@@ -159,6 +162,9 @@ export function Table({ headline, region, regions, menu, week: firstWeek, shops:
           </div>
         ) : (
           <div className={styles.tools}>
+            <button type="button" onClick={() => openGuide(guide)} aria-label="노는 법">
+              <Help />
+            </button>
             <button type="button" onClick={toggleFast} aria-pressed={fast} aria-label="빠르게 보기">
               <Fast />
             </button>
@@ -217,6 +223,7 @@ export function Table({ headline, region, regions, menu, week: firstWeek, shops:
               onName={(i, name) => keepNames((n, j) => (j === i ? name : n))}
               onCount={keepCount}
               onDeal={redeal}
+              onGuide={() => openGuide(guide)}
               onStart={begin}
             />
           ) : (

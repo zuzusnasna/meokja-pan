@@ -15,6 +15,8 @@ export default defineConfig({
     timezoneId: 'Asia/Seoul',
     trace: 'retain-on-failure',
     contextOptions: { reducedMotion: 'reduce' },
+    // 처음 온 사람에게 열리는 놀이 설명서는 이미 읽은 것으로 시작한다. 설명서는 guide.spec.ts가 본다
+    storageState: { cookies: [], origins: [{ origin: `http://localhost:${PORT}`, localStorage: [{ name: 'meokja-pan:1:guide', value: 'true' }] }] },
     launchOptions: { env: { ...(process.env as Record<string, string>), LANG: 'C.UTF-8' } },
   },
   projects: [

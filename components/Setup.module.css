@@ -124,7 +124,7 @@
 }
 
 .note {
-  margin: 14px 0 4px;
+  margin: 0 0 4px;
   color: var(--ink-soft);
   font-size: 13px;
   text-align: center;
@@ -169,6 +169,17 @@
   transform: translateY(4px);
 }
 
+.guide {
+  display: block;
+  margin: 8px auto 0;
+  padding: 0 14px;
+  background: none;
+  border: 0;
+  font: 400 17px/44px var(--jua);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
 @media (min-width: 900px) {
   .setup {
     padding: 22px 22px 20px;
@@ -194,6 +205,11 @@
 
   .buttons button {
     height: 64px;
+  }
+
+  .guide {
+    margin-top: 10px;
+    line-height: 32px;
   }
 
   .go {

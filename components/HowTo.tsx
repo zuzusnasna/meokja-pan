@@ -5,7 +5,7 @@ import styles from './HowTo.module.css'
 import { Bill } from './Things'
 
 /** 멈춰 있는 주사위 그림. 판 위에서 굴러가는 것과 같은 모양이다. */
-const Die = () => (
+export const Die = () => (
   <svg viewBox="0 0 120 120" className={styles.die} aria-hidden="true">
     <path d="M30 78L62 112L112 100L96 66Z" fill="rgb(43 29 20 / .25)" />
     <path
@@ -27,6 +27,21 @@ const Die = () => (
       <ellipse cx={73} cy={84} rx={4.5} ry={3} transform="rotate(-17 73 84)" />
     </g>
   </svg>
+)
+
+/** 지장을 찍은 각서 그림 */
+export const PledgeSlip = () => (
+  <div className={styles.pledge}>
+    <b>각 서</b>
+    <i />
+    <i />
+    <i />
+    <svg viewBox="0 0 100 124" aria-hidden="true">
+      {fingerprint('먹자판').map((d, i) => (
+        <path key={i} d={d} />
+      ))}
+    </svg>
+  </div>
 )
 
 export function HowTo({ shop }: { shop: Shop }) {
@@ -62,17 +77,7 @@ export function HowTo({ shop }: { shop: Shop }) {
           </li>
           <li>
             <div className={styles.art}>
-              <div className={styles.pledge}>
-                <b>각 서</b>
-                <i />
-                <i />
-                <i />
-                <svg viewBox="0 0 100 124" aria-hidden="true">
-                  {fingerprint('먹자판').map((d, i) => (
-                    <path key={i} d={d} />
-                  ))}
-                </svg>
-              </div>
+              <PledgeSlip />
             </div>
             <h3>1등이 고르고, 꼴찌가 지장을 찍습니다</h3>
             <p>1등은 자기 가게 가운데 오늘 갈 집을 고릅니다. 각서를 단체방에 보내고 지도를 켜고 나가면 됩니다.</p>

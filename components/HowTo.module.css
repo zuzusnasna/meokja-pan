@@ -1,4 +1,6 @@
+/* 판의 그림자가 이 위로 번지지 않게 앞에 놓는다 */
 .band {
+  position: relative;
   color: var(--ink);
   background: var(--yellow);
   border-block: 3px solid var(--ink);

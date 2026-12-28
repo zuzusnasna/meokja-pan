@@ -17,12 +17,13 @@ interface Props {
   onName: (seat: number, name: string) => void
   onCount: (count: number) => void
   onDeal: (deal: number) => void
+  onGuide: () => void
   onStart: (form: FormData) => void
 }
 
 const COUNTS = ['혼자', '둘', '셋', '넷']
 
-export function Setup({ rivals, names, count, deal, other, onName, onCount, onDeal, onStart }: Props) {
+export function Setup({ rivals, names, count, deal, other, onName, onCount, onDeal, onGuide, onStart }: Props) {
   return (
     <form
       className={styles.setup}
@@ -76,6 +77,9 @@ export function Setup({ rivals, names, count, deal, other, onName, onCount, onDe
           다른 가게로
         </button>
       </div>
+      <button type="button" className={styles.guide} onClick={onGuide}>
+        노는 법
+      </button>
       {count < 4 && <p className={styles.note}>빈자리에는 AI가 앉습니다. AI는 자기가 추천한 집에만 돈을 겁니다.</p>}
       {other && (
         <p className={styles.note}>

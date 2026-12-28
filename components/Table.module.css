@@ -58,13 +58,11 @@
   color: var(--cream);
   background: none;
   border: 0;
-  opacity: 0.5;
 }
 
-.tools button[aria-pressed='true'],
-.tools button:last-child,
-.tools button:hover {
-  opacity: 1;
+/* 꺼 둔 것만 흐리게 */
+.tools button[aria-pressed='false']:not(:hover) {
+  opacity: 0.5;
 }
 
 .felt {
@@ -213,7 +211,7 @@
   }
 
   .glass {
-    right: calc(50% - var(--side) / 2 - 262px);
+    right: max(10px, calc(50% - var(--side) / 2 - 322px));
     bottom: -4px;
     width: 92px;
   }

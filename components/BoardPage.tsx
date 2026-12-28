@@ -31,6 +31,7 @@ export async function BoardPage({ region, menu, home = false }: { region: Region
         shops={shops}
         models={models}
       />
+      <HowTo shop={shops[shops.length - 2]!} />
       <FirstPicks
         region={region}
         menu={menu}
@@ -39,7 +40,6 @@ export async function BoardPage({ region, menu, home = false }: { region: Region
         week={week}
         spread={week === archive.week ? spreadOf(Object.values(archive.firsts).map((f) => f[menu])) : null}
       />
-      <HowTo shop={shops[shops.length - 2]!} />
       <DataStory region={region} menu={menu} shops={shops} models={models} week={week} />
       <Streets region={region} menu={menu} shops={shops} models={models} week={week} />
       <RegionIndex current={home ? null : region.slug} menu={menu} />

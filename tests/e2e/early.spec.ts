@@ -1,17 +1,5 @@
-import { expect, test, type Page } from '@playwright/test'
-
-/** 화면은 먼저 보이고 스크립트는 붙잡혀 있는 느린 휴대폰. 돌려주는 함수를 부르면 스크립트가 켜진다. */
-async function slowPhone(page: Page, path: string) {
-  let release = () => {}
-  const held = new Promise<void>((ok) => (release = ok))
-  await page.route('**/_next/static/**/*.js*', async (route) => {
-    await held
-    await route.continue()
-  })
-  await page.goto(path, { waitUntil: 'commit' })
-  await expect(page.getByRole('button', { name: '판 벌이기' })).toBeVisible()
-  return release
-}
+import { expect, test } from '@playwright/test'
+import { slowPhone } from './player'
 
 test('스크립트가 켜지기 전에 고른 인원과 적은 이름이 그대로 남는다', async ({ page }) => {
   const wake = await slowPhone(page, '/seoul-mapo')
@@ -31,7 +19,7 @@ test('스크립트가 켜지기 전에 누른 판 벌이기도 고른 인원으�
   wake()
   await expect(page.locator('[data-phase]')).toHaveAttribute('data-phase', 'play')
   // 앉는 순서는 섞는다. 두 사람과 AI 둘이 앉았는지만 본다
-  const seats = page.locator('[data-phase] ol > li b')
+  const seats = page.getByRole('list', { name: '참가자와 남은 돈' }).locator('b')
   await expect(seats).toHaveCount(4)
   expect(await seats.allInnerTexts()).toEqual(expect.arrayContaining(['민수', '뚝배기']))
 })
