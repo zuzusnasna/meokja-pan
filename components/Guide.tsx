@@ -30,8 +30,8 @@ export function Guide({ ref, shop }: { ref: Sheet; shop: Shop }) {
           <Close />
         </button>
         <h2 id="guide-title">
-          한 판에 두 가지가 정해집니다. <br />
-          어디로 갈지, 누가 쏠지.
+          한 판에 두{'\u00a0'}가지가 정해집니다. <br />
+          누가 쏠지, 어디로 갈지.
         </h2>
         <ol>
           <Step art={<Die />} title="굴려서 동네를 돕니다">

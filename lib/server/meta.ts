@@ -47,7 +47,7 @@ export function regionMeta(slug: string, menu: Menu): Metadata {
     .join(', ')
   return pageMeta({
     title: `${region.nick} ${what} 걸고 하는 밥값 내기 보드게임`,
-    description: `${region.nick} ${what} 걸고 한 판. 1등이 오늘 갈 집을 고르고 꼴찌가 밥값을 냅니다. ${names} 등 AI가 추천한 ${pool.length}곳이 판에 오릅니다. ${weekText(archive.week)} 측정, 출처 GenRank.com.`,
+    description: `오늘 ${region.nick} ${menu === 'bap' ? '밥은' : '커피는'} 누가 쏠까요? 꼴찌가 ${menu === 'bap' ? '밥값' : '커피값'}을 내고 1등이 갈 집을 고릅니다. ${names} 등 AI가 추천한 ${pool.length}곳이 판에 오르고, AI도 자기가 추천한 집에만 돈을 겁니다. ${weekText(archive.week)} 측정, 출처 GenRank.com.`,
     url: boardPath(slug, menu),
   })
 }

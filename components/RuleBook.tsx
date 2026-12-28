@@ -36,7 +36,7 @@ export function RuleBook() {
       </header>
       <article className={styles.paper}>
         <h1>놀이 설명서</h1>
-        <p className={styles.lead}>둘이든 넷이든 휴대폰 하나로 합니다. 한 판에 어디로 갈지와 누가 쏠지가 함께 정해집니다.</p>
+        <p className={styles.lead}>둘이든 넷이든 휴대폰 하나로 합니다. 한 판이 끝나면 누가 쏠지와 어디로 갈지가 정해집니다.</p>
 
         <section>
           <h2>노는 순서</h2>

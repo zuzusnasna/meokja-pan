@@ -49,8 +49,8 @@ export function HowTo({ shop }: { shop: Shop }) {
     <section className={styles.band}>
       <div className={styles.inner}>
         <h2>
-          한 판에 두 가지가 정해집니다. <br />
-          어디로 갈지, 누가 쏠지.
+          한 판에 두{'\u00a0'}가지가 정해집니다. <br />
+          누가 쏠지, 어디로 갈지.
         </h2>
         <ol>
           <li>

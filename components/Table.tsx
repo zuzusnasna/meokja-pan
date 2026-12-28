@@ -242,7 +242,8 @@ export function Table({ headline, region, home, regions, menu, week: firstWeek, 
           </div>
         )}
         <h1 className={view === null ? styles.headline : 'sr'} style={{ '--em': wide(headline) } as React.CSSProperties}>
-          <b>{headline}</b> <span>{menu === 'bap' ? 'AI가 추천한 맛집으로 하는 밥값 내기 보드게임' : 'AI가 추천한 카페로 하는 커피값 내기 보드게임'}</span>
+          <b>{headline}</b>{' '}
+          <span>{menu === 'bap' ? 'AI도 추천한 집에 돈을 거는 밥값 내기 보드게임' : 'AI도 추천한 카페에 돈을 거는 커피값 내기 보드게임'}</span>
         </h1>
       </header>
 

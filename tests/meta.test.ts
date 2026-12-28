@@ -48,6 +48,19 @@ describe('쪽마다 다른 제목과 설명', () => {
     expect(new Set([...byPath.values()].map((m) => m.description)).size).toBe(byPath.size)
   })
 
+  it('판마다 누가 쏠지 묻는 말과, 이번 주에 가장 많이 불린 집이 설명에 있다', () => {
+    const [bap, coffee] = [regionMeta('seoul-mapo', 'bap'), regionMeta('busan', 'coffee')]
+    expect(bap.description).toMatch(/^오늘 마포 밥은 누가 쏠까요\? 꼴찌가 밥값을 내고/)
+    expect(coffee.description).toMatch(/^오늘 부산 커피는 누가 쏠까요\? 꼴찌가 커피값을 내고/)
+    for (const [meta, pool] of [
+      [bap, archive.pools['seoul-mapo']!.bap],
+      [coffee, archive.pools['busan']!.coffee],
+    ] as const) {
+      expect(meta.description).toContain(pool.at(-1)!.sign)
+      expect(meta.description).toContain('AI도 자기가 추천한 집에만 돈을 겁니다')
+    }
+  })
+
   it('질문마다 물은 말 그대로의 제목과, AI가 맨 먼저 댄 집이 든 설명이 있다', () => {
     const meta = askMeta('seoul-mapo', 'bap')
     expect(meta.title).toBe('“마포 맛집 추천해 줘”에 AI 여섯 곳이 한 답')
