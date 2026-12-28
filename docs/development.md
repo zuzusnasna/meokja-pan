@@ -30,7 +30,7 @@ API 키가 없어도 저장해 둔 판(`data/boards.json.gz`)으로 모든 화�
 
 ## 먹자판 API
 
-브라우저는 GenRank.com을 직접 부르지 않고 먹자판 서버의 `GET /api/board/{동네}?menu=bap|coffee`만 부릅니다. 명세는 `/docs`에서 Swagger로 열어 동네를 골라 바로 불러 볼 수 있습니다. 원본은 [public/openapi.json](../public/openapi.json)(OpenAPI 3.1)이고, 실제 답이 명세와 맞는지 동네 75곳의 두 판을 모두 검사합니다.
+브라우저는 GenRank.com을 직접 부르지 않고 먹자판 서버의 `GET /api/board/{동네}?menu=bap|coffee`만 부릅니다. 명세는 [meokja-pan.vercel.app/docs](https://meokja-pan.vercel.app/docs)에서 Swagger로 열어 동네를 골라 바로 불러 볼 수 있습니다. 원본은 [public/openapi.json](../public/openapi.json)(OpenAPI 3.1)이고, 실제 답이 명세와 맞는지 동네 75곳의 두 판을 모두 검사합니다.
 
 ## 느리거나 멈췄을 때
 
@@ -66,6 +66,6 @@ npm run build && npm run e2e    # 휴대폰과 컴퓨터 크기에서 한 판을
 
 ## 배포와 매주 새 판
 
-Vercel에서 이 저장소를 가져온 뒤 환경 변수 `GENRANK_API_KEY`를 넣으면 됩니다. 다른 설정은 없습니다.
+[meokja-pan.vercel.app](https://meokja-pan.vercel.app)은 `main`에 올릴 때마다 Vercel이 새로 배포합니다. 따로 배포하려면 Vercel에서 이 저장소를 가져온 뒤 환경 변수 `GENRANK_API_KEY`를 넣으면 됩니다. 다른 설정은 없습니다.
 
 GenRank.com의 지역 측정은 일요일에 끝납니다. 월요일 아침 [GitHub Actions](../.github/workflows/weekly.yml)가 저장해 둔 판과 신문을 새로 만들어 검사하고 올립니다. 저장소 비밀 값에 `GENRANK_API_KEY`가 있을 때만 돕니다.
