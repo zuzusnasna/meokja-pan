@@ -57,12 +57,22 @@ export async function slowPhone(page: Page, path: string) {
   return release
 }
 
-/** 민수와 지영이 AI 둘과 끝까지 둔 마포 판. 결말만 볼 때 두던 판 자리에 넣는다. */
+const { week, pools } = JSON.parse(gunzipSync(readFileSync('data/boards.json.gz')).toString()) as Archive
+const mapo = deal(pools['seoul-mapo']!.bap, 1)
+/** 두던 판 자리(localStorage의 meokja-pan:1:game)에 넣을 수 있는 모양 */
+const kept = (game: Game) => ({ region: 'seoul-mapo', nick: '마포', menu: 'bap', week, deal: 1, game, at: Date.now() })
+const seated = () => seatTable(mapo, ['민수', '지영'], 2, pickOpponents(mapo, 2, 1), 1)
+
+/** 민수와 지영이 AI 둘과 끝까지 둔 마포 판 */
 export function finishedGame() {
-  const { week, pools } = JSON.parse(gunzipSync(readFileSync('data/boards.json.gz')).toString()) as Archive
-  const board = deal(pools['seoul-mapo']!.bap, 1)
   const human = ({ stage }: Game): Action => (stage.name === 'offer' ? { type: 'buy' } : stage.name === 'taxi' ? { type: 'ride', to: 0 } : { type: 'roll' })
-  let game = seatTable(board, ['민수', '지영'], 2, pickOpponents(board, 2, 1), 1)
+  let game = seated()
   while (game.stage.name !== 'over') game = play(game, game.seats[game.turn]!.kind === 'ai' ? aiAction(game) : human(game)).at(-1)!.game
-  return { region: 'seoul-mapo', nick: '마포', menu: 'bap', week, deal: 1, game, at: Date.now() }
+  return kept(game)
+}
+
+/** 민수가 가게 여섯 곳을 가진 채 할 일을 고를 차례인 마포 판 */
+export function busyGame(stage: Game['stage'] = { name: 'roll' }) {
+  const game = seated()
+  return kept({ ...game, stage, round: 6, dice: [6, 2], plots: game.plots.map((p, i) => (i % 2 === 0 ? { ...p, owner: 0 } : p)) })
 }

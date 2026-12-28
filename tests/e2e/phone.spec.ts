@@ -1,5 +1,5 @@
-import { expect, test } from '@playwright/test'
-import { fixDice, hurry } from './player'
+import { expect, test, type Page } from '@playwright/test'
+import { busyGame, finishedGame, fixDice, hurry } from './player'
 
 /** 요즘 많이 쓰는 휴대폰부터 접는 휴대폰, 태블릿까지. 주소창을 뺀 높이로 잰다. */
 const SCREENS = [
@@ -12,6 +12,30 @@ const SCREENS = [
 ]
 const SHOP = `/seoul-mapo/${encodeURIComponent('마포옥')}`
 
+/** 옆으로 넘친 폭, 13px보다 작은 글자, 44px보다 낮은 단추 */
+const measure = (page: Page) =>
+  page.evaluate(() => {
+    const shown = (el: Element) => {
+      const { width, height } = el.getBoundingClientRect()
+      return width > 1 && height > 1 && getComputedStyle(el).visibility !== 'hidden'
+    }
+    const label = (el: Element) => `${el.tagName.toLowerCase()} ${(el.getAttribute('aria-label') ?? el.textContent ?? '').trim().slice(0, 24)}`
+    // 판의 칸은 그림처럼 줄어들고, 누르면 큰 땅문서가 열린다
+    const texts = [...document.querySelectorAll('body *')].filter(
+      (el) =>
+        shown(el) &&
+        !el.closest('[data-cell], svg, .sr, noscript, script, style') &&
+        [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent!.trim() !== ''),
+    )
+    return {
+      wide: document.documentElement.scrollWidth - innerWidth,
+      tiny: texts.filter((el) => parseFloat(getComputedStyle(el).fontSize) < 13).map((el) => `${label(el)} ${getComputedStyle(el).fontSize}`),
+      short: [...document.querySelectorAll('button, select, input:not([type=radio]), label:has(input[type=radio])')]
+        .filter((el) => shown(el) && !el.closest('[data-cell]') && !el.matches('[data-cell]') && el.getBoundingClientRect().height < 43.5)
+        .map(label),
+    }
+  })
+
 test.skip(({ isMobile }) => !isMobile, '휴대폰에서만 잰다')
 
 for (const { name, width, height } of SCREENS)
@@ -19,28 +43,7 @@ for (const { name, width, height } of SCREENS)
     await page.setViewportSize({ width, height })
     for (const path of ['/', '/busan/coffee', '/busan/ask', SHOP, '/news', '/rules']) {
       await page.goto(path)
-      const found = await page.evaluate(() => {
-        const shown = (el: Element) => {
-          const { width, height } = el.getBoundingClientRect()
-          return width > 1 && height > 1 && getComputedStyle(el).visibility !== 'hidden'
-        }
-        const label = (el: Element) => `${el.tagName.toLowerCase()} ${(el.getAttribute('aria-label') ?? el.textContent ?? '').trim().slice(0, 24)}`
-        // 판의 칸은 그림처럼 줄어들고, 누르면 큰 땅문서가 열린다
-        const texts = [...document.querySelectorAll('body *')].filter(
-          (el) =>
-            shown(el) &&
-            !el.closest('[data-cell], svg, .sr, noscript, script, style') &&
-            [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent!.trim() !== ''),
-        )
-        return {
-          wide: document.documentElement.scrollWidth - innerWidth,
-          tiny: texts.filter((el) => parseFloat(getComputedStyle(el).fontSize) < 13).map((el) => `${label(el)} ${getComputedStyle(el).fontSize}`),
-          short: [...document.querySelectorAll('button, select, input:not([type=radio]), label:has(input[type=radio])')]
-            .filter((el) => shown(el) && !el.closest('[data-cell]') && !el.matches('[data-cell]') && el.getBoundingClientRect().height < 43.5)
-            .map(label),
-        }
-      })
-      expect.soft(found, path).toEqual({ wide: 0, tiny: [], short: [] })
+      expect.soft(await measure(page), path).toEqual({ wide: 0, tiny: [], short: [] })
     }
     await page.goto('/')
     await expect(page.getByRole('button', { name: '주사위 굴리기' })).toBeInViewport({ ratio: 1 })
@@ -74,3 +77,45 @@ test('두는 동안에도 판과 단추가 한 화면에 들어온다', async ({
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBe(0)
   }
 })
+
+test('가게를 여섯 곳 가져도 목록이 잘리지 않고, 두는 동안의 단추와 글자도 작지 않다', async ({ page }) => {
+  await page.addInitScript((game) => localStorage.setItem('meokja-pan:1:game', game), JSON.stringify(busyGame()))
+  for (const { width, height } of SCREENS.slice(0, 4)) {
+    await page.setViewportSize({ width, height })
+    await page.goto('/')
+    const roll = page.getByRole('button', { name: '주사위 굴리기' })
+    await expect(roll).toBeInViewport({ ratio: 1 })
+    const homes = page.getByRole('list', { name: '민수의 가게와 받을 밥값' })
+    await expect(homes.getByRole('button')).toHaveCount(6)
+    expect.soft(await homes.evaluate((el) => el.scrollHeight - el.clientHeight), `${width}×${height}`).toBeLessThanOrEqual(1)
+    // 아주 작은 휴대폰에서는 굴리는 단추를 먼저 보여 주고, 목록은 밀어서 본다
+    if (height < 600) await page.evaluate(() => document.querySelector('[data-go=roll]')!.parentElement!.parentElement!.scrollIntoView({ block: 'end' }))
+    const [list, foot] = [(await homes.boundingBox())!, (await roll.locator('..').boundingBox())!]
+    expect.soft(list.y + list.height, `${width}×${height}: 목록이 단추 자리에 가리지 않는다`).toBeLessThanOrEqual(foot.y + 1)
+    expect.soft(await measure(page), `${width}×${height}`).toEqual({ wide: 0, tiny: [], short: [] })
+  }
+})
+
+for (const [name, game] of [
+  ['살지 고를 때', () => busyGame({ name: 'offer', shop: 1 })],
+  ['갈 집을 고르고 각서를 쓸 때', finishedGame],
+] as const)
+  test(`${name}에도 작은 글자와 단추가 없다`, async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 640 })
+    await page.addInitScript((saved) => localStorage.setItem('meokja-pan:1:game', saved), JSON.stringify(game()))
+    await page.goto('/')
+    const fine = async (when: string) => expect.soft(await measure(page), when).toEqual({ wide: 0, tiny: [], short: [] })
+    if (name === '살지 고를 때') {
+      await expect(page.getByRole('button', { name: '땅문서 자세히' })).toBeVisible()
+      await fine('살지 고를 때')
+      await page.locator('[data-deed]').click({ position: { x: 50, y: 50 } })
+      await expect(page.getByRole('dialog'), '간판을 눌러도 땅문서가 열린다').toBeVisible()
+      await fine('땅문서')
+    } else {
+      await expect(page.locator('[data-go=pick]').first()).toBeVisible()
+      await fine('갈 집을 고를 때')
+      await page.locator('[data-go=pick]').first().click()
+      await expect(page.locator('[data-go=thumb]')).toBeVisible()
+      await fine('각서')
+    }
+  })

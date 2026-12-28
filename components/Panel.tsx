@@ -65,19 +65,19 @@ export function Panel({ view, models, human, onAct, onSkip, onOpen }: Props) {
             onOpen={() => onOpen(focus)}
           />
         ) : (
-          <div className={styles.idle}>
+          <div className={`${styles.idle} ${mine.length > 2 ? styles.many : ''}`}>
             <Figure kind={me.piece as FigureKind} />
             <div>
               {human && stage.name === 'taxi' && <p>판에서 가고 싶은 칸을 누르세요. 출발을 누르면 월급을 받습니다.</p>}
               {me.kind === 'human' && stage.name === 'roll' && mine.length === 0 && <p>빈 가게에 서면 살 수 있습니다. 남의 가게에 서면 밥값을 냅니다.</p>}
               {stage.name !== 'taxi' && mine.length > 0 && (
                 <>
-                  <p>{me.name}의 가게와 받을 밥값</p>
-                  <ul className={styles.mine}>
+                  <p id="mine">{me.name}의 가게와 받을 밥값</p>
+                  <ul className={styles.mine} aria-labelledby="mine">
                     {mine.map((i) => (
                       <li key={i}>
                         <button type="button" style={tierStyle(game.board.shops[i]!)} onClick={() => onOpen(i)}>
-                          {game.board.shops[i]!.sign} <b>{won(tollOf(game, i))}</b>
+                          <span>{game.board.shops[i]!.sign}</span> <b>{won(tollOf(game, i))}</b>
                         </button>
                       </li>
                     ))}

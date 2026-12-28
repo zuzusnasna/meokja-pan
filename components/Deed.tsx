@@ -53,7 +53,10 @@ export function DeedCard({
   const quote = shop.quotes[0]
   return (
     <div className={styles.deed} data-deed={shop.slug}>
-      <Signboard shop={shop} value={value} seal={seal} />
+      <div className={styles.front}>
+        <Signboard shop={shop} value={value} seal={seal} />
+        <button type="button" className={styles.tap} tabIndex={-1} aria-hidden="true" onClick={onOpen} />
+      </div>
       <div className={styles.side}>
         <div className={styles.callerRow}>
           <Callers shop={shop} models={models} />
