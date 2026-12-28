@@ -2,7 +2,7 @@ import type { Archive } from '../board/archive.ts'
 import { buildPool, type Menu, type Shop } from '../board/pool.ts'
 import { GenRankError, type Reply } from '../genrank/client.ts'
 import type { ApiResult, ApiRun } from '../genrank/types.ts'
-import { placesOf } from '../regions.ts'
+import { placesOf, type Region } from '../regions.ts'
 
 export interface Pools {
   week: string
@@ -23,6 +23,8 @@ export interface Parts {
 export const FLOOR = 24
 const HOUR = 3600
 
+class NotYet extends Error {}
+
 /** 다음 한국 시간 자정 */
 const midnightKst = (now: number) => (Math.floor((now + 9 * HOUR * 1000) / 86_400_000) + 1) * 86_400_000 - 9 * HOUR * 1000
 
@@ -31,20 +33,34 @@ const midnightKst = (now: number) => (Math.floor((now + 9 * HOUR * 1000) / 86_40
  * 느리거나 멈추거나 한도에 닿으면 저장해 둔 판으로 게임을 계속한다.
  */
 export function createBoards({ archive, call, cached, now }: Parts) {
+  /** GenRank.com에 닿지 않거나 한도에 닿으면 모든 동네가 함께 쉰다 */
   let restUntil = 0
+  /** 답이 아직 바뀌지 않은 동네는 그 동네만 쉰다 */
+  const resting = new Map<string, number>()
   /** 마지막으로 확인한 가장 최근 측정 */
   let seen = { week: '', at: 0 }
 
-  const guarded = async <T>(path: string): Promise<T> => {
-    const { data, remaining } = await call<T>(path)
-    if (remaining !== null && remaining < FLOOR) restUntil = midnightKst(now())
-    return data
+  const guarded = async <T>(path: string): Promise<Reply<T>> => {
+    const reply = await call<T>(path)
+    if (reply.remaining !== null && reply.remaining < FLOOR) restUntil = midnightKst(now())
+    return reply
+  }
+
+  /** 같은 것을 동시에 여럿이 물으면 한 번만 부른다. */
+  const flying = new Map<string, Promise<unknown>>()
+  const once = <T>(key: string, ttl: number, load: () => Promise<T>): Promise<T> => {
+    const going = flying.get(key) as Promise<T> | undefined
+    if (going) return going
+    const started = cached(key, ttl, load).finally(() => flying.delete(key))
+    flying.set(key, started)
+    return started
   }
 
   const latestWeek = async () => {
-    const week = await cached('week', 3 * HOUR, async () => {
-      const { runs } = await guarded<{ runs: ApiRun[] }>('/runs?scope=regional&weeks=1')
-      const week = runs
+    const week = await once('week', 3 * HOUR, async () => {
+      const { data, stale } = await guarded<{ runs: ApiRun[] }>('/runs?scope=regional&weeks=1')
+      if (stale) throw new GenRankError('GenRank.com이 예전 답을 보냈습니다')
+      const week = data.runs
         .filter((r) => r.status === 'completed')
         .map((r) => r.week_start)
         .sort()
@@ -56,14 +72,15 @@ export function createBoards({ archive, call, cached, now }: Parts) {
     return week
   }
 
-  const fresh = (slug: string, week: string) =>
-    cached(`board:${slug}:${week}`, 8 * 24 * HOUR, async () => {
-      const region = archive.regions.find((r) => r.slug === slug)!
-      const { results } = await guarded<{ results: ApiResult[] }>(`/questions/results?slugs=${region.questions.join(',')}`)
-      const place = { slug, places: placesOf(region) }
+  /** 그 주 답으로 만든 판. 가게가 모자라면 null이고, 그 주에는 다시 묻지 않는다. */
+  const fresh = (region: Region, week: string) =>
+    once(`board:${region.slug}:${week}`, 8 * 24 * HOUR, async () => {
+      const { data } = await guarded<{ results: ApiResult[] }>(`/questions/results?slugs=${region.questions.join(',')}`)
+      const results = data.results.filter((r) => r.week_start === week)
+      if (results.length === 0) throw new NotYet(`${week} 주의 답이 아직 없습니다`)
+      const place = { slug: region.slug, places: placesOf(region) }
       const pools = { bap: buildPool(place, results, 'bap'), coffee: buildPool(place, results, 'coffee') }
-      if (pools.bap.length < 12 || pools.coffee.length < 12) throw new GenRankError('판을 깔기에 가게가 모자랍니다')
-      return { week: results[0]!.week_start, pools }
+      return pools.bap.length < 12 || pools.coffee.length < 12 ? null : pools
     })
 
   /** 저장해 둔 판도 가장 최근 측정으로 만든 것이라면 그렇다고 알린다. */
@@ -72,19 +89,24 @@ export function createBoards({ archive, call, cached, now }: Parts) {
     pools: archive.pools[slug]!,
     live: seen.week === archive.week && now() - seen.at < 6 * HOUR * 1000,
   })
+  const regionOf = (slug: string) => archive.regions.find((r) => r.slug === slug)
 
   return {
-    saved: (slug: string) => (archive.pools[slug] ? savedOf(slug) : null),
+    saved: (slug: string) => (regionOf(slug) ? savedOf(slug) : null),
     async get(slug: string): Promise<Pools | null> {
-      if (!archive.pools[slug]) return null
-      if (now() < restUntil) return savedOf(slug)
+      const region = regionOf(slug)
+      if (!region) return null
+      if (now() < Math.max(restUntil, resting.get(slug) ?? 0)) return savedOf(slug)
       try {
         const week = await latestWeek()
         if (now() < restUntil) return savedOf(slug)
-        return { ...(await fresh(slug, week)), live: true }
+        const pools = await fresh(region, week)
+        return pools ? { week, pools, live: true } : savedOf(slug)
       } catch (error) {
-        const after = error instanceof GenRankError && error.status === 429 ? (error.retryAfter ?? 60) * 1000 : 5 * 60_000
-        restUntil = Math.max(restUntil, now() + after)
+        // 연결 실패, 한도, 틀린 키, 서버 오류는 어느 동네나 같다. 그 밖은 이 동네만의 일이다.
+        if (error instanceof GenRankError && error.status !== 400 && error.status !== 404)
+          restUntil = Math.max(restUntil, now() + (error.status === 429 ? (error.retryAfter ?? 60) * 1000 : 5 * 60_000))
+        else resting.set(slug, now() + HOUR * 1000)
         return savedOf(slug)
       }
     },

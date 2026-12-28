@@ -12,13 +12,14 @@ const region = {
   aliases: [],
   questions: ['places-dining--seoul-mapo', 'places-cafes--seoul-mapo'],
 }
+const busan = { ...region, slug: 'busan', nick: '부산', name: '부산', questions: ['places-dining--busan', 'places-cafes--busan'] }
 const saved = { bap: [], coffee: [] }
 const tally = { total: 0, by: [], called: {}, solo: {} }
 const news = { tally: { bap: tally, coffee: tally }, before: null, moves: [] }
-const archive: Archive = { week: '2026-12-27', models: {}, regions: [region], pools: { 'seoul-mapo': saved }, news }
+const archive: Archive = { week: '2026-12-27', models: {}, regions: [region, busan], pools: { 'seoul-mapo': saved, busan: saved }, news }
 
-const answer = (leaf: string, week: string): ApiResult => {
-  const entities = Array.from({ length: 24 }, (_, i) => ({
+const answer = (leaf: string, week: string, shops = 24): ApiResult => {
+  const entities = Array.from({ length: shops }, (_, i) => ({
     id: `${leaf}${i}`,
     slug: `${leaf}-${i}`,
     name: `집${String.fromCharCode(0xac00 + i * 28)}${leaf === 'places-cafes' ? '차' : '밥'}`,
@@ -33,6 +34,7 @@ const answer = (leaf: string, week: string): ApiResult => {
   }
 }
 const ok = <T>(data: T, remaining = 500): Reply<T> => ({ data, remaining, stale: false })
+const both = (week: string, shops = 24) => ok({ results: [answer('places-dining', week, shops), answer('places-cafes', week, shops)] })
 const runs = (week: string) => ok({ runs: [{ week_start: week, scope: 'regional', status: 'completed', completed_at: '' }] })
 
 let now = 0
@@ -51,8 +53,7 @@ beforeEach(() => {
   now = Date.parse('2026-12-28T03:00:00Z')
 })
 
-const live = async (path: string) =>
-  path.startsWith('/runs') ? runs('2027-01-03') : ok({ results: [answer('places-dining', '2027-01-03'), answer('places-cafes', '2027-01-03')] })
+const live = async (path: string): Promise<Reply<unknown>> => (path.startsWith('/runs') ? runs('2027-01-03') : both('2027-01-03'))
 
 describe('createBoards: 살아 있는 판과 대비용 판', () => {
   it('이번 주 판을 API로 만들고, 같은 주에는 다시 부르지 않는다', async () => {
@@ -72,6 +73,63 @@ describe('createBoards: 살아 있는 판과 대비용 판', () => {
     const { boards, spy } = setup(live)
     expect(await boards.get('atlantis')).toBeNull()
     expect(spy).not.toHaveBeenCalled()
+  })
+
+  it('객체에 본래 있는 이름을 주소로 넣어도 없는 동네다', async () => {
+    const { boards, spy } = setup(live)
+    for (const slug of ['constructor', 'toString', '__proto__']) {
+      expect(await boards.get(slug)).toBeNull()
+      expect(boards.saved(slug)).toBeNull()
+    }
+    expect(spy).not.toHaveBeenCalled()
+  })
+
+  it('여럿이 한꺼번에 물어도 한 번만 부른다', async () => {
+    const { boards, spy } = setup(live)
+    const all = await Promise.all([1, 2, 3, 4].map(() => boards.get('seoul-mapo')))
+    expect(all.every((b) => b!.live)).toBe(true)
+    expect(spy).toHaveBeenCalledTimes(2)
+  })
+
+  it('한 동네에 가게가 모자라면 그 동네만 저장해 둔 판을 쓰고, 그 주에는 다시 묻지 않는다', async () => {
+    const { boards, spy } = setup(async (p) => (p.includes('busan') ? both('2027-01-03', 5) : live(p)))
+    expect(await boards.get('busan')).toEqual({ week: '2026-12-27', pools: saved, live: false })
+    expect(await boards.get('seoul-mapo')).toMatchObject({ week: '2027-01-03', live: true })
+    now += 24 * 3600_000
+    await boards.get('busan')
+    expect(spy.mock.calls.filter(([p]) => p.includes('busan'))).toHaveLength(1)
+  })
+
+  it('지난주 답을 이번 주 판으로 담아 두지 않고, 한 시간 뒤에 다시 묻는다', async () => {
+    let week = '2026-12-27'
+    const { boards, spy } = setup(async (p) => (p.includes('busan') ? both(week) : live(p)))
+    expect(await boards.get('busan')).toMatchObject({ week: '2026-12-27', live: false })
+    expect(await boards.get('seoul-mapo'), '다른 동네는 그대로 새 판을 받는다').toMatchObject({ live: true })
+    await boards.get('busan')
+    expect(spy.mock.calls.filter(([p]) => p.includes('busan'))).toHaveLength(1)
+    week = '2027-01-03'
+    now += 3600_001
+    expect(await boards.get('busan')).toMatchObject({ week: '2027-01-03', live: true })
+  })
+
+  it('없어진 질문이 있는 동네는 그 동네만 쉬고, 키가 틀리면 모두 쉰다', async () => {
+    const gone = setup(async (p) => {
+      if (p.includes('busan')) throw new GenRankError('x', 404)
+      return live(p)
+    })
+    expect((await gone.boards.get('busan'))!.live).toBe(false)
+    expect((await gone.boards.get('seoul-mapo'))!.live).toBe(true)
+    const wrong = setup(async () => {
+      throw new GenRankError('x', 401)
+    })
+    await wrong.boards.get('busan')
+    await wrong.boards.get('seoul-mapo')
+    expect(wrong.spy).toHaveBeenCalledTimes(1)
+  })
+
+  it('GenRank.com이 예전 답을 대신 보내면 확인하지 못한 것으로 본다', async () => {
+    const { boards } = setup(async (p) => (p.startsWith('/runs') ? { ...runs('2026-12-27'), stale: true } : live(p)))
+    expect((await boards.get('seoul-mapo'))!.live).toBe(false)
   })
 
   it('API가 멈추면 저장해 둔 판을 주고, 5분 동안 다시 부르지 않는다', async () => {

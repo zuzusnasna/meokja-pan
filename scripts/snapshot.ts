@@ -16,16 +16,23 @@ import { placesOf, toRegion, type ApiRegion } from '../lib/regions.ts'
 const patient = { timeout: 60_000, tries: 6, maxWait: 90 }
 const from = process.argv.includes('--from') ? process.argv[process.argv.indexOf('--from') + 1]! : null
 
-async function load(): Promise<{ regions: ApiRegion[]; results: ApiResult[] }> {
+const latest = (list: { week_start: string }[]) =>
+  list
+    .map((x) => x.week_start)
+    .sort()
+    .at(-1)!
+
+async function load(): Promise<{ regions: ApiRegion[]; results: ApiResult[]; week: string }> {
   if (from) {
     const read = <T>(file: string) => JSON.parse(readFileSync(join(from, file), 'utf8')) as T
     const results = readdirSync(join(from, 'bulk'))
       .filter((f) => f.endsWith('.json'))
       .flatMap((f) => read<{ results: ApiResult[] }>(`bulk/${f}`).results)
-    return { regions: read<{ regions: ApiRegion[] }>('api/regions_ko.json').regions, results }
+    return { regions: read<{ regions: ApiRegion[] }>('api/regions_ko.json').regions, results, week: latest(results) }
   }
   const { data: runs } = await call<{ runs: ApiRun[] }>('/runs?scope=regional&weeks=1', patient)
-  if (!runs.runs.some((r) => r.status === 'completed')) throw new Error('이번 주 측정이 아직 끝나지 않았습니다')
+  const done = runs.runs.filter((r) => r.status === 'completed')
+  if (done.length === 0) throw new Error('이번 주 측정이 아직 끝나지 않았습니다')
   const { data, remaining: today } = await call<{ regions: ApiRegion[] }>('/regions', patient)
   const slugs = data.regions.flatMap((r) =>
     questionsFor(
@@ -44,15 +51,15 @@ async function load(): Promise<{ regions: ApiRegion[]; results: ApiResult[] }> {
     results.push(...page.results)
     console.log(`질문 ${results.length}/${slugs.length} · 오늘 남은 호출 ${remaining ?? '?'}`)
   }
-  return { regions: data.regions, results }
+  return { regions: data.regions, results, week: latest(done) }
 }
 
-const { regions, results } = await load()
+const loaded = await load()
+const { regions, week } = loaded
+// 지난주 답이 섞여 오면 이번 주 것으로 적지 않는다.
+const results = loaded.results.filter((r) => r.week_start === week)
+if (results.length < loaded.results.length) console.warn(`${week} 주의 답이 아닌 질문 ${loaded.results.length - results.length}개를 뺐습니다`)
 const byRegion = Map.groupBy(results, (r) => r.question.slug.split('--')[1]!)
-const week = results
-  .map((r) => r.week_start)
-  .sort()
-  .at(-1)!
 const callers = { bap: [] as Set<string>[], coffee: [] as Set<string>[] }
 const archive: Archive = { week, models: {}, regions: [], pools: {}, news: { tally: { bap: tallyOf([]), coffee: tallyOf([]) }, before: null, moves: [] } }
 

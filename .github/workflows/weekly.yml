@@ -30,11 +30,12 @@ jobs:
           node-version: 22
           cache: npm
 
+      - run: npm ci
+        if: steps.key.outputs.ready == 'true'
+
       - name: 새 측정으로 판 만들기
         if: steps.key.outputs.ready == 'true'
-        run: |
-          npm ci
-          npm run snapshot
+        run: npm run snapshot
         env:
           GENRANK_API_KEY: ${{ secrets.GENRANK_API_KEY }}
 
