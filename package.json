@@ -1,0 +1,36 @@
+{
+  "name": "meokja-pan",
+  "version": "0.1.0",
+  "private": true,
+  "description": "이긴 사람이 고르고, 진 사람이 쏩니다. AI가 추천한 우리 동네 맛집으로 까는 보드게임",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=20.9"
+  },
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "e2e": "playwright test",
+    "snapshot": "node scripts/snapshot.ts"
+  },
+  "dependencies": {
+    "@fontsource/do-hyeon": "^6.0.0",
+    "@fontsource/ibm-plex-sans-kr": "^6.0.0",
+    "@fontsource/jua": "^6.0.0",
+    "@fontsource/yeon-sung": "^6.0.0",
+    "next": "^16.5.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "typescript": "^7.1.2",
+    "vitest": "^5.1.2"
+  }
+}
