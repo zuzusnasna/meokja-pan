@@ -5,7 +5,7 @@ import { unstable_cache } from 'next/cache'
 import { faceOf } from '../ais.ts'
 import type { Archive } from '../board/archive.ts'
 import { call } from '../genrank/client.ts'
-import { createBoards, type Pools } from './live.ts'
+import { createBoards, type Pools } from '../genrank/refresh.ts'
 
 export const archive = JSON.parse(gunzipSync(readFileSync(join(process.cwd(), 'data/boards.json.gz'))).toString()) as Archive
 

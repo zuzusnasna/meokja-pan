@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import type { Menu, Shop } from '@/lib/board/pool'
 import type { Trouble } from '@/lib/notice'
-import type { Why } from '@/lib/server/live'
+import type { Why } from '@/lib/genrank/refresh'
 
 export interface PoolReply {
   week: string

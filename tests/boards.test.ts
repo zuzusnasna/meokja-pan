@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { Archive } from '@/lib/board/archive'
 import { GenRankError, type Reply } from '@/lib/genrank/client'
 import type { ApiResult } from '@/lib/genrank/types'
-import { createBoards, FLOOR } from '@/lib/server/live'
+import { createBoards, FLOOR } from '@/lib/genrank/refresh'
 
 const region = {
   slug: 'seoul-mapo',

@@ -1,5 +1,5 @@
 import { weekText } from './format.ts'
-import type { Why } from './server/live.ts'
+import type { Why } from './genrank/refresh.ts'
 
 /**
  * 가장 최근 측정을 보여 주지 못하는 까닭.
