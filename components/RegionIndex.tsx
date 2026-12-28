@@ -2,6 +2,7 @@ import Link from 'next/link'
 import type { Menu } from '@/lib/board/pool'
 import { boardPath } from '@/lib/links'
 import { regions } from '@/lib/server/boards'
+import { RegionFinder } from './RegionFinder'
 import styles from './RegionIndex.module.css'
 
 export function RegionIndex({ current, menu }: { current: string | null; menu: Menu }) {
@@ -11,6 +12,7 @@ export function RegionIndex({ current, menu }: { current: string | null; menu: M
     <nav className={styles.band} aria-label="동네 고르기">
       <div className={styles.inner}>
         <h2>우리 동네 판은 여기 있습니다</h2>
+        <RegionFinder places={regions.map(({ slug, nick, name, group, aliases }) => ({ slug, nick, name, group, aliases }))} menu={menu} />
         <dl>
           {groups.map((g) => (
             <div key={g.name} className={g.list.length > 3 ? styles.wide : ''}>

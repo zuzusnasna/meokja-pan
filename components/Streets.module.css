@@ -61,17 +61,19 @@
 }
 
 .street li {
-  flex: 0 0 184px;
+  display: flex;
+  flex-direction: column;
+  flex: 0 0 206px;
   scroll-snap-align: start;
 }
 
-.street a {
+.street li > a {
   display: block;
   color: inherit;
   text-decoration: none;
 }
 
-.street a > div {
+.street li > a > div {
   --w: 178px;
   --h: 82px;
   width: 100%;
@@ -79,12 +81,33 @@
   transition: transform 0.12s;
 }
 
-.street a:hover > div {
+.street li > a:hover > div {
   transform: translateY(-4px);
 }
 
-.street li > span {
+.said {
+  display: flex;
+  align-items: center;
+  gap: 8px;
   margin-top: 13px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.street .foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin-top: auto;
+  padding-top: 8px;
+}
+
+.foot a {
+  color: var(--ink-soft);
+  font-size: 13px;
+  line-height: 44px;
+  letter-spacing: -0.02em;
 }
 
 .street li b {
@@ -101,7 +124,7 @@
 
 .street cite {
   color: var(--ink-soft);
-  font: 600 12.5px/1 var(--body);
+  font: 600 13px/1 var(--body);
   white-space: nowrap;
 }
 

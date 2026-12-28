@@ -2,17 +2,18 @@ import Link from 'next/link'
 import { faceOf } from '@/lib/ais'
 import type { Menu, Shop } from '@/lib/board/pool'
 import { weekText } from '@/lib/format'
-import { printPath, questionPage, shopPage } from '@/lib/links'
+import { printPath, questionPage, shopPage, shopPath } from '@/lib/links'
 import type { Region } from '@/lib/regions'
+import { BeenButton } from './BeenButton'
 import { Callers, Signboard } from './Deed'
 import styles from './Streets.module.css'
 
-const STREETS = ['노랑 골목', '초록 골목', '파랑 골목', '빨강 골목'] as const
+export const STREETS = ['노랑 골목', '초록 골목', '파랑 골목', '빨강 골목'] as const
 
 function about(shops: Shop[], models: number): string {
   const ais = shops.map((s) => s.ais.length)
   const [lo, hi] = [Math.min(...ais), Math.max(...ais)]
-  if (hi === 1) return 'AI 한 곳만 부른 집입니다. 아는 사람만 아는 집일 수 있습니다.'
+  if (hi === 1) return 'AI 한 곳만 부른 집입니다.'
   if (lo === models) return `AI ${models}곳이 모두 부른 집입니다.`
   return lo === hi ? `AI ${lo}곳이 부른 집입니다.` : `AI ${lo}~${hi}곳이 부른 집입니다.`
 }
@@ -20,14 +21,14 @@ function about(shops: Shop[], models: number): string {
 /** 이 동네 판에 오를 수 있는 가게 전부. 판의 네 변처럼 네 골목으로 늘어놓는다. */
 export function Streets({ region, menu, shops, models, week }: { region: Region; menu: Menu; shops: Shop[]; models: string[]; week: string }) {
   return (
-    <section className={styles.band}>
+    <section id="streets" className={styles.band}>
       <div className={styles.inner}>
         <h2>
           이번 주 {region.nick} 판에 오른 {menu === 'bap' ? '가게' : '카페'} {shops.length}곳
         </h2>
         <p className={styles.lead}>
-          판을 깔 때마다 골목마다 세 집씩 나옵니다. {weekText(week)}에 GenRank.com이 모은 답변 기준입니다. 종이로 뽑아서 하려면{' '}
-          <Link href={printPath(region.slug, menu)}>인쇄판</Link>을 쓰세요.
+          판을 깔 때마다 골목마다 세 집씩 나옵니다. 간판을 누르면 AI가 그 집을 몇 번 불렀는지 볼 수 있습니다. {weekText(week)}에 GenRank.com이 모은 답변
+          기준입니다. 종이로 뽑아서 하려면 <Link href={printPath(region.slug, menu)}>인쇄판</Link>을 쓰세요.
         </p>
       </div>
       {([3, 2, 1, 0] as const).map((tier) => {
@@ -42,10 +43,13 @@ export function Streets({ region, menu, shops, models, week }: { region: Region;
             <ul>
               {street.map((s) => (
                 <li key={s.slug}>
-                  <a href={shopPage(s.slug)} target="_blank" rel="noreferrer" aria-label={`${s.name}, GenRank.com에서 보기`}>
+                  <Link href={shopPath(region.slug, s.slug)} prefetch={false} aria-label={`${s.name}, AI가 ${s.times}번 부른 집`}>
                     <Signboard shop={s} />
-                  </a>
-                  <Callers shop={s} models={models} />
+                  </Link>
+                  <div className={styles.said}>
+                    <Callers shop={s} models={models} />
+                    {s.times}번
+                  </div>
                   {s.fresh && <b>이번 주에 처음 불린 집</b>}
                   {s.quotes[0] && (
                     <p>
@@ -57,6 +61,12 @@ export function Streets({ region, menu, shops, models, week }: { region: Region;
                       </cite>
                     </p>
                   )}
+                  <div className={styles.foot}>
+                    <BeenButton region={region.slug} slug={s.slug} sign={s.sign} />
+                    <a href={shopPage(s.slug)} target="_blank" rel="noreferrer" aria-label={`${s.name}, GenRank.com에서 보기`}>
+                      GenRank.com
+                    </a>
+                  </div>
                 </li>
               ))}
             </ul>

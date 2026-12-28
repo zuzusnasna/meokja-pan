@@ -1,9 +1,15 @@
 import { describe, expect, it } from 'vitest'
 import sitemap from '@/app/sitemap'
-import { regions } from '@/lib/server/boards'
-import { printMeta, regionMeta } from '@/lib/server/meta'
-import { boardSchema, siteSchema } from '@/lib/server/schema'
+import { shopPath } from '@/lib/links'
+import { archive, regions } from '@/lib/server/boards'
+import { printMeta, regionMeta, shopMeta } from '@/lib/server/meta'
+import { boardSchema, shopSchema, siteSchema } from '@/lib/server/schema'
 
+const shops = regions.flatMap((region) =>
+  (['bap', 'coffee'] as const).flatMap((menu) =>
+    archive.pools[region.slug]![menu].map((shop) => ({ region, menu, shop, path: shopPath(region.slug, shop.slug) })),
+  ),
+)
 const pages = regions.flatMap((r) => (['bap', 'coffee'] as const).flatMap((m) => [regionMeta(r.slug, m), printMeta(r.slug, m)]))
 
 describe('쪽마다 다른 제목과 설명', () => {
@@ -24,6 +30,21 @@ describe('쪽마다 다른 제목과 설명', () => {
     expect(printMeta('seoul-mapo', 'coffee').openGraph?.images).toEqual([expect.objectContaining({ url: '/seoul-mapo/coffee/opengraph-image' })])
   })
 
+  it('가게마다 이름, 동네, 불린 횟수가 든 제목과 설명이 따로 있다', () => {
+    const metas = shops.map((s) => ({ ...s, meta: shopMeta(s.region, s.menu, s.shop, archive.week) }))
+    for (const { region, shop, path, meta } of metas) {
+      expect(meta.title).toContain(shop.sign)
+      expect(meta.title).toContain(region.nick)
+      expect(meta.description).toContain(`${shop.times}번`)
+      expect(meta.description).toContain('출처 GenRank.com')
+      expect(meta.description).not.toMatch(/undefined|NaN/)
+      expect(meta.alternates?.canonical).toBe(path)
+    }
+    // 한 가게가 밥집과 카페에 모두 오르면 주소가 하나다
+    const byPath = new Map(metas.map((m) => [m.path, m.meta]))
+    expect(new Set([...byPath.values()].map((m) => m.description)).size).toBe(byPath.size)
+  })
+
   it('없는 동네는 빈 값을 낸다', () => expect([regionMeta('nowhere', 'bap'), printMeta('nowhere', 'bap')]).toEqual([{}, {}]))
 })
 
@@ -32,10 +53,12 @@ describe('검색 엔진에 알리는 주소', () => {
     const urls = sitemap().map((x) => new URL(x.url).pathname)
     expect(new Set(urls).size).toBe(urls.length)
     expect(urls).toEqual(expect.arrayContaining(['/', '/news', '/rules', '/docs', ...pages.map((p) => p.alternates!.canonical as string)]))
+    expect(urls, '판에 오른 가게마다 주소가 있다').toEqual(expect.arrayContaining(shops.map((s) => s.path)))
   })
 
   it('구조화 데이터의 주소는 전부 온전한 주소다', () => {
-    const text = JSON.stringify([siteSchema(), boardSchema(regions[0]!, 'coffee')])
-    for (const [, url] of text.matchAll(/"(?:url|item|image)":"([^"]+)"/g)) expect(url).toMatch(/^https?:\/\//)
+    const { region, menu, shop } = shops[0]!
+    const text = JSON.stringify([siteSchema(), boardSchema(regions[0]!, 'coffee'), shopSchema(region, menu, shop)])
+    for (const [, url] of text.matchAll(/"(?:url|item|image|sameAs)":"([^"]+)"/g)) expect(url).toMatch(/^https?:\/\//)
   })
 })

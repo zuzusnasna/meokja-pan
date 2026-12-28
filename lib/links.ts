@@ -1,4 +1,4 @@
-import type { Menu } from './board/pool.ts'
+import type { Menu, Shop } from './board/pool.ts'
 
 /** 동네판 주소 */
 export const boardPath = (region: string, menu: Menu) => `/${region}${menu === 'coffee' ? '/coffee' : ''}`
@@ -8,6 +8,25 @@ export const resumePath = (region: string, menu: Menu) => `${boardPath(region, m
 
 /** 종이로 뽑아 쓰는 판 */
 export const printPath = (region: string, menu: Menu) => `${boardPath(region, menu)}/print`
+
+/** 가게 한 곳의 주소. 항목 주소 끝에 붙은 동네는 앞에 이미 있으므로 뗀다. */
+export const shopPath = (region: string, slug: string) => `/${region}/${encodeURIComponent(keyIn(region, slug))}`
+const keyIn = (region: string, slug: string) => (slug.endsWith(`-${region}`) ? slug.slice(0, -region.length - 1) : slug)
+
+/** 주소의 마지막 토막으로 그 동네 판에 오른 가게를 찾는다. */
+export function shopOf(pools: Record<Menu, Shop[]>, region: string, param: string): { menu: Menu; shop: Shop } | null {
+  let key: string
+  try {
+    key = decodeURIComponent(param)
+  } catch {
+    return null
+  }
+  for (const menu of ['bap', 'coffee'] as const) {
+    const shop = pools[menu].find((s) => keyIn(region, s.slug) === key)
+    if (shop) return { menu, shop }
+  }
+  return null
+}
 
 /** GenRank.com에서 이 가게와 이 답변을 직접 볼 수 있는 쪽 */
 const SITE = 'https://www.genrank.com/ko-kr'

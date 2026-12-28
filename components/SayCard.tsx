@@ -1,6 +1,7 @@
 import { faceOf } from '@/lib/ais'
 import type { Shop } from '@/lib/board/pool'
 import { josa } from '@/lib/format'
+import { questionPage } from '@/lib/links'
 import { Figure } from './Figure'
 import styles from './SayCard.module.css'
 
@@ -20,7 +21,9 @@ export function SayCard({ shop, wait, onClose }: { shop: Shop; wait: boolean; on
               <p className={styles.quote}>“{quote.text}”</p>
               <p className={styles.who}>
                 <Figure kind={faceOf(quote.ai).can} />
-                {faceOf(quote.ai).name}의 답변에서
+                <a href={questionPage(quote.q)} target="_blank" rel="noreferrer" onClick={(e) => e.stopPropagation()}>
+                  {faceOf(quote.ai).name}의 답변에서
+                </a>
               </p>
             </>
           ) : (

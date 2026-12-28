@@ -1,30 +1,22 @@
 'use client'
 
+import Link from 'next/link'
 import { useEffect, useRef, type ReactNode } from 'react'
-import { faceOf } from '@/lib/ais'
 import { LAYOUT, type Board } from '@/lib/board/deal'
 import { won } from '@/lib/format'
 import { MAX_STAMPS, partyFee, tollAt, tollOf, type Game } from '@/lib/game/engine'
-import { kakaoMap, naverMap, questionPage, shopPage } from '@/lib/links'
+import { kakaoMap, naverMap, shopPage, shopPath } from '@/lib/links'
+import { BeenButton } from './BeenButton'
 import { CORNERS } from './Board'
 import styles from './CellDialog.module.css'
-import { Callers, priceSum, Signboard } from './Deed'
-import { Figure } from './Figure'
+import { priceSum, Signboard } from './Deed'
 import { Close } from './icons'
-
-const ASKED: Record<string, string> = {
-  'places-dining': '맛집',
-  'places-dining-korean': '한식',
-  'places-dining-western': '양식',
-  'places-dining-chinese': '중식',
-  'places-dining-japanese': '일식',
-  'places-cafes': '카페',
-}
+import { Quotes } from './Quotes'
+import { Tally } from './Tally'
 
 interface Props {
   cell: number
-  /** 동네 이름. 지도에서 찾을 때 붙인다 */
-  nick: string
+  region: { slug: string; nick: string }
   board: Board
   game: Game | null
   models: string[]
@@ -32,7 +24,7 @@ interface Props {
 }
 
 /** 칸을 누르면 열리는 땅문서. 근거 문장과 GenRank.com 원문으로 가는 길이 여기 있다. */
-export function CellDialog({ cell, nick, board, game, models, onClose }: Props) {
+export function CellDialog({ cell, region, board, game, models, onClose }: Props) {
   const box = useRef<HTMLDialogElement>(null)
   useEffect(() => box.current?.showModal(), [])
   const c = LAYOUT[cell]!
@@ -44,7 +36,7 @@ export function CellDialog({ cell, nick, board, game, models, onClose }: Props) 
           <Close />
         </button>
         {c.kind === 'shop' ? (
-          <ShopDeed nick={nick} board={board} index={c.shop} game={game} models={models} />
+          <ShopDeed region={region} board={board} index={c.shop} game={game} models={models} />
         ) : (
           <Rule title={c.kind === 'card' ? '한마디' : CORNERS[c.corner].name}>{ruleOf(cell, board)}</Rule>
         )}
@@ -72,7 +64,7 @@ function ruleOf(cell: number, board: Board): string {
   }[c.corner]
 }
 
-function ShopDeed({ nick, board, index, game, models }: Omit<Props, 'cell' | 'onClose'> & { index: number }) {
+function ShopDeed({ region, board, index, game, models }: Omit<Props, 'cell' | 'onClose'> & { index: number }) {
   const shop = board.shops[index]!
   const plot = game?.plots[index]
   const owner = plot && game?.seats[plot.owner]
@@ -86,29 +78,20 @@ function ShopDeed({ nick, board, index, game, models }: Omit<Props, 'cell' | 'on
             {shop.kind}
             {shop.fresh && <b>이번 주에 처음 불린 집</b>}
           </p>
-          <Callers shop={shop} models={models} />
           <p className={styles.sum}>
             땅값 {won(shop.price)}
             <br />= {priceSum(shop)}
           </p>
+          <Link href={shopPath(region.slug, shop.slug)} className={styles.page}>
+            이 가게 쪽 열기
+          </Link>
         </div>
       </div>
 
-      {shop.quotes.length > 0 && (
-        <ul className={styles.quotes}>
-          {shop.quotes.map((q) => (
-            <li key={q.ai}>
-              <Figure kind={faceOf(q.ai).can} />
-              <div>
-                <p>“{q.text}”</p>
-                <a href={questionPage(q.q)} target="_blank" rel="noreferrer">
-                  {faceOf(q.ai).name}, {ASKED[q.q.split('--')[0]!] ?? '맛집'} 질문의 답변 보기
-                </a>
-              </div>
-            </li>
-          ))}
-        </ul>
-      )}
+      <div className={styles.tally}>
+        <Tally shop={shop} models={models} />
+      </div>
+      <Quotes quotes={shop.quotes} />
 
       <table className={styles.tolls}>
         <caption>{owner ? `${owner.name}의 가게. 지금 밥값 ${won(tollOf(game!, index))}` : '남이 서면 받는 밥값'}</caption>
@@ -133,12 +116,13 @@ function ShopDeed({ nick, board, index, game, models }: Omit<Props, 'cell' | 'on
         <a href={shopPage(shop.slug)} target="_blank" rel="noreferrer">
           GenRank.com에서 이 가게 보기
         </a>
-        <a href={naverMap(nick, shop.name)} target="_blank" rel="noreferrer">
+        <a href={naverMap(region.nick, shop.name)} target="_blank" rel="noreferrer">
           네이버 지도
         </a>
-        <a href={kakaoMap(nick, shop.name)} target="_blank" rel="noreferrer">
+        <a href={kakaoMap(region.nick, shop.name)} target="_blank" rel="noreferrer">
           카카오맵
         </a>
+        <BeenButton region={region.slug} slug={shop.slug} sign={shop.sign} />
       </p>
       <p className={styles.small}>AI가 한 말을 그대로 옮긴 것이라 틀릴 수 있습니다. 문을 여는지, 값이 얼마인지는 지도에서 확인하세요.</p>
     </>

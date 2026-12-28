@@ -2,6 +2,7 @@ import type { CSSProperties } from 'react'
 import { faceOf } from '@/lib/ais'
 import type { Shop } from '@/lib/board/pool'
 import { won } from '@/lib/format'
+import { questionPage } from '@/lib/links'
 import { TIERS } from './Board'
 import styles from './Deed.module.css'
 import { Figure } from './Figure'
@@ -57,12 +58,17 @@ export function DeedCard({
         <div className={styles.callerRow}>
           <Callers shop={shop} models={models} />
           <span>
-            {models.length}곳 중 {shop.ais.length}곳이 부른 집
+            {shop.asked * models.length}번 물어 {shop.times}번 나온 집
           </span>
         </div>
         {quote ? (
           <blockquote className={styles.quote}>
-            “{quote.text}” <cite>{faceOf(quote.ai).short}</cite>
+            “{quote.text}”{' '}
+            <cite>
+              <a href={questionPage(quote.q)} target="_blank" rel="noreferrer">
+                {faceOf(quote.ai).short}의 답변
+              </a>
+            </cite>
           </blockquote>
         ) : (
           <p className={styles.noQuote}>이름만 부르고 설명은 하지 않은 집입니다.</p>

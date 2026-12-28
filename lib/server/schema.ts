@@ -1,5 +1,5 @@
-import type { Menu } from '../board/pool.ts'
-import { boardPath, GENRANK } from '../links.ts'
+import type { Menu, Shop } from '../board/pool.ts'
+import { boardPath, GENRANK, shopPage, shopPath } from '../links.ts'
 import type { Region } from '../regions.ts'
 import { REPO, SITE } from '../site.ts'
 import { archive } from './boards.ts'
@@ -14,7 +14,7 @@ export const siteSchema = () => ({
       '@type': 'WebApplication',
       name: '먹자판',
       url: at('/'),
-      description: 'AI가 추천한 우리 동네 맛집으로 까는 보드게임. 이긴 사람이 고르고, 진 사람이 쏩니다.',
+      description: '동네 맛집을 걸고 하는 밥값 내기 보드게임. 1등이 오늘 갈 집을 고르고, 꼴찌가 밥값을 냅니다.',
       applicationCategory: 'GameApplication',
       operatingSystem: 'Any',
       browserRequirements: 'JavaScript',
@@ -37,6 +37,32 @@ export const boardSchema = (region: Region, menu: Menu) => ({
     ...(menu === 'coffee' ? [{ '@type': 'ListItem', position: 3, name: `${region.nick} 카페 판`, item: at(boardPath(region.slug, 'coffee')) }] : []),
   ],
 })
+
+/** 가게 쪽. 별점이나 값처럼 모르는 것은 적지 않는다. */
+export const shopSchema = (region: Region, menu: Menu, shop: Shop) => {
+  const url = at(shopPath(region.slug, shop.slug))
+  return {
+    '@graph': [
+      {
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: '먹자판', item: at('/') },
+          { '@type': 'ListItem', position: 2, name: `${region.nick} ${menu === 'bap' ? '맛집' : '카페'} 판`, item: at(boardPath(region.slug, menu)) },
+          { '@type': 'ListItem', position: 3, name: shop.name, item: url },
+        ],
+      },
+      {
+        '@type': menu === 'bap' ? 'Restaurant' : 'CafeOrCoffeeShop',
+        '@id': `${url}#shop`,
+        name: shop.name,
+        url,
+        sameAs: shopPage(shop.slug),
+        address: { '@type': 'PostalAddress', addressLocality: region.name, addressCountry: 'KR' },
+        ...(menu === 'bap' && shop.kind !== '식당' && { servesCuisine: shop.kind }),
+      },
+    ],
+  }
+}
 
 export const newsSchema = (headline: string, description: string) => ({
   '@type': 'Article',

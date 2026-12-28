@@ -1,7 +1,8 @@
 import type { Metadata } from 'next'
-import type { Menu } from '../board/pool.ts'
-import { weekText } from '../format.ts'
-import { boardPath, printPath } from '../links.ts'
+import type { Menu, Shop } from '../board/pool.ts'
+import { native, weekText } from '../format.ts'
+import { boardPath, printPath, shopPath } from '../links.ts'
+import type { Region } from '../regions.ts'
 import { archive, regionOf } from './boards.ts'
 
 /** 동네가 없는 쪽을 나눌 때 쓰는 그림 */
@@ -28,13 +29,13 @@ export function pageMeta({ title, description, url, image }: { title: string; de
   }
 }
 
-const WHAT: Record<Menu, [name: string, withRo: string]> = { bap: ['맛집', '맛집으로'], coffee: ['카페', '카페로'] }
+export const WHAT: Record<Menu, string> = { bap: '맛집', coffee: '카페' }
 
 /** 동네마다 제목과 설명이 다르다. 설명에는 실제로 판에 오르는 가게 이름이 들어간다. */
 export function regionMeta(slug: string, menu: Menu): Metadata {
   const region = regionOf(slug)
   if (!region) return {}
-  const [what, withRo] = WHAT[menu]
+  const what = WHAT[menu]
   const pool = archive.pools[slug]![menu]
   const names = pool
     .slice(-4)
@@ -42,8 +43,8 @@ export function regionMeta(slug: string, menu: Menu): Metadata {
     .map((s) => s.sign)
     .join(', ')
   return pageMeta({
-    title: `${region.nick} ${what} 보드게임`,
-    description: `AI가 추천한 ${region.nick} ${withRo} 까는 보드게임. ${names} 등 ${pool.length}곳이 판에 오릅니다. 이긴 사람이 고르고, 진 사람이 쏩니다. ${weekText(archive.week)} 측정, 출처 GenRank.com.`,
+    title: `${region.nick} ${what} 걸고 하는 밥값 내기 보드게임`,
+    description: `${region.nick} ${what} 걸고 한 판. 1등이 오늘 갈 집을 고르고 꼴찌가 밥값을 냅니다. ${names} 등 AI가 추천한 ${pool.length}곳이 판에 오릅니다. ${weekText(archive.week)} 측정, 출처 GenRank.com.`,
     url: boardPath(slug, menu),
   })
 }
@@ -51,11 +52,25 @@ export function regionMeta(slug: string, menu: Menu): Metadata {
 export function printMeta(slug: string, menu: Menu): Metadata {
   const region = regionOf(slug)
   if (!region) return {}
-  const [what] = WHAT[menu]
+  const what = WHAT[menu]
   return pageMeta({
-    title: `${region.nick} ${what} 보드게임 인쇄판, A4 5장`,
+    title: `${region.nick} ${what} 걸고 하는 종이 보드게임, A4 5장`,
     description: `AI가 추천한 ${region.nick} ${what} 열두 곳으로 만든 종이 보드게임입니다. 판, 땅문서, 한마디 카드, 각서, 말, 주사위, 돈을 A4 다섯 장으로 뽑아 바로 놀 수 있습니다. 출처 GenRank.com.`,
     url: printPath(slug, menu),
     image: `${boardPath(slug, menu)}/opengraph-image`,
+  })
+}
+
+const KIND: Record<string, string> = { 한식: '한식집', 양식: '양식집', 중식: '중식집', 일식: '일식집', 식당: '밥집' }
+/** '한식' → '한식집' */
+export const kindOf = (shop: Shop) => KIND[shop.kind] ?? shop.kind
+
+/** 가게마다 따로 열리는 쪽. 이 집이 AI의 답에 몇 번 나왔는지가 제목이 된다. */
+export function shopMeta(region: Region, menu: Menu, shop: Shop, week: string): Metadata {
+  const models = Object.keys(archive.models).length
+  return pageMeta({
+    title: `${shop.sign}, AI가 ${shop.times}번 부른 ${region.nick} ${menu === 'coffee' ? '카페' : kindOf(shop)}`,
+    description: `AI ${native(models)} 곳에 ${shop.asked * models}번 물었더니 ${shop.times}번 나온 ${region.nick} ${menu === 'coffee' ? '카페' : kindOf(shop)} ${shop.name}. 어느 AI가 몇 번 불렀고 뭐라고 소개했는지 답변 원문과 함께 봅니다. ${weekText(week)} 측정, 출처 GenRank.com.`,
+    url: shopPath(region.slug, shop.slug),
   })
 }
