@@ -6,9 +6,10 @@ import { Figure, type FigureKind } from '../../components/Figure.tsx'
 import type { Menu, Shop } from '../board/pool.ts'
 import { signFace, signLines } from '../board/sign.ts'
 import { faceOf } from '../ais.ts'
-import { percent, weekText, won } from '../format.ts'
+import { native, percent, weekText, won } from '../format.ts'
 import { CREAM, INK, RED, STREET, WOOL } from '../palette.ts'
 import type { Region } from '../regions.ts'
+import { HOME_REGION } from '../site.ts'
 import { strokesOf, TALLY } from '../tally.ts'
 import { archive, modelsInOrder, regionOf } from './boards.ts'
 import { kindOf } from './meta.ts'
@@ -225,6 +226,60 @@ export async function shopCard(region: Region, menu: Menu, shop: Shop) {
             </div>
           )
         })}
+      </div>
+      <div style={{ position: 'absolute', right: 60, bottom: 46, color: '#d5e2d0', fontFamily: 'do', fontSize: 26 }}>
+        {`먹자판. 출처: GenRank.com, ${weekText(archive.week)} 측정`}
+      </div>
+    </div>,
+    { ...shareSize, fonts: fonts() },
+  )
+}
+
+/** 질문 쪽의 그림. 만두가 묻고, 통조림마다 맨 먼저 댄 집을 말한다. */
+export async function askCard(slug: string, menu: Menu) {
+  const picture = await pictures()
+  const region = regionOf(slug) ?? regionOf(HOME_REGION)!
+  const { firsts } = archive.weeks[region.slug]![menu].at(-1)!
+  return new ImageResponse(
+    <div style={{ ...row, position: 'relative', width: '100%', height: '100%', color: CREAM, background: WOOL, fontFamily: 'jua' }}>
+      <Trim style={{ top: 0 }} />
+      <Trim style={{ bottom: 0 }} />
+      <div
+        style={{
+          ...column,
+          position: 'absolute',
+          left: 60,
+          top: 84,
+          width: 470,
+          padding: '26px 30px 30px',
+          color: INK,
+          background: '#ffd766',
+          border: `7px solid ${INK}`,
+          borderRadius: 34,
+          fontSize: 78,
+          lineHeight: 1.16,
+          letterSpacing: '-0.03em',
+        }}
+      >
+        <div>{`“${region.nick}`}</div>
+        <div>{menu === 'bap' ? '맛집' : '카페'}</div>
+        <div>추천해 줘”</div>
+      </div>
+      <img src={picture('mandu')} width={170} height={170} alt="" style={{ position: 'absolute', left: 70, top: 418 }} />
+      <div style={{ ...column, position: 'absolute', left: 258, top: 456, fontSize: 40, lineHeight: 1.28 }}>
+        <div>{`AI ${native(firsts.length)} 곳이`}</div>
+        <div style={{ color: '#ffd766' }}>맨 먼저 댄 집</div>
+      </div>
+      <div style={{ ...column, position: 'absolute', left: 590, top: 76, width: 552, color: INK, background: '#fbf2d9', border: `7px solid ${INK}` }}>
+        {modelsInOrder
+          .flatMap((m) => firsts.filter((f) => f.ai === m))
+          .map((f, i) => (
+            <div key={f.ai} style={{ ...row, alignItems: 'center', height: 74, padding: '0 18px', borderTop: i === 0 ? 'none' : `3px solid ${INK}` }}>
+              <img src={picture(faceOf(f.ai).can)} width={62} height={62} alt="" />
+              <div style={{ width: 176, marginLeft: 8, color: '#6b4f36', fontSize: 26 }}>{faceOf(f.ai).short}</div>
+              <div style={{ fontSize: f.sign.length > 8 ? 28 : 38 }}>{f.sign}</div>
+            </div>
+          ))}
       </div>
       <div style={{ position: 'absolute', right: 60, bottom: 46, color: '#d5e2d0', fontFamily: 'do', fontSize: 26 }}>
         {`먹자판. 출처: GenRank.com, ${weekText(archive.week)} 측정`}

@@ -2,7 +2,7 @@ import Link from 'next/link'
 import type { Menu, Shop } from '@/lib/board/pool'
 import { josa, weekText, won } from '@/lib/format'
 import { MAX_STAMPS, tollAt } from '@/lib/game/engine'
-import { boardPath, kakaoMap, naverMap, shopPage, shopPath } from '@/lib/links'
+import { askPath, boardPath, kakaoMap, naverMap, shopPage, shopPath } from '@/lib/links'
 import type { Region } from '@/lib/regions'
 import { modelsInOrder as models } from '@/lib/server/boards'
 import { kindOf } from '@/lib/server/meta'
@@ -56,7 +56,11 @@ export function ShopPage({ region, menu, shop, week, pool }: Props) {
         <section>
           <Tally shop={shop} models={models} />
           <p className={styles.small}>
-            최근 4주 동안 “{region.nick} {menu === 'coffee' ? '카페' : '맛집'} 추천해 줘” 같은 질문에 한 답을 셌습니다.{' '}
+            최근 4주 동안{' '}
+            <Link href={askPath(region.slug, menu)}>
+              “{region.nick} {menu === 'coffee' ? '카페' : '맛집'} 추천해 줘”
+            </Link>{' '}
+            같은 질문에 한 답을 셌습니다.{' '}
             <a href={shopPage(shop.slug)} target="_blank" rel="noreferrer">
               GenRank.com에서 이 가게가 나온 답변 보기
             </a>

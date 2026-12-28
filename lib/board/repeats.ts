@@ -13,7 +13,8 @@ export interface Asked {
 /** GenRank.com은 매주 한 번 묻는다. 최근 네 번을 견준다. */
 export const TIMES = 4
 
-const same = (a: First, b: First) => a.slug === b.slug || sameShop(shopKey(a.sign), shopKey(b.sign))
+/** 주소가 다르거나 이름을 조금 다르게 적었어도 같은 집인지 */
+export const same = (a: Pick<First, 'slug' | 'sign'>, b: Pick<First, 'slug' | 'sign'>) => a.slug === b.slug || sameShop(shopKey(a.sign), shopKey(b.sign))
 
 /** 지난 답에 이번 답을 잇는다. 주마다 다르게 적은 같은 집은 가장 새 이름으로 맞춘다. */
 export function follow(past: Asked[], now: Asked): Asked[] {

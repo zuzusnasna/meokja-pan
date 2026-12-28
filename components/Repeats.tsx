@@ -5,7 +5,7 @@ import { leafOf, type Menu } from '@/lib/board/pool'
 import { rowsOf, type Asked, type Echo } from '@/lib/board/repeats'
 import { dayText } from '@/lib/day'
 import { josa, native, percent } from '@/lib/format'
-import { questionPage, shopPage } from '@/lib/links'
+import { askPath, questionPage, shopPage } from '@/lib/links'
 import type { Region } from '@/lib/regions'
 import { Figure } from './Figure'
 import styles from './Repeats.module.css'
@@ -43,38 +43,10 @@ export function Repeats({ region, menu, weeks, echo, models, all }: Props) {
 
         <div className={styles.two}>
           <div>
-            <table className={styles.table}>
-              <thead>
-                <tr>
-                  <td />
-                  {weeks.map((w) => (
-                    <th key={w.week} scope="col" aria-label={dayText(w.week)}>
-                      {short(w.week)}
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {rows.map((r) => {
-                  const again = r.picks.map((p) => p !== null && r.picks.filter((x) => x?.slug === p.slug).length > 1)
-                  return (
-                    <tr key={r.ai}>
-                      <th scope="row">
-                        <Figure kind={faceOf(r.ai).can} />
-                        {faceOf(r.ai).short}
-                      </th>
-                      {r.picks.map((p, i) => (
-                        <td key={weeks[i]!.week} className={again[i] ? styles.again : ''}>
-                          {p ? <Pick first={p} /> : <span className={styles.none}>답 없음</span>}
-                        </td>
-                      ))}
-                    </tr>
-                  )
-                })}
-              </tbody>
-            </table>
+            <RepeatTable weeks={weeks} models={models} />
             <p className={styles.small}>
               {times > 1 && '노란 칸은 같은 AI가 두 번 이상 댄 집입니다. '}
+              <Link href={askPath(region.slug, menu)}>AI {native(models.length)} 곳의 답 모두 보기</Link>{' '}
               {question && (
                 <a href={questionPage(question)} target="_blank" rel="noreferrer">
                   GenRank.com에서 이 질문의 답변 보기
@@ -111,6 +83,42 @@ export function Repeats({ region, menu, weeks, echo, models, all }: Props) {
         <p className={styles.so}>AI도 물을 때마다 말이 바뀌니, 오늘은 주사위로 정합시다.</p>
       </div>
     </section>
+  )
+}
+
+/** 줄마다 AI 하나, 칸마다 한 주. 두 번 넘게 댄 집은 노랗게 칠한다. */
+export function RepeatTable({ weeks, models }: { weeks: Asked[]; models: string[] }) {
+  return (
+    <table className={styles.table}>
+      <thead>
+        <tr>
+          <td />
+          {weeks.map((w) => (
+            <th key={w.week} scope="col" aria-label={dayText(w.week)}>
+              {short(w.week)}
+            </th>
+          ))}
+        </tr>
+      </thead>
+      <tbody>
+        {rowsOf(weeks, models).map((r) => {
+          const again = r.picks.map((p) => p !== null && r.picks.filter((x) => x?.slug === p.slug).length > 1)
+          return (
+            <tr key={r.ai}>
+              <th scope="row">
+                <Figure kind={faceOf(r.ai).can} />
+                {faceOf(r.ai).short}
+              </th>
+              {r.picks.map((p, i) => (
+                <td key={weeks[i]!.week} className={again[i] ? styles.again : ''}>
+                  {p ? <Pick first={p} /> : <span className={styles.none}>답 없음</span>}
+                </td>
+              ))}
+            </tr>
+          )
+        })}
+      </tbody>
+    </table>
   )
 }
 

@@ -1,0 +1,264 @@
+.page {
+  background: var(--trim) 50% 0 / 36px 22px repeat-x;
+}
+
+.top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  max-width: 1020px;
+  margin: 0 auto;
+  padding: 34px 14px 12px;
+}
+
+.top > a:last-child {
+  color: var(--cream);
+  font: 400 18px/44px var(--jua);
+}
+
+.paper {
+  max-width: 1020px;
+  margin: 0 auto 40px;
+  padding: clamp(20px, 4vw, 40px) clamp(14px, 4vw, 44px) 26px;
+  background: var(--paper);
+  border: 3px solid var(--ink);
+  box-shadow: 8px 10px 0 rgb(10 28 21 / 0.45);
+}
+
+/* 묻는 쪽은 오른쪽, 답하는 쪽은 왼쪽에서 말한다 */
+.asker {
+  display: flex;
+  gap: 16px;
+  align-items: flex-end;
+  justify-content: flex-end;
+}
+
+.asker > svg {
+  flex: none;
+  width: clamp(62px, 15vw, 96px);
+  height: clamp(62px, 15vw, 96px);
+}
+
+.asker h1,
+.bubble {
+  position: relative;
+  border: 2.5px solid var(--ink);
+  border-radius: 14px;
+}
+
+.asker h1 {
+  padding: 13px 16px 14px;
+  background: #ffd766;
+  font: 400 clamp(24px, 6.3vw, 44px) / 1.16 var(--jua);
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+/* 말풍선 꼬리 */
+.asker h1::after,
+.bubble::before {
+  content: '';
+  position: absolute;
+  width: 15px;
+  height: 15px;
+  background: inherit;
+  border: solid var(--ink);
+  border-width: 2.5px 2.5px 0 0;
+}
+
+.asker h1::after {
+  right: -10px;
+  bottom: 20px;
+  transform: rotate(45deg);
+}
+
+.lead {
+  margin: 20px 0 0;
+  font: 400 clamp(18px, 4.8vw, 23px) / 1.42 var(--jua);
+}
+
+.answers {
+  display: grid;
+  gap: 18px 26px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.answers > li {
+  display: flex;
+  gap: 14px;
+}
+
+.answers > li > svg {
+  flex: none;
+  width: 54px;
+  height: 54px;
+  margin-top: 6px;
+}
+
+.bubble {
+  flex: 1;
+  min-width: 0;
+  padding: 11px 14px 12px;
+  background: #fffaf0;
+}
+
+.bubble::before {
+  left: -10px;
+  top: 22px;
+  transform: rotate(-135deg);
+}
+
+.bubble h2 {
+  color: var(--ink-soft);
+  font: 400 16px/1.2 var(--jua);
+}
+
+.first {
+  margin-top: 2px;
+  font: 400 29px/1.2 var(--jua);
+  letter-spacing: -0.02em;
+}
+
+.first a,
+.others a,
+.calls a {
+  color: inherit;
+}
+
+.bubble blockquote {
+  margin: 7px 0 0;
+  font: 400 20px/1.36 var(--yeon);
+}
+
+.bubble blockquote b {
+  font: 400 17px/1.36 var(--jua);
+}
+
+.source {
+  display: inline-block;
+  padding: 5px 0;
+  color: var(--ink-soft);
+  font-size: 14px;
+}
+
+.calls {
+  margin-top: 5px;
+  padding-top: 9px;
+  border-top: 1.5px dashed #bfa877;
+}
+
+.calls h3 {
+  color: var(--ink-soft);
+  font: 400 14px/1.3 var(--jua);
+}
+
+.calls ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.calls a {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  min-height: 34px;
+  font-size: 15px;
+  text-decoration: none;
+}
+
+.calls a > span {
+  flex: 1;
+  overflow: hidden;
+  font: 400 17px/1.2 var(--jua);
+  text-decoration: underline;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.calls a > svg {
+  height: 16px;
+}
+
+.calls > p {
+  color: var(--ink-soft);
+  font-size: 14px;
+}
+
+.go {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 60px;
+  margin-top: 26px;
+  color: #fff8e4;
+  background: var(--red);
+  border: 2.5px solid var(--ink);
+  box-shadow: 0 4px 0 var(--red-dark);
+  font: 400 22px/1 var(--jua);
+  text-decoration: none;
+}
+
+.go:active {
+  box-shadow: none;
+  transform: translateY(4px);
+}
+
+.paper section {
+  margin-top: 34px;
+}
+
+.paper section > h2 {
+  font: 400 clamp(24px, 6vw, 30px) / 1.25 var(--jua);
+}
+
+.small {
+  margin: 6px 0 14px;
+  color: var(--ink-soft);
+  font-size: 14.5px;
+}
+
+.others {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.others a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 14px;
+  background: #fffaf0;
+  border: 2px solid var(--ink);
+  font: 400 17px/1.2 var(--jua);
+}
+
+.note {
+  margin-top: 26px;
+  padding-top: 14px;
+  color: var(--ink-soft);
+  border-top: 2px dashed #bfa877;
+  font-size: 14px;
+}
+
+@media (min-width: 860px) {
+  .answers {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .answers > li > svg {
+    width: 66px;
+    height: 66px;
+  }
+
+  .go {
+    max-width: 460px;
+    margin-inline: auto;
+  }
+}

@@ -4,7 +4,8 @@ import { questionPage } from '@/lib/links'
 import { Figure } from './Figure'
 import styles from './Quotes.module.css'
 
-const ASKED: Record<string, string> = {
+/** 질문마다 물은 것 */
+export const ASKED: Record<string, string> = {
   'places-dining': '맛집',
   'places-dining-korean': '한식',
   'places-dining-western': '양식',

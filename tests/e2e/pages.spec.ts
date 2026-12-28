@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test'
 import { hurdles } from './axe'
 
 const SHOP = `/seoul-mapo/${encodeURIComponent('마포옥')}`
-const PAGES = ['/', '/seoul-mapo/coffee', SHOP, '/seoul-mapo/nowhere', '/news', '/rules', '/docs', '/seoul-mapo/print', '/nowhere']
+const PAGES = ['/', '/seoul-mapo/coffee', '/seoul-mapo/ask', SHOP, '/seoul-mapo/nowhere', '/news', '/rules', '/docs', '/seoul-mapo/print', '/nowhere']
 
 for (const path of PAGES)
   test(`${decodeURIComponent(path)}: 오류 없이 열리고 옆으로 넘치지 않는다`, async ({ page }) => {
@@ -42,6 +42,27 @@ test('같은 AI에게 네 번 물은 답을 주마다 견주고, 근거로 가�
   }
 })
 
+test('질문마다 주소가 있고, AI 여섯 곳의 답을 원문으로 가는 길과 함께 나란히 보여 준다', async ({ page, request }) => {
+  await page.goto('/seoul-mapo')
+  await page.getByRole('link', { name: 'AI 여섯 곳의 답 모두 보기' }).click()
+  await expect(page).toHaveURL('/seoul-mapo/ask')
+  await expect(page).toHaveTitle(/^“마포 맛집 추천해 줘”에 AI 여섯 곳이 한 답/)
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('“마포 맛집 추천해 줘”')
+  const answers = page.getByRole('list', { name: 'AI마다 한 답' })
+  await expect(answers.locator('> li'), 'AI마다 하나').toHaveCount(6)
+  await expect(answers.getByRole('heading', { level: 2 })).toHaveText(['GPT', '클로드', '제미나이', '구글 AI 개요', '네이버 AI 브리핑', '네이버 AI 탭'])
+  for (const link of await answers.getByRole('link', { name: /답변 원문$/ }).all())
+    await expect(link).toHaveAttribute('href', /^https:\/\/www\.genrank\.com\/ko-kr\/q\/places-.+--seoul-mapo$/)
+  await expect(page.getByRole('link', { name: '이 답으로 깐 판에서 한 판' })).toHaveAttribute('href', '/seoul-mapo')
+  const others = page.locator('section').filter({ has: page.getByRole('heading', { name: '마포에서 물은 다른 질문' }) })
+  await expect(others.getByRole('link').first()).toHaveText('마포 카페 추천해 줘')
+  await expect(others.getByRole('link').first()).toHaveAttribute('href', '/seoul-mapo/coffee/ask')
+  await expect(others.getByRole('link', { name: /맛집/ }), '지금 보고 있는 질문은 빼고 보여 준다').toHaveCount(0)
+
+  const html = await (await request.get('/seoul-mapo/coffee/ask')).text()
+  expect([...html.matchAll(/<link rel="canonical" href="([^"]+)"/g)].map((m) => new URL(m[1]!).pathname)).toEqual(['/seoul-mapo/coffee/ask'])
+})
+
 test('소식의 머리기사는 네 번 물은 결과이고, 가장 많이 나온 집마다 근거를 단다', async ({ page }) => {
   await page.goto('/news')
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(/^같은 AI에게 네 번 물었더니, 네 번 다 같은 밥집을 댄 경우는 \d+%$/)
@@ -70,7 +91,7 @@ test('API 명세 쪽에서 동네를 골라 바로 불러 본다', async ({ page
 })
 
 test('공유 그림이 실제로 열린다', async ({ page, request }) => {
-  for (const path of ['/', '/news', '/busan', '/busan/coffee', '/busan/print', '/rules', SHOP]) {
+  for (const path of ['/', '/news', '/busan', '/busan/coffee', '/busan/print', '/busan/ask', '/busan/coffee/ask', '/rules', SHOP]) {
     await page.goto(path)
     const url = await page.locator('meta[property="og:image"]').first().getAttribute('content')
     const res = await request.get(new URL(url!).pathname)

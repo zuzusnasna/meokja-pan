@@ -1,5 +1,5 @@
 import type { Menu, Shop } from '../board/pool.ts'
-import { boardPath, GENRANK, shopPage, shopPath } from '../links.ts'
+import { askPath, boardPath, GENRANK, shopPage, shopPath } from '../links.ts'
 import type { Region } from '../regions.ts'
 import { REPO, SITE } from '../site.ts'
 import { archive } from './boards.ts'
@@ -37,6 +37,30 @@ export const boardSchema = (region: Region, menu: Menu) => ({
     ...(menu === 'coffee' ? [{ '@type': 'ListItem', position: 3, name: `${region.nick} 카페 판`, item: at(boardPath(region.slug, 'coffee')) }] : []),
   ],
 })
+
+/** 질문 쪽. 답에 나온 집을 많이 불린 순서로 적는다. */
+export const askSchema = (region: Region, menu: Menu, shops: Shop[]) => {
+  const what = menu === 'bap' ? '맛집' : '카페'
+  const url = at(askPath(region.slug, menu))
+  return {
+    '@graph': [
+      {
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: '먹자판', item: at('/') },
+          { '@type': 'ListItem', position: 2, name: `${region.nick} ${what} 판`, item: at(boardPath(region.slug, menu)) },
+          { '@type': 'ListItem', position: 3, name: `${region.nick} ${what} 추천해 줘`, item: url },
+        ],
+      },
+      {
+        '@type': 'ItemList',
+        name: `“${region.nick} ${what} 추천해 줘”에 AI가 부른 집`,
+        url,
+        itemListElement: shops.map((s, i) => ({ '@type': 'ListItem', position: i + 1, name: s.name, url: at(shopPath(region.slug, s.slug)) })),
+      },
+    ],
+  }
+}
 
 /** 가게 쪽. 별점이나 값처럼 모르는 것은 적지 않는다. */
 export const shopSchema = (region: Region, menu: Menu, shop: Shop) => {

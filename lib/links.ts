@@ -6,6 +6,9 @@ export const boardPath = (region: string, menu: Menu) => `/${region}${menu === '
 /** 두던 판을 바로 이어서 여는 주소 */
 export const resumePath = (region: string, menu: Menu) => `${boardPath(region, menu)}?resume=1`
 
+/** 이 판을 깐 질문과 AI마다 한 답 */
+export const askPath = (region: string, menu: Menu) => `${boardPath(region, menu)}/ask`
+
 /** 종이로 뽑아 쓰는 판 */
 export const printPath = (region: string, menu: Menu) => `${boardPath(region, menu)}/print`
 

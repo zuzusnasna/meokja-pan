@@ -1,21 +1,21 @@
 import { describe, expect, it } from 'vitest'
 import sitemap from '@/app/sitemap'
-import { shopPath } from '@/lib/links'
+import { askPath, shopPath } from '@/lib/links'
 import { archive, regions } from '@/lib/server/boards'
-import { printMeta, regionMeta, shopMeta } from '@/lib/server/meta'
-import { boardSchema, shopSchema, siteSchema } from '@/lib/server/schema'
+import { askMeta, printMeta, regionMeta, shopMeta } from '@/lib/server/meta'
+import { askSchema, boardSchema, shopSchema, siteSchema } from '@/lib/server/schema'
 
 const shops = regions.flatMap((region) =>
   (['bap', 'coffee'] as const).flatMap((menu) =>
     archive.pools[region.slug]![menu].map((shop) => ({ region, menu, shop, path: shopPath(region.slug, shop.slug) })),
   ),
 )
-const pages = regions.flatMap((r) => (['bap', 'coffee'] as const).flatMap((m) => [regionMeta(r.slug, m), printMeta(r.slug, m)]))
+const pages = regions.flatMap((r) => (['bap', 'coffee'] as const).flatMap((m) => [regionMeta(r.slug, m), askMeta(r.slug, m), printMeta(r.slug, m)]))
 
 describe('쪽마다 다른 제목과 설명', () => {
   it('제목, 설명, 대표 주소가 겹치는 쪽이 없다', () => {
     for (const list of [pages.map((p) => p.title), pages.map((p) => p.description), pages.map((p) => p.alternates?.canonical)])
-      expect(new Set<unknown>(list).size).toBe(regions.length * 4)
+      expect(new Set<unknown>(list).size).toBe(regions.length * 6)
   })
 
   it('설명마다 출처를 밝히고 조사를 틀리지 않는다', () => {
@@ -45,7 +45,16 @@ describe('쪽마다 다른 제목과 설명', () => {
     expect(new Set([...byPath.values()].map((m) => m.description)).size).toBe(byPath.size)
   })
 
-  it('없는 동네는 빈 값을 낸다', () => expect([regionMeta('nowhere', 'bap'), printMeta('nowhere', 'bap')]).toEqual([{}, {}]))
+  it('질문마다 물은 말 그대로의 제목과, AI가 맨 먼저 댄 집이 든 설명이 있다', () => {
+    const meta = askMeta('seoul-mapo', 'bap')
+    expect(meta.title).toBe('“마포 맛집 추천해 줘”에 AI 여섯 곳이 한 답')
+    expect(meta.alternates?.canonical).toBe('/seoul-mapo/ask')
+    for (const { sign } of archive.weeks['seoul-mapo']!.bap.at(-1)!.firsts.filter((f) => /openai|anthropic/.test(f.ai)))
+      expect(meta.description).toContain(sign)
+    expect(askMeta('busan', 'coffee')).toMatchObject({ title: '“부산 카페 추천해 줘”에 AI 여섯 곳이 한 답', alternates: { canonical: '/busan/coffee/ask' } })
+  })
+
+  it('없는 동네는 빈 값을 낸다', () => expect([regionMeta('nowhere', 'bap'), askMeta('nowhere', 'bap'), printMeta('nowhere', 'bap')]).toEqual([{}, {}, {}]))
 })
 
 describe('검색 엔진에 알리는 주소', () => {
@@ -53,12 +62,13 @@ describe('검색 엔진에 알리는 주소', () => {
     const urls = sitemap().map((x) => new URL(x.url).pathname)
     expect(new Set(urls).size).toBe(urls.length)
     expect(urls).toEqual(expect.arrayContaining(['/', '/news', '/rules', '/docs', ...pages.map((p) => p.alternates!.canonical as string)]))
+    expect(urls, '질문마다 주소가 있다').toEqual(expect.arrayContaining(regions.flatMap((r) => [askPath(r.slug, 'bap'), askPath(r.slug, 'coffee')])))
     expect(urls, '판에 오른 가게마다 주소가 있다').toEqual(expect.arrayContaining(shops.map((s) => s.path)))
   })
 
   it('구조화 데이터의 주소는 전부 온전한 주소다', () => {
     const { region, menu, shop } = shops[0]!
-    const text = JSON.stringify([siteSchema(), boardSchema(regions[0]!, 'coffee'), shopSchema(region, menu, shop)])
+    const text = JSON.stringify([siteSchema(), boardSchema(regions[0]!, 'coffee'), askSchema(region, menu, [shop]), shopSchema(region, menu, shop)])
     for (const [, url] of text.matchAll(/"(?:url|item|image|sameAs)":"([^"]+)"/g)) expect(url).toMatch(/^https?:\/\//)
   })
 })

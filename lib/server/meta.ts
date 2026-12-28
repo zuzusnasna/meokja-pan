@@ -1,9 +1,10 @@
 import type { Metadata } from 'next'
 import type { Menu, Shop } from '../board/pool.ts'
-import { native, weekText } from '../format.ts'
-import { boardPath, printPath, shopPath } from '../links.ts'
+import { faceOf } from '../ais.ts'
+import { josa, native, weekText } from '../format.ts'
+import { askPath, boardPath, printPath, shopPath } from '../links.ts'
 import type { Region } from '../regions.ts'
-import { archive, regionOf } from './boards.ts'
+import { archive, modelsInOrder, regionOf } from './boards.ts'
 
 /** 동네가 없는 쪽을 나눌 때 쓰는 그림 */
 export const HOME_IMAGE = '/opengraph-image.png'
@@ -46,6 +47,20 @@ export function regionMeta(slug: string, menu: Menu): Metadata {
     title: `${region.nick} ${what} 걸고 하는 밥값 내기 보드게임`,
     description: `${region.nick} ${what} 걸고 한 판. 1등이 오늘 갈 집을 고르고 꼴찌가 밥값을 냅니다. ${names} 등 AI가 추천한 ${pool.length}곳이 판에 오릅니다. ${weekText(archive.week)} 측정, 출처 GenRank.com.`,
     url: boardPath(slug, menu),
+  })
+}
+
+/** 질문마다 따로 열리는 쪽. 물은 말이 제목이고, 이번 주에 맨 먼저 댄 집이 설명이 된다. */
+export function askMeta(slug: string, menu: Menu): Metadata {
+  const region = regionOf(slug)
+  if (!region) return {}
+  const { firsts } = archive.weeks[slug]![menu].at(-1)!
+  const said = modelsInOrder.flatMap((m) => firsts.filter((f) => f.ai === m)).slice(0, 3)
+  const picks = said.map((f) => `${josa(faceOf(f.ai).name, '은/는')} ${f.sign}`).join(', ')
+  return pageMeta({
+    title: `“${region.nick} ${WHAT[menu]} 추천해 줘”에 AI ${native(modelsInOrder.length)} 곳이 한 답`,
+    description: `맨 먼저 댄 집이 ${picks}입니다. AI마다 네 주 동안 부른 집과 한 말을 답변 원문과 함께 나란히 봅니다. ${weekText(archive.week)} 측정, 출처 GenRank.com.`,
+    url: askPath(slug, menu),
   })
 }
 
