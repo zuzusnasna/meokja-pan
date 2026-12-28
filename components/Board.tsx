@@ -121,7 +121,7 @@ export function Board({ shops, salary, marks = [], lit = null, choosing = false,
 /** 좁은 칸에 적는 값. 49000 → '4만9천' */
 const short = (n: number) => won(n).replace(/\s/g, '').replace(/원$/, '')
 
-function CornerArt({ kind }: { kind: Corner }) {
+export function CornerArt({ kind }: { kind: Corner }) {
   const p = { fill: 'none', stroke: 'currentColor', strokeWidth: 2.4, strokeLinecap: 'round', strokeLinejoin: 'round' } as const
   return (
     <svg viewBox="0 0 40 26" className={styles.art} aria-hidden="true">
