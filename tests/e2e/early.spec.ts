@@ -40,3 +40,28 @@ test('동네를 바꿔도 고른 인원과 적은 이름이 남는다', async ({
   await expect(page.getByRole('region', { name: '부산 먹자판' })).toBeVisible()
   await expect(page.getByLabel('2번째 사람 이름')).toHaveValue('지영')
 })
+
+test('스크립트가 켜지기 전에 찍은 내일 쏠 AI도 남는다', async ({ page }) => {
+  const wake = await slowPhone(page, '/seoul-mapo')
+  const gpt = page.getByRole('group', { name: '내일은 누가 쏠까요?' }).getByRole('button', { name: 'GPT' })
+  await gpt.click()
+  wake()
+  await expect(gpt).toHaveAttribute('aria-pressed', 'true')
+  await expect(page.getByText(/GPT.*찍었습니다/)).toBeVisible()
+})
+
+test('며칠 전에 만든 쪽에서 스크립트가 켜지기 전에 찍어도 누른 날의 내일로 적는다', async ({ page }) => {
+  await page.clock.install({ time: new Date('2027-01-05T12:00:00+09:00') })
+  const wake = await slowPhone(page, '/seoul-mapo')
+  const gpt = page.getByRole('group', { name: '내일은 누가 쏠까요?' }).getByRole('button', { name: 'GPT' })
+  await gpt.click()
+  wake()
+  await expect(gpt).toHaveAttribute('aria-pressed', 'true')
+})
+
+test('스크립트가 켜지기 전에 누른 한 판 다시 보기도 이어진다', async ({ page }) => {
+  const wake = await slowPhone(page, '/seoul-mapo')
+  await page.getByRole('button', { name: '한 판 다시 보기' }).click()
+  wake()
+  await expect(page.locator('[data-phase]')).toHaveAttribute('data-phase', 'play')
+})

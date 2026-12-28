@@ -5,7 +5,7 @@ import Link from 'next/link'
 import { useEffect } from 'react'
 import { faceOf } from '@/lib/ais'
 import type { Menu, Shop } from '@/lib/board/pool'
-import { nextDay } from '@/lib/day'
+import { nextDay, todayKst } from '@/lib/day'
 import { lidprint } from '@/lib/fingerprint'
 import { josa, native, weekText } from '@/lib/format'
 import { matchOf, momentsOf, pledgeIn, type Match } from '@/lib/game/match'
@@ -66,9 +66,18 @@ export function MatchDay({ region, menu, week, day, shops, models, match, settle
       <div className={styles.pledge}>
         <AiPledge match={match} region={region} menu={menu} day={day} />
         <div className={styles.buttons}>
-          <button type="button" className={styles.watch} onClick={onWatch}>
-            한 판 다시 보기
-          </button>
+          {/* 아래 양식 둘은 스크립트가 켜지기 전에 누른 것도 React가 기억했다가 action으로 넘긴다 */}
+          <form
+            action={onWatch}
+            onSubmit={(e) => {
+              e.preventDefault()
+              onWatch()
+            }}
+          >
+            <button type="submit" className={styles.watch}>
+              한 판 다시 보기
+            </button>
+          </form>
           <button type="button" onClick={send} disabled={state === 'busy'}>
             {state === 'busy' ? '그리는 중' : '각서 보내기'}
           </button>
@@ -128,10 +137,11 @@ function Tomorrow({ region, menu, day, shops, models, settled }: TomorrowProps) 
   }, [list, region, menu, day, shops, models, settled])
 
   const here = { region, menu }
-  const tomorrow = nextDay(day)
-  const mine = guessFor(list, here, tomorrow)?.ai
+  const mine = guessFor(list, here, nextDay(day))?.ai
   const last = guessFor(list, here, day)
   const { tried, hit } = scoreOf(list)
+  // 어제 만든 쪽에서 스크립트가 켜지기 전에 찍었으면 day가 아직 어제다. 누른 때의 내일로 적는다
+  const guess = (form: FormData) => put('guesses', pick(load('guesses') ?? [], here, nextDay(todayKst()), String(form.get('ai'))))
   return (
     <fieldset className={styles.guess}>
       <legend>내일은 누가 쏠까요?</legend>
@@ -142,9 +152,9 @@ function Tomorrow({ region, menu, day, shops, models, settled }: TomorrowProps) 
             : `오늘 쏠 AI로 ${josa(faceOf(last.ai).short, '을/를')} 찍었는데 빗나갔습니다.`}
         </p>
       )}
-      <div className={styles.cans}>
+      <form className={styles.cans} action={guess}>
         {models.map((ai) => (
-          <button key={ai} type="button" aria-pressed={ai === mine} onClick={() => put('guesses', pick(load('guesses') ?? [], here, tomorrow, ai))}>
+          <button key={ai} type="submit" name="ai" value={ai} aria-pressed={ai === mine}>
             <Figure kind={faceOf(ai).can} />
             {faceOf(ai).short}
             <svg viewBox="0 0 100 100" aria-hidden="true">
@@ -152,7 +162,7 @@ function Tomorrow({ region, menu, day, shops, models, settled }: TomorrowProps) 
             </svg>
           </button>
         ))}
-      </div>
+      </form>
       <p>
         {mine ? `내일 쏠 AI로 ${josa(faceOf(mine).short, '을/를')} 찍었습니다. 내일 다시 열면 맞았는지 알려 줍니다.` : '찍어 두면 내일 맞았는지 알려 줍니다.'}
       </p>

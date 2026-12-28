@@ -75,6 +75,8 @@ test('대국을 다시 봐도 두던 판은 지워지지 않는다', async ({ pa
 test('내일 쏠 AI를 찍어 두면 다음 날 맞았는지 알려 주고 맞힌 횟수를 센다', async ({ page }) => {
   await page.clock.install({ time: new Date('2027-01-05T12:00:00+09:00') })
   await page.goto('/seoul-mapo')
+  // 쪽은 다른 날에 만들었다. 오늘 판으로 바뀌는 동안에는 단추가 움직이므로 다 바뀐 다음에 누른다
+  await expect(part(page).getByRole('article')).toContainText('2027년 1월 5일')
   const pick = part(page).getByRole('group', { name: '내일은 누가 쏠까요?' })
   await expect(pick.getByRole('button')).toHaveCount(6)
   await pick.getByRole('button', { name: 'GPT' }).click()
