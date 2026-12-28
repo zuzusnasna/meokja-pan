@@ -1,9 +1,11 @@
 import type { Menu } from '@/lib/board/pool'
 import type { Region } from '@/lib/regions'
 import { modelsInOrder as models, poolsOf, regions } from '@/lib/server/boards'
+import { boardSchema, siteSchema } from '@/lib/server/schema'
 import { DataStory } from './DataStory'
 import { Footer } from './Footer'
 import { HowTo } from './HowTo'
+import { JsonLd } from './JsonLd'
 import { RegionIndex } from './RegionIndex'
 import { Streets } from './Streets'
 import { Table } from './Table'
@@ -16,6 +18,7 @@ export async function BoardPage({ region, menu, home = false }: { region: Region
   const what = menu === 'bap' ? '맛집' : '카페'
   return (
     <main>
+      <JsonLd data={home ? siteSchema() : boardSchema(region, menu)} />
       <Table
         key={`${region.slug}-${menu}`}
         headline={home ? '우리 동네 맛집, 이긴 사람이 고르고 진 사람이 쏩니다' : `${region.nick} ${what}, 이긴 사람이 고르고 진 사람이 쏩니다`}

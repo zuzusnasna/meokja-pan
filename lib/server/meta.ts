@@ -4,31 +4,58 @@ import { weekText } from '../format.ts'
 import { boardPath, printPath } from '../links.ts'
 import { archive, regionOf } from './boards.ts'
 
+/** 동네가 없는 쪽을 나눌 때 쓰는 그림 */
+export const HOME_IMAGE = '/opengraph-image.png'
+
+/**
+ * 쪽마다 다른 제목, 설명, 대표 주소를 한 번에 적는다.
+ * image를 비우면 그 쪽 폴더에 있는 opengraph-image가 쓰인다.
+ */
+export function pageMeta({ title, description, url, image }: { title: string; description: string; url: string; image?: string }): Metadata {
+  return {
+    title,
+    description,
+    alternates: { canonical: url },
+    openGraph: {
+      type: 'website',
+      siteName: '먹자판',
+      locale: 'ko_KR',
+      title,
+      description,
+      url,
+      ...(image && { images: [{ url: image, width: 1200, height: 630, alt: `${title}. 먹자판` }] }),
+    },
+  }
+}
+
+const WHAT: Record<Menu, [name: string, withRo: string]> = { bap: ['맛집', '맛집으로'], coffee: ['카페', '카페로'] }
+
 /** 동네마다 제목과 설명이 다르다. 설명에는 실제로 판에 오르는 가게 이름이 들어간다. */
 export function regionMeta(slug: string, menu: Menu): Metadata {
   const region = regionOf(slug)
   if (!region) return {}
-  const what = menu === 'bap' ? '맛집' : '카페'
-  const names = archive.pools[slug]![menu].slice(-4)
+  const [what, withRo] = WHAT[menu]
+  const pool = archive.pools[slug]![menu]
+  const names = pool
+    .slice(-4)
     .reverse()
     .map((s) => s.sign)
     .join(', ')
-  const title = `${region.nick} ${what} 먹자판`
-  const description =
-    `AI가 추천한 ${region.nick} ${what}으로 까는 보드게임. ${names} 등 ${archive.pools[slug]![menu].length}곳이 판에 오릅니다. 이긴 사람이 고르고, 진 사람이 쏩니다. ${weekText(archive.week)} 측정, 출처 GenRank.com.`.replace(
-      '카페으로',
-      '카페로',
-    )
-  const url = boardPath(slug, menu)
-  return { title, description, alternates: { canonical: url }, openGraph: { title, description, url } }
+  return pageMeta({
+    title: `${region.nick} ${what} 보드게임`,
+    description: `AI가 추천한 ${region.nick} ${withRo} 까는 보드게임. ${names} 등 ${pool.length}곳이 판에 오릅니다. 이긴 사람이 고르고, 진 사람이 쏩니다. ${weekText(archive.week)} 측정, 출처 GenRank.com.`,
+    url: boardPath(slug, menu),
+  })
 }
 
 export function printMeta(slug: string, menu: Menu): Metadata {
   const region = regionOf(slug)
   if (!region) return {}
-  const what = menu === 'bap' ? '맛집' : '카페'
-  const title = `${region.nick} ${what} 보드게임 인쇄판, A4 5장`
-  const description = `AI가 추천한 ${region.nick} ${what} 열두 곳으로 만든 종이 보드게임입니다. 판, 땅문서, 한마디 카드, 각서, 말, 주사위, 돈을 A4 다섯 장으로 뽑아 바로 놀 수 있습니다. 출처 GenRank.com.`
-  const url = printPath(slug, menu)
-  return { title, description, alternates: { canonical: url }, openGraph: { title, description, url } }
+  const [what] = WHAT[menu]
+  return pageMeta({
+    title: `${region.nick} ${what} 보드게임 인쇄판, A4 5장`,
+    description: `AI가 추천한 ${region.nick} ${what} 열두 곳으로 만든 종이 보드게임입니다. 판, 땅문서, 한마디 카드, 각서, 말, 주사위, 돈을 A4 다섯 장으로 뽑아 바로 놀 수 있습니다. 출처 GenRank.com.`,
+    url: printPath(slug, menu),
+    image: `${boardPath(slug, menu)}/opengraph-image`,
+  })
 }
