@@ -27,9 +27,9 @@ API 키가 없어도 저장해 둔 판(`data/boards.json.gz`)으로 모든 화�
 | `GET /api/v2/questions/{질문}/results?week=…` | 지난 주를 한 번 채울 때 | 지난 측정 주의 같은 답. 네 주를 견주는 데 씁니다 |
 | `GET /api/v2/regions` | 매주 저장할 판을 만들 때 | 동네 이름과 질문 목록 |
 
-기준 주소는 `https://www.genrank.com/api/v2`이고 모든 호출에 `language=ko`를 붙입니다. 한 동네는 한 주에 한 번만 부르고, 오늘 남은 호출이 24건보다 적으면 더 부르지 않습니다. 부르는 코드는 [lib/genrank/client.ts](../lib/genrank/client.ts)에, 언제 부를지는 [lib/server/live.ts](../lib/server/live.ts)에 있습니다.
+기준 주소는 `https://www.genrank.com/api/v2`이고 모든 호출에 `language=ko`를 붙입니다. 한 동네는 한 주에 한 번만 부르고, 오늘 남은 호출이 24건보다 적으면 더 부르지 않습니다. 부르는 코드는 [lib/genrank/client.ts](../lib/genrank/client.ts)에, 언제 부를지는 [lib/genrank/refresh.ts](../lib/genrank/refresh.ts)에 있습니다.
 
-새 측정 주를 확인해 다시 저장하는 순서는 [README](../README.md#쓰는-genrankcom-api)에 적었습니다. 저장하는 곳은 둘입니다.
+새 측정 주를 확인해 다시 저장하는 순서는 [README](../README.md#새-측정이-나오면-판을-다시-만드는-코드)에 적었습니다. 저장하는 곳은 둘입니다.
 
 | 저장하는 곳 | 무엇을 | 얼마나 |
 |---|---|---|
@@ -62,12 +62,12 @@ GenRank.com이 답하지 않아도 게임은 멈추지 않습니다. 첫 화면�
 
 | 폴더 | 하는 일 |
 |---|---|
-| `lib/genrank` | GenRank.com API 호출. 시간 제한, 다시 부르기, 한도 |
-| `lib/board` | 답변에서 가게를 모아 같은 집을 합치고, 땅값을 매기고, 소개 문장을 고릅니다. 네 주를 견주는 `repeats.ts`, 질문 하나에 AI마다 한 답을 모으는 `answers.ts`도 여기 있습니다 |
-| `lib/game` | 규칙과 AI 상대. 화면과 떨어진 순수 함수입니다. 오늘의 판은 동네와 날짜로 정한 씨앗으로 깝니다(`table.ts`) |
-| `lib/server` | 새 판과 저장해 둔 판을 고르는 곳, 신문 기사, 쪽마다의 제목과 설명, 공유 그림 |
-| `lib` | 팻말 문구(`notice.ts`), 발도장(`visits.ts`), 기록장(`ledger.ts`), 동네 찾기(`find.ts`) |
-| `components`, `app` | 화면. 판, 말, 주사위는 그림 파일 없이 코드로 그립니다. 가게 쪽은 `app/[region]/[shop]`, 질문 쪽은 `app/[region]/ask`입니다 |
+| `lib/genrank` | GenRank.com API 호출(`client.ts`: 시간 제한, 다시 부르기, 한도)과 새 측정이 나오면 판을 다시 만드는 순서(`refresh.ts`) |
+| `lib/board` | 답변에서 가게를 모아 같은 집을 합치고, 땅값을 매기고, 소개 문장을 고릅니다. 네 주를 견주는 `repeats.ts`, AI를 둘씩 견주는 `pairs.ts`, 질문 하나에 AI마다 한 답을 모으는 `answers.ts`도 여기 있습니다 |
+| `lib/game` | 규칙과 AI 상대. 화면과 떨어진 순수 함수입니다. 오늘의 판은 동네와 날짜로 정한 씨앗으로 깝니다(`table.ts`). AI 여섯이 먼저 두는 대국과 기보는 `match.ts`, 전국 리그는 `league.ts`입니다 |
+| `lib/server` | 저장해 둔 판, 신문 기사, 쪽마다의 제목과 설명, 공유 그림 |
+| `lib` | 팻말 문구(`notice.ts`), 발도장(`visits.ts`), 기록장(`ledger.ts`), 내일 쏠 AI 찍기(`guess.ts`), 동네 찾기(`find.ts`) |
+| `components`, `app` | 화면. 판, 말, 주사위는 그림 파일 없이 코드로 그립니다. 가게 쪽은 `app/[region]/[shop]`, 질문 쪽은 `app/[region]/ask`, 대국 기보는 `app/[region]/match`입니다 |
 | `scripts` | 매주 판 만들기(`snapshot.ts`), 규칙 균형 재기(`simulate.ts`) |
 
 ## 검사
@@ -78,9 +78,17 @@ npm test                        # 판 만들기, 규칙, API 호출, 명세
 npm run build && npm run e2e    # 휴대폰과 컴퓨터 크기에서 한 판을 끝까지 두고, 접근성을 잽니다
 ```
 
+| `npm test`에서 | 보는 것 |
+|---|---|
+| `boards.test.ts`, `client.test.ts` | 3시간마다 새 주를 묻는지, 새 주가 나오면 판을 다시 만드는지, 한도에서 멈추는지 |
+| `engine.test.ts`, `match.test.ts`, `league.test.ts` | 놀이 규칙, 오늘의 AI 대국과 전국 리그 |
+| `style.test.ts` | 글자 크기 일곱 단계, 4px 배수의 여백, 정해 둔 색 한 벌 |
+| `readme.test.ts` | README에 적은 명령, API 경로, 환경 변수, 옮겨 적은 코드가 실제와 같은지 |
+
 | 브라우저 시험 | 보는 것 |
 |---|---|
 | `play.spec.ts`, `finale.spec.ts` | 첫 주사위부터 각서까지, 두던 판 이어 하기, 자판만으로 굴리기 |
+| `match.spec.ts` | 오늘의 AI 대국: 스크립트 없이도 읽히는 결과, 끝까지 다시 보기, 각서, 내일 쏠 AI 찍기, 기보와 전국 리그 |
 | `phone.spec.ts` | 320×568부터 820×1106까지 여섯 크기에서 첫 화면의 단추, 옆으로 넘침, 13px보다 작은 글자, 44px보다 작은 단추 |
 | `data.spec.ts` | 늦은 답, 끊긴 연결, 한도, 모자란 답, 화면이 멈춘 때 나오는 말 |
 | `shop.spec.ts` | 가게마다 다른 주소, 발도장, 0시에 바뀌는 오늘의 판, 동네 찾기 |
