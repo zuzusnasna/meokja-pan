@@ -87,6 +87,13 @@
   margin-top: 13px;
 }
 
+.street li b {
+  display: block;
+  margin-top: 1px;
+  color: var(--red-dark);
+  font: 400 15.5px/1.4 var(--jua);
+}
+
 .street li p {
   margin-top: 2px;
   font: 400 18px/1.36 var(--yeon);

@@ -46,6 +46,7 @@ export function Streets({ region, menu, shops, models, week }: { region: Region;
                     <Signboard shop={s} />
                   </a>
                   <Callers shop={s} models={models} />
+                  {s.fresh && <b>이번 주에 처음 불린 집</b>}
                   {s.quotes[0] && (
                     <p>
                       “{s.quotes[0].text}” <cite>{faceOf(s.quotes[0].ai).short}</cite>
