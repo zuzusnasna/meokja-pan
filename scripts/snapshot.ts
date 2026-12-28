@@ -3,11 +3,12 @@
  *   GENRANK_API_KEY=... npm run snapshot
  *   npm run snapshot -- --from <저장해 둔 원문 폴더>   (API를 부르지 않는다)
  */
-import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { gzipSync } from 'node:zlib'
+import { gunzipSync, gzipSync } from 'node:zlib'
 import type { Archive } from '../lib/board/archive.ts'
-import { buildPool, questionsFor } from '../lib/board/pool.ts'
+import { movesOf, tallyOf } from '../lib/board/news.ts'
+import { buildPool, callersIn, questionsFor } from '../lib/board/pool.ts'
 import { call } from '../lib/genrank/client.ts'
 import type { ApiResult, ApiRun } from '../lib/genrank/types.ts'
 import { placesOf, toRegion, type ApiRegion } from '../lib/regions.ts'
@@ -47,7 +48,8 @@ const week = results
   .map((r) => r.week_start)
   .sort()
   .at(-1)!
-const archive: Archive = { week, models: {}, regions: [], pools: {} }
+const callers = { bap: [] as Set<string>[], coffee: [] as Set<string>[] }
+const archive: Archive = { week, models: {}, regions: [], pools: {}, news: { tally: { bap: tallyOf([]), coffee: tallyOf([]) }, before: null, moves: [] } }
 
 for (const r of regions) {
   const mine = byRegion.get(r.slug)
@@ -63,10 +65,19 @@ for (const r of regions) {
   }
   archive.regions.push(region)
   archive.pools[r.slug] = pools
+  for (const menu of ['bap', 'coffee'] as const) callers[menu].push(...callersIn(place, mine, menu))
 }
 archive.regions.sort((a, b) => a.group.localeCompare(b.group, 'ko') || a.nick.localeCompare(b.nick, 'ko'))
 
+archive.news.tally = { bap: tallyOf(callers.bap), coffee: tallyOf(callers.coffee) }
+
+// 땅값이 오르내린 집은 저장해 둔 지난 판과 견준다. 같은 주를 다시 만들 때는 지난번에 견준 것을 그대로 둔다.
+const FILE = 'data/boards.json.gz'
+const old = existsSync(FILE) ? (JSON.parse(gunzipSync(readFileSync(FILE)).toString()) as Archive) : null
+if (old && old.week < week) Object.assign(archive.news, { before: old.week, moves: movesOf(old.pools, archive.pools) })
+else if (old?.week === week && old.news) Object.assign(archive.news, { before: old.news.before, moves: old.news.moves })
+
 mkdirSync('data', { recursive: true })
 const packed = gzipSync(JSON.stringify(archive), { level: 9 })
-writeFileSync('data/boards.json.gz', packed)
+writeFileSync(FILE, packed)
 console.log(`${week} 주 · 동네 ${archive.regions.length}곳 · ${(packed.length / 1024).toFixed(0)}KB`)

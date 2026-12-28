@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { josa, weekText, won } from '@/lib/format'
+import { count, josa, native, percent, weekText, won } from '@/lib/format'
 
 describe('won: 돈을 말하듯이 적는다', () => {
   it.each([
@@ -30,3 +30,17 @@ describe('josa: 앞말에 맞는 조사', () => {
 })
 
 it('weekText: 측정한 주', () => expect(weekText('2026-12-27')).toBe('2026년 12월 27일'))
+
+describe('수를 읽기 쉽게 적는다', () => {
+  it.each([
+    [0, '0'],
+    [129, '129'],
+    [1_193, '1,193'],
+    [10_000, '1만'],
+    [17_194, '1만 7,194'],
+  ])('count(%i) → %s', (n, s) => expect(count(n)).toBe(s))
+  it('백분율은 1%보다 작을 때만 소수로 적는다', () => {
+    expect([percent(129, 17_194), percent(12_149, 17_194), percent(0, 5), percent(3, 0)]).toEqual(['0.8%', '71%', '0%', '0%'])
+  })
+  it('곳을 셀 때 우리말 수를 쓴다', () => expect([native(6), native(7), native(12)]).toEqual(['여섯', '일곱', '12']))
+})

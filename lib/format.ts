@@ -33,3 +33,19 @@ export function weekText(week: string): string {
   const [y, m, d] = week.split('-').map(Number)
   return `${y}년 ${m}월 ${d}일`
 }
+
+/** 17194 → '1만 7,194' */
+export function count(n: number): string {
+  const man = Math.floor(n / 10_000)
+  const rest = n % 10_000
+  return [man && `${man.toLocaleString('ko-KR')}만`, (rest || !man) && rest.toLocaleString('ko-KR')].filter(Boolean).join(' ')
+}
+
+/** 몫을 백분율로. 1%가 안 되면 소수 첫째 자리까지 적는다. */
+export function percent(part: number, whole: number): string {
+  const p = whole === 0 ? 0 : (part / whole) * 100
+  return `${p > 0 && p < 1 ? p.toFixed(1) : Math.round(p)}%`
+}
+
+/** 6 → '여섯'. 열이 넘으면 숫자로 적는다. */
+export const native = (n: number) => ['영', '한', '두', '세', '네', '다섯', '여섯', '일곱', '여덟', '아홉', '열'][n] ?? String(n)

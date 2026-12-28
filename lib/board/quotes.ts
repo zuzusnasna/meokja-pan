@@ -18,7 +18,10 @@ const TASTE =
 
 /** 카드에 옮기면 안 되는 말. 부정적이거나, 확실하지 않거나, 금방 바뀌는 정보다. */
 const AVOID =
-  /폐업|휴무|휴업|영업|운영\s?시간|브레이크|라스트\s?오더|주소|전화|확인|변동|바뀔|달라질|주의|비추|아쉽|아쉬|불친절|위생|논란|호불호|위험|어렵|힘들|없습니다|없어요|없는 편|부담스|혼잡|시끄|협소|좁은|좁아|추정|불확실|정확하|알 수 없|정보|출처|검색|링크|리뷰|후기|평점|별점|블로그|목록|소개되|소개됩|소개돼|거론|언급|꼽힙니다|단점|다만|하지만|비싼|비싸|비쌉|주차|발렛|예약|\d{1,2}:\d{2}|https?:|\.com|\.kr|먼저|추천 이유|아닙니다|않습니다|않아요|못합니다|품절|소진|순위|\d위|들입니다|주자|다녀|방문 전|참고|위 자료|★|표기|다이닝코드|캐치테이블|식신|알려\s?주|말씀|(?:로|길)\s?\d+/
+  /폐업|휴무|휴업|영업|운영\s?시간|브레이크|라스트\s?오더|주소|전화|확인|변동|바뀔|달라질|주의|비추|아쉽|아쉬|불친절|위생|논란|호불호|위험|어렵|힘들|없습니다|없어요|없는 편|부담스|혼잡|시끄|협소|좁은|좁아|추정|불확실|정확하|알 수 없|정보|출처|검색|링크|리뷰|후기|평점|별점|블로그|목록|소개되|소개됩|소개돼|거론|언급|꼽힙니다|단점|다만|하지만|비싼|비싸|비쌉|주차|발렛|예약|\d{1,2}:\d{2}|https?:|\.com|\.kr|먼저|추천 이유|아닙니다|않습니다|않아요|못합니다|품절|소진|순위|\d위|들입니다|주자|다녀|방문 전|참고|위 자료|★|표기|다이닝코드|캐치테이블|식신|알려\s?주|말씀|(?:로|길)\s?\d+|평가\)|기준\s?\d|자료 기준|디닝코드|망고플레이트|번지|\d+-\d+/
+
+/** 앞 문장이 있어야 뜻이 통하는 말로 시작하면 카드 한 장에 홀로 적을 수 없다. */
+const DANGLING = /^(?:같은\s|이 역시|역시\s|둘 다|이 외|그 외|그중|앞의\s|위의\s|반면)/
 
 /** '○○은'으로 시작하는데 ○○이 음식이나 공간이 아니면 다른 가게 이야기일 수 있다. */
 const SUBJECT = /^([^\s]{2,12})(?:은|는)\s/
@@ -85,7 +88,7 @@ function balanced(s: string): boolean {
 /** 길면 '…며,' '…고,' 자리에서 자른다. 원문을 고쳐 쓰지 않고 말줄임표로 자른 것을 알린다. */
 function fit(sentence: string): string | null {
   if (sentence.length <= MAX) return sentence
-  const cuts = [...sentence.matchAll(/(?:며|고|는데|지만|해서|어서|아서),\s/g)].map((m) => m.index + m[0].length - 2)
+  const cuts = [...sentence.matchAll(/(?:며|고|해서|어서|아서),\s/g)].map((m) => m.index + m[0].length - 2)
   const cut = cuts.filter((i) => i >= 18 && i <= MAX - 4).pop()
   return cut ? `${sentence.slice(0, cut)}…` : null
 }
@@ -96,7 +99,7 @@ function rate(raw: string, others: string[]): Quote | null {
     .replace(/^["'“‘]|["'”’]$/g, '')
     .trim()
   const short = fit(text)
-  if (!short || short.length < MIN || AVOID.test(short) || !balanced(short)) return null
+  if (!short || short.length < MIN || AVOID.test(short) || DANGLING.test(short) || !balanced(short)) return null
   const squeezed = short.replace(/\s/g, '').toLowerCase()
   if (others.some((k) => squeezed.includes(k))) return null
   if (/^[\d~,.\s/|]/.test(short) && !/^\d+(?:년|시간|대째|가지)/.test(short)) return null

@@ -46,6 +46,16 @@ a {
   text-underline-offset: 3px;
 }
 
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+
+p {
+  text-wrap: pretty;
+}
+
 button,
 select,
 input {

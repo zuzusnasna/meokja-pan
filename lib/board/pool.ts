@@ -111,6 +111,9 @@ function collect(place: Place, results: ApiResult[], menu: Menu): Draft[] {
   return [...drafts.values()]
 }
 
+/** 답변에 나온 가게마다 부른 AI. 판에 오르지 않은 집까지 모두 담는다. */
+export const callersIn = (place: Place, results: ApiResult[], menu: Menu) => collect(place, results, menu).map((d) => d.ais)
+
 function finish(d: Draft, place: Place): Shop & { score: number } {
   const spelling = [...d.spellings.values()].sort((a, b) => b.times - a.times || a.name.length - b.name.length)[0]!
   const kinds = [...d.kinds].sort((a, b) => b[1] - a[1])

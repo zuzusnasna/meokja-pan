@@ -13,7 +13,9 @@ const region = {
   questions: ['places-dining--seoul-mapo', 'places-cafes--seoul-mapo'],
 }
 const saved = { bap: [], coffee: [] }
-const archive: Archive = { week: '2026-12-27', models: {}, regions: [region], pools: { 'seoul-mapo': saved } }
+const tally = { total: 0, by: [], called: {}, solo: {} }
+const news = { tally: { bap: tally, coffee: tally }, before: null, moves: [] }
+const archive: Archive = { week: '2026-12-27', models: {}, regions: [region], pools: { 'seoul-mapo': saved }, news }
 
 const answer = (leaf: string, week: string): ApiResult => {
   const entities = Array.from({ length: 24 }, (_, i) => ({
