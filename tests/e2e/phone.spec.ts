@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test'
+import { fixDice, hurry } from './player'
 
 /** 요즘 많이 쓰는 휴대폰부터 접는 휴대폰, 태블릿까지. 주소창을 뺀 높이로 잰다. */
 const SCREENS = [
@@ -16,7 +17,7 @@ test.skip(({ isMobile }) => !isMobile, '휴대폰에서만 잰다')
 for (const { name, width, height } of SCREENS)
   test(`${name} ${width}×${height}: 첫 화면에서 바로 누르고, 옆으로 밀리지 않고, 작은 글자와 단추가 없다`, async ({ page }) => {
     await page.setViewportSize({ width, height })
-    for (const path of ['/', '/busan/coffee', SHOP, '/news', '/rules']) {
+    for (const path of ['/', '/busan/coffee', '/busan/ask', SHOP, '/news', '/rules']) {
       await page.goto(path)
       const found = await page.evaluate(() => {
         const shown = (el: Element) => {
@@ -58,6 +59,9 @@ test('다시 온 사람에게 지난번 동네를 알려 줘도 굴리는 단추
 })
 
 test('두는 동안에도 판과 단추가 한 화면에 들어온다', async ({ page }) => {
+  // 첫 주사위가 살 수 없는 칸에 서면 AI 셋의 차례를 기다려야 하므로, 주사위를 정하고 읽을 시간을 줄인다
+  await fixDice(page, 7)
+  await hurry(page)
   for (const { width, height } of SCREENS.slice(0, 4)) {
     await page.setViewportSize({ width, height })
     await page.goto('/')
