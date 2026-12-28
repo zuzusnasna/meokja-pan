@@ -2,7 +2,7 @@
   "name": "meokja-pan",
   "version": "0.1.0",
   "private": true,
-  "description": "이긴 사람이 고르고, 진 사람이 쏩니다. AI가 추천한 우리 동네 맛집으로 까는 보드게임",
+  "description": "동네 맛집 걸고 한 판, 꼴찌가 쏩니다. AI가 추천한 맛집으로 하는 밥값 내기 보드게임",
   "license": "MIT",
   "type": "module",
   "engines": {
