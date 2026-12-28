@@ -50,7 +50,7 @@ export function HowTo({ shop }: { shop: Shop }) {
               <Signboard shop={shop} seal="sold" />
             </div>
             <h3>마음에 드는 집을 삽니다</h3>
-            <p>판에 오른 가게는 모두 AI가 답변에서 부른 진짜 가게입니다. 여럿이 부른 집일수록 비쌉니다.</p>
+            <p>판에 오른 가게는 모두 AI가 실제 답변에서 부른 집입니다. 여럿이 부른 집일수록 비쌉니다.</p>
           </li>
           <li>
             <div className={styles.art}>

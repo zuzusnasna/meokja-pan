@@ -12,6 +12,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     page('/', 1),
     page('/news', 0.8),
     { url: at('/rules'), changeFrequency: 'monthly', priority: 0.6 },
+    { url: at('/docs'), changeFrequency: 'monthly', priority: 0.3 },
     ...regions.flatMap((r) => [
       page(boardPath(r.slug, 'bap'), r.slug === HOME_REGION ? 0.9 : 0.8),
       page(boardPath(r.slug, 'coffee'), 0.7),

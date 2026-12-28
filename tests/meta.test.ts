@@ -31,7 +31,7 @@ describe('검색 엔진에 알리는 주소', () => {
   it('사이트맵에 모든 쪽이 한 번씩 들어간다', () => {
     const urls = sitemap().map((x) => new URL(x.url).pathname)
     expect(new Set(urls).size).toBe(urls.length)
-    expect(urls).toEqual(expect.arrayContaining(['/', '/news', '/rules', ...pages.map((p) => p.alternates!.canonical as string)]))
+    expect(urls).toEqual(expect.arrayContaining(['/', '/news', '/rules', '/docs', ...pages.map((p) => p.alternates!.canonical as string)]))
   })
 
   it('구조화 데이터의 주소는 전부 온전한 주소다', () => {
