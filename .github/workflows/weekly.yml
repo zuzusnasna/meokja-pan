@@ -1,0 +1,55 @@
+name: 매주 새 판
+
+# GenRank.com의 지역 측정은 일요일 새벽에 끝난다. 월요일 아침에 새 판을 만들어 올리면 배포가 이어진다.
+on:
+  schedule:
+    - cron: '17 22 * * 0' # 월요일 07:17 (한국 시간)
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: weekly-board
+
+jobs:
+  board:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: API 키가 있는지 보기
+        id: key
+        run: echo "ready=${{ secrets.GENRANK_API_KEY != '' }}" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/checkout@v7
+        if: steps.key.outputs.ready == 'true'
+
+      - uses: actions/setup-node@v7
+        if: steps.key.outputs.ready == 'true'
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: 새 측정으로 판 만들기
+        if: steps.key.outputs.ready == 'true'
+        run: |
+          npm ci
+          npm run snapshot
+        env:
+          GENRANK_API_KEY: ${{ secrets.GENRANK_API_KEY }}
+
+      - name: 새 판으로 검사하기
+        if: steps.key.outputs.ready == 'true'
+        run: |
+          npm run typecheck
+          npm test
+
+      - name: 바뀌었으면 올리기
+        if: steps.key.outputs.ready == 'true'
+        run: |
+          git diff --quiet -- data && exit 0
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add data
+          git commit -m "data: $(node -p "JSON.parse(require('zlib').gunzipSync(require('fs').readFileSync('data/boards.json.gz'))).week") 측정으로 만든 판"
+          git push

@@ -74,6 +74,9 @@ archive.news.tally = { bap: tallyOf(callers.bap), coffee: tallyOf(callers.coffee
 // 땅값이 오르내린 집은 저장해 둔 지난 판과 견준다. 같은 주를 다시 만들 때는 지난번에 견준 것을 그대로 둔다.
 const FILE = 'data/boards.json.gz'
 const old = existsSync(FILE) ? (JSON.parse(gunzipSync(readFileSync(FILE)).toString()) as Archive) : null
+if (old && archive.regions.length < old.regions.length * 0.9)
+  throw new Error(`동네가 ${old.regions.length}곳에서 ${archive.regions.length}곳으로 줄었습니다. 측정이 덜 끝난 것으로 보고 저장하지 않습니다`)
+if (old && week < old.week) throw new Error(`받아 온 측정(${week})이 저장해 둔 판(${old.week})보다 오래됐습니다`)
 if (old && old.week < week) Object.assign(archive.news, { before: old.week, moves: movesOf(old.pools, archive.pools) })
 else if (old?.week === week && old.news) Object.assign(archive.news, { before: old.news.before, moves: old.news.moves })
 
