@@ -61,6 +61,42 @@ test('다시 온 사람에게 지난번 동네를 알려 줘도 굴리는 단추
   }
 })
 
+test('비스듬히 누운 판의 맨 아랫줄까지 화면에 그려진다', async ({ browser }) => {
+  // 요소의 크기는 멀쩡한데 브라우저가 아랫줄을 칠하지 않은 적이 있어, 찍은 그림의 색을 본다
+  for (const [width, height, deviceScaleFactor] of [
+    [320, 568, 2],
+    [360, 740, 1.5],
+    [390, 844, 3],
+  ] as const) {
+    const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor })
+    const page = await context.newPage()
+    await page.goto('/', { waitUntil: 'networkidle' })
+    const bands = await page.locator('[data-cell] > span:last-child').evaluateAll((all) => {
+      const at = all.map((el) => ({ box: el.getBoundingClientRect(), color: getComputedStyle(el).backgroundColor })).filter((b) => b.color.startsWith('rgb('))
+      const low = Math.max(...at.map((b) => b.box.bottom))
+      return at.filter((b) => b.box.bottom > low - 3).map((b) => ({ x: b.box.left + 4, y: b.box.top + b.box.height / 2, color: b.color }))
+    })
+    expect(bands.length).toBe(3)
+    const shot = `data:image/png;base64,${(await page.screenshot()).toString('base64')}`
+    await page.goto('about:blank')
+    const off = await page.evaluate(
+      async ({ shot, bands, scale }) => {
+        const image = await createImageBitmap(await (await fetch(shot)).blob())
+        const pen = new OffscreenCanvas(image.width, image.height).getContext('2d')!
+        pen.drawImage(image, 0, 0)
+        // 본래 색과 가장 많이 어긋난 만큼
+        return bands.map(({ x, y, color }) => {
+          const seen = pen.getImageData(x * scale, y * scale, 1, 1).data
+          return Math.max(...color.match(/\d+/g)!.map((n, i) => Math.abs(Number(n) - seen[i]!)))
+        })
+      },
+      { shot, bands, scale: deviceScaleFactor },
+    )
+    expect.soft(Math.max(...off), `${width}×${height}`).toBeLessThan(20)
+    await context.close()
+  }
+})
+
 test('두는 동안에도 판과 단추가 한 화면에 들어온다', async ({ page }) => {
   // 첫 주사위가 살 수 없는 칸에 서면 AI 셋의 차례를 기다려야 하므로, 주사위를 정하고 읽을 시간을 줄인다
   await fixDice(page, 7)

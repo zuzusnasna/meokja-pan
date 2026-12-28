@@ -1,13 +1,13 @@
 .been {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 4px;
   height: 44px;
-  padding: 0 11px 0 8px;
+  padding: 0 12px 0 8px;
   color: var(--ink);
-  background: #fff8e4;
+  background: var(--card);
   border: 2px solid var(--ink);
-  font: 400 16px/1 var(--jua);
+  font: 400 var(--t-body)/1 var(--jua);
   white-space: nowrap;
 }
 
@@ -15,7 +15,7 @@
   width: 21px;
   height: 26px;
   fill: none;
-  stroke: #a88f5f;
+  stroke: var(--rule);
   stroke-width: 1.5;
 }
 

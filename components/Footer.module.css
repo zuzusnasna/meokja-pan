@@ -1,8 +1,8 @@
 .footer {
   padding: 30px 18px calc(52px + env(safe-area-inset-bottom));
-  color: #d5e2d0;
+  color: var(--chalk);
   background: var(--trim) 50% 100% / 36px 22px repeat-x;
-  font-size: 14px;
+  font-size: var(--t-small);
 }
 
 .footer > * {
@@ -14,12 +14,12 @@
   display: flex;
   flex-wrap: wrap;
   gap: 0 20px;
-  margin-bottom: 14px;
+  margin-bottom: 16px;
 }
 
 .footer nav a {
   color: var(--cream);
-  font: 400 18px/44px var(--jua);
+  font: 400 var(--t-name)/44px var(--jua);
   text-decoration: none;
 }
 
@@ -28,5 +28,5 @@
 }
 
 .footer p + p {
-  margin-top: 6px;
+  margin-top: 8px;
 }

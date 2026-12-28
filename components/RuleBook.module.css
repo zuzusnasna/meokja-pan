@@ -8,71 +8,71 @@
   justify-content: space-between;
   max-width: 820px;
   margin: 0 auto;
-  padding: 34px 14px 12px;
+  padding: 32px 16px 12px;
 }
 
 .top > a:last-child {
   color: var(--cream);
-  font: 400 18px/44px var(--jua);
+  font: 400 var(--t-name)/44px var(--jua);
 }
 
 .paper {
   max-width: 820px;
   margin: 0 auto 40px;
-  padding: clamp(22px, 4vw, 44px) clamp(18px, 5vw, 52px) 34px;
+  padding: clamp(24px, 4vw, 44px) clamp(16px, 5vw, 52px) 32px;
   background: var(--paper-light);
   border: 3px solid var(--ink);
-  box-shadow: 8px 10px 0 rgb(10 28 21 / 0.45);
+  box-shadow: 8px 10px 0 var(--shade);
 }
 
 .paper h1 {
   color: var(--red);
-  font: 400 clamp(46px, 9vw, 70px) / 1.1 var(--yeon);
+  font: 400 var(--t-title) / 1.1 var(--yeon);
 }
 
 .lead {
-  margin-top: 6px;
-  font-size: 17px;
+  margin-top: 8px;
+  font-size: var(--lead);
 }
 
 .paper section {
-  margin-top: 34px;
+  margin-top: 32px;
 }
 
 .paper h2 {
-  margin-bottom: 10px;
-  font: 400 28px/1.25 var(--jua);
+  margin-bottom: 8px;
+  font: 400 var(--t-block) / 1.25 var(--jua);
 }
 
 .paper h3 {
-  font: 400 19px/1.3 var(--jua);
+  font: 400 var(--t-head)/1.3 var(--jua);
 }
 
 .paper section p,
 .steps li,
 .notes li {
-  font-size: 16px;
+  font-size: var(--lead);
   line-height: 1.68;
 }
 
 .steps {
   margin: 0;
-  padding-left: 26px;
+  padding-left: 24px;
 }
 
 .steps li,
 .notes li {
-  margin-bottom: 7px;
+  margin-bottom: 8px;
   padding-left: 4px;
 }
 
 .steps li::marker {
   color: var(--red);
-  font: 400 19px/1 var(--jua);
+  font: 400 var(--t-head)/1 var(--jua);
 }
 
 .notes {
-  margin: 10px 0 0;
+  margin: 8px 0 0;
   padding-left: 20px;
 }
 
@@ -83,7 +83,7 @@
 .spots {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
-  gap: 14px 26px;
+  gap: 16px 24px;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -91,7 +91,7 @@
 
 .spots li {
   display: flex;
-  gap: 14px;
+  gap: 16px;
   align-items: center;
 }
 
@@ -101,7 +101,7 @@
   box-sizing: border-box;
   width: 72px;
   height: 64px;
-  padding: 10px;
+  padding: 8px;
   background: var(--paper-dark);
   border: 2.5px solid var(--ink);
 }
@@ -109,15 +109,16 @@
 .spots i {
   padding: 8px 0 0;
   color: var(--red);
-  background: #fff7e0;
-  font: 400 74px/1 var(--do);
+  background: var(--card);
+  --drawn: 74px;
+  font: 400 var(--drawn) / 1 var(--do);
   text-align: center;
   overflow: hidden;
 }
 
 .price {
   display: flex;
-  gap: 18px;
+  gap: 16px;
   align-items: center;
 }
 
@@ -127,15 +128,15 @@
 
 .tolls {
   width: 100%;
-  margin-top: 18px;
+  margin-top: 16px;
   border-collapse: collapse;
-  font-size: 15px;
+  font-size: var(--t-body);
   text-align: center;
 }
 
 .tolls caption {
-  padding-bottom: 6px;
-  font: 400 18px/1.4 var(--jua);
+  padding-bottom: 8px;
+  font: 400 var(--t-name)/1.4 var(--jua);
   text-align: left;
 }
 
@@ -157,8 +158,8 @@
 .cans {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px 14px;
-  margin: 0 0 10px;
+  gap: 8px 16px;
+  margin: 0 0 8px;
   padding: 0;
   list-style: none;
 }
@@ -167,7 +168,7 @@
   display: grid;
   justify-items: center;
   width: 92px;
-  font: 400 15px/1.3 var(--jua);
+  font: 400 var(--t-body)/1.3 var(--jua);
   text-align: center;
 }
 
@@ -177,18 +178,18 @@
 }
 
 .go {
-  margin-top: 34px;
+  margin-top: 32px;
 }
 
 .go a {
   display: grid;
   place-items: center;
   height: 58px;
-  color: #fff8e4;
+  color: var(--card);
   background: var(--red);
   border: 2.5px solid var(--ink);
   box-shadow: 0 4px 0 var(--red-dark);
-  font: 400 22px/1 var(--jua);
+  font: 400 var(--t-block)/1 var(--jua);
   text-decoration: none;
 }
 
@@ -199,14 +200,14 @@
   }
 
   .tolls {
-    font-size: 13px;
+    font-size: var(--t-note);
   }
 }
 
 .notices {
   display: grid;
   gap: 2px;
-  margin-top: 10px;
+  margin-top: 8px;
 }
 
 @media (min-width: 760px) {

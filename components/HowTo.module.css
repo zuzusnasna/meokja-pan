@@ -9,18 +9,18 @@
 .inner {
   max-width: 1180px;
   margin: 0 auto;
-  padding: clamp(34px, 5vw, 60px) 18px;
+  padding: clamp(32px, 5vw, 60px) 16px;
 }
 
 .inner h2 {
-  font: 400 clamp(29px, 4.4vw, 44px) / 1.16 var(--jua);
+  font: 400 var(--t-title) / 1.16 var(--jua);
   letter-spacing: -0.02em;
 }
 
 .inner ol {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 235px), 1fr));
-  gap: 30px 26px;
+  gap: 32px 24px;
   margin: 28px 0 0;
   padding: 0;
   list-style: none;
@@ -28,12 +28,12 @@
 
 .inner h3 {
   margin-top: 12px;
-  font: 400 21px/1.25 var(--jua);
+  font: 400 var(--t-head)/1.25 var(--jua);
 }
 
 .inner p {
   margin-top: 4px;
-  font-size: 15.5px;
+  font-size: var(--t-body);
 }
 
 .art {
@@ -65,7 +65,7 @@
   position: relative;
   width: 112px;
   height: 128px;
-  padding: 11px 13px;
+  padding: 12px 12px;
   background: var(--paper-light);
   border: 2.5px solid var(--ink);
   transform: rotate(-3deg);
@@ -73,8 +73,8 @@
 
 .pledge b {
   display: block;
-  margin-bottom: 7px;
-  font: 400 19px/1 var(--jua);
+  margin-bottom: 8px;
+  font: 400 var(--t-head)/1 var(--jua);
   text-align: center;
 }
 
@@ -82,7 +82,7 @@
   display: block;
   height: 3px;
   margin-bottom: 8px;
-  background: #cbb98c;
+  background: var(--edge);
 }
 
 .pledge i:nth-of-type(3) {

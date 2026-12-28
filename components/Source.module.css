@@ -1,5 +1,5 @@
 .source {
-  font-size: 13px;
+  font-size: var(--t-note);
   line-height: 1.5;
 }
 
@@ -22,9 +22,9 @@
   gap: 12px;
   align-items: start;
   margin-top: 8px;
-  padding: 11px 13px 12px 11px;
+  padding: 12px 12px 12px 12px;
   color: var(--ink);
-  background: #ffe39a;
+  background: var(--tag);
   border: 2px solid var(--ink);
   text-align: left;
 }
@@ -36,21 +36,21 @@
 
 .notice b {
   display: block;
-  font: 400 18px/1.25 var(--jua);
+  font: 400 var(--t-name)/1.25 var(--jua);
 }
 
 .notice p {
   margin-top: 3px;
-  font-size: 14.5px;
+  font-size: var(--t-body);
 }
 
 .notice button {
   height: 44px;
   margin-top: 8px;
-  padding: 0 18px;
-  background: #fff8e4;
+  padding: 0 16px;
+  background: var(--card);
   border: 2px solid var(--ink);
-  font: 400 17px/1 var(--jua);
+  font: 400 var(--t-name)/1 var(--jua);
 }
 
 .notice button:disabled {

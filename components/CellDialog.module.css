@@ -36,7 +36,7 @@
 
 .paper {
   position: relative;
-  padding: 20px 18px 22px;
+  padding: 20px 16px 24px;
 }
 
 .close {
@@ -53,12 +53,12 @@
 
 .title {
   padding-right: 40px;
-  font: 400 25px/1.2 var(--jua);
+  font: 400 var(--t-block)/1.2 var(--jua);
 }
 
 .head {
   display: flex;
-  gap: 14px;
+  gap: 16px;
 }
 
 .head > div:last-child {
@@ -76,42 +76,42 @@
   gap: 4px 8px;
   margin: 2px 0 4px;
   color: var(--ink-soft);
-  font-size: 14px;
+  font-size: var(--t-small);
 }
 
 .meta b {
-  padding: 0 6px;
-  color: #fff;
+  padding: 0 8px;
+  color: var(--card);
   background: var(--red);
-  font-size: 13px;
+  font-size: var(--t-note);
 }
 
 .sum {
   margin-top: 3px;
-  font-size: 13.5px;
+  font-size: var(--t-note);
   line-height: 1.5;
 }
 
 .tally {
-  margin: 14px 0 12px;
+  margin: 16px 0 12px;
 }
 
 .page {
   display: inline-block;
   padding: 4px 0;
-  font-size: 14px;
+  font-size: var(--t-small);
 }
 
 .tolls {
   width: 100%;
   border-collapse: collapse;
   table-layout: fixed;
-  font-size: 13px;
+  font-size: var(--t-note);
 }
 
 .tolls caption {
   padding-bottom: 4px;
-  font: 400 17px/1.3 var(--jua);
+  font: 400 var(--t-name)/1.3 var(--jua);
   text-align: left;
 }
 
@@ -128,9 +128,9 @@
 }
 
 .small {
-  margin-top: 6px;
+  margin-top: 8px;
   color: var(--ink-soft);
-  font-size: 13px;
+  font-size: var(--t-note);
   line-height: 1.55;
 }
 
@@ -138,13 +138,13 @@
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  margin: 14px 0 4px;
+  margin: 16px 0 4px;
 }
 
 .links a {
-  padding: 9px 12px;
-  background: #fff8e4;
+  padding: 8px 12px;
+  background: var(--card);
   border: 2px solid var(--ink);
-  font: 400 16px/1.2 var(--jua);
+  font: 400 var(--t-name)/1.2 var(--jua);
   text-decoration: none;
 }

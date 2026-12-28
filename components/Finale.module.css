@@ -42,13 +42,14 @@
 }
 
 .title {
-  font: 400 44px/1.1 var(--jua);
+  --fit: clamp(36px, 11vw, 44px);
+  font: 400 var(--fit) / 1.1 var(--jua);
   text-align: center;
 }
 
 .ranking {
   width: 100%;
-  margin: 16px 0 22px;
+  margin: 16px 0 24px;
   padding: 0;
   color: var(--ink);
   background: var(--paper-light);
@@ -59,10 +60,10 @@
 .ranking li {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   height: 50px;
-  padding: 0 14px;
-  font: 400 19px/1 var(--jua);
+  padding: 0 16px;
+  font: 400 var(--t-head)/1 var(--jua);
 }
 
 .ranking li + li {
@@ -73,7 +74,7 @@
   width: 18px;
   color: var(--red);
   font: inherit;
-  font-size: 24px;
+  font-size: var(--t-block);
 }
 
 .ranking svg {
@@ -86,15 +87,15 @@
 }
 
 .ranking em {
-  font: 600 16px/1 var(--body);
+  font: 600 var(--t-name)/1 var(--body);
 }
 
 .ranking .payer {
-  background: #ffd766;
+  background: var(--mark);
 }
 
 .sub {
-  font: 400 21px/1.35 var(--jua);
+  font: 400 var(--t-head)/1.35 var(--jua);
   text-align: center;
 }
 
@@ -102,8 +103,8 @@
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 14px 12px;
-  margin-top: 14px;
+  gap: 16px 12px;
+  margin-top: 16px;
 }
 
 .choices button {
@@ -144,10 +145,10 @@
   background: var(--yellow);
 }
 .confetti i:nth-child(4n + 2) {
-  background: #5db07c;
+  background: var(--green);
 }
 .confetti i:nth-child(4n + 3) {
-  background: #5a93cf;
+  background: var(--blue);
 }
 
 @keyframes fall {
@@ -165,11 +166,11 @@
 .paper {
   position: relative;
   width: 100%;
-  padding: 26px 24px 20px;
+  padding: 24px 24px 20px;
   color: var(--ink);
-  background: linear-gradient(transparent 49.9%, rgb(80 50 20 / 0.13) 50%, transparent 50.3%), #fbf2d9;
+  background: linear-gradient(transparent 49.9%, rgb(80 50 20 / 0.13) 50%, transparent 50.3%), var(--paper-light);
   border: 3px solid var(--ink);
-  box-shadow: 7px 9px 0 rgb(10 28 21 / 0.45);
+  box-shadow: 7px 9px 0 var(--shade);
   font-family: 'Song Myung', serif;
   transform: rotate(-0.7deg);
 }
@@ -183,19 +184,19 @@
 
 .body {
   margin-top: 20px;
-  font-size: 22px;
+  font-size: var(--t-block);
   line-height: 1.78;
 }
 
 .body strong {
   padding: 0 3px;
   font-weight: 400;
-  background: linear-gradient(transparent 62%, #ffd766 62%);
+  background: linear-gradient(transparent 62%, var(--mark) 62%);
 }
 
 .date {
-  margin-top: 18px;
-  font-size: 19px;
+  margin-top: 16px;
+  font-size: var(--t-head);
   text-align: right;
 }
 
@@ -203,29 +204,29 @@
   display: flex;
   align-items: center;
   justify-content: flex-end;
-  gap: 14px;
-  font-size: 21px;
+  gap: 16px;
+  font-size: var(--t-head);
 }
 
 .signer b {
   font-weight: 400;
-  font-size: 26px;
+  font-size: var(--t-block);
 }
 
 .hint {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 6px;
-  margin-top: 26px;
-  font: 400 19px/1.4 var(--jua);
+  gap: 8px;
+  margin-top: 24px;
+  font: 400 var(--t-head)/1.4 var(--jua);
 }
 
 .hint button {
   height: 44px;
   background: none;
   border: 0;
-  font: 400 16px/1 var(--body);
+  font: 400 var(--t-name)/1 var(--body);
   text-decoration: underline;
   text-underline-offset: 4px;
 }
@@ -252,19 +253,19 @@
   place-items: center;
   height: 56px;
   color: var(--ink);
-  background: #fff8e4;
+  background: var(--card);
   border: 2.5px solid var(--ink);
-  box-shadow: 0 4px 0 #cbb98c;
-  font: 400 20px/1 var(--jua);
+  box-shadow: 0 4px 0 var(--edge);
+  font: 400 var(--t-head)/1 var(--jua);
   text-decoration: none;
 }
 
 .go a:first-child {
   flex: 1.7;
-  color: #fff8e4;
+  color: var(--card);
   background: var(--red);
   box-shadow: 0 4px 0 var(--red-dark);
-  font-size: 22px;
+  font-size: var(--t-block);
 }
 
 .go a:active,
@@ -276,33 +277,33 @@
 .why {
   display: flex;
   align-items: flex-start;
-  gap: 14px;
-  margin-top: 6px;
-  padding: 14px;
+  gap: 16px;
+  margin-top: 8px;
+  padding: 16px;
   color: var(--ink);
   background: var(--paper-light);
   border: 2.5px solid var(--ink);
 }
 
 .why p {
-  font: 400 19px/1.35 var(--yeon);
+  font: 400 var(--t-head)/1.35 var(--yeon);
 }
 
 .why a {
   display: block;
   padding: 4px 0;
   color: var(--ink-soft);
-  font-size: 13.5px;
+  font-size: var(--t-note);
 }
 
 .next {
-  font: 400 17px/1.4 var(--jua);
+  font: 400 var(--t-name)/1.4 var(--jua);
   text-align: center;
 }
 
 .source {
-  color: #d5e2d0;
-  font-size: 13px;
+  color: var(--chalk);
+  font-size: var(--t-note);
   text-align: center;
 }
 
@@ -312,11 +313,11 @@
   }
 
   .paper {
-    padding: 38px 44px 30px;
+    padding: 40px 44px 32px;
   }
 
   .body {
-    font-size: 26px;
+    font-size: var(--t-block);
   }
 }
 

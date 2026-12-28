@@ -10,18 +10,19 @@
   width: 100%;
   border-collapse: collapse;
   table-layout: fixed;
-  background: #fffaf0;
+  background: var(--sheet);
 }
 
 .tally caption {
-  padding-bottom: 6px;
-  font: 400 17px/1.35 var(--jua);
+  padding-bottom: 8px;
+  font: 400 var(--t-name)/1.35 var(--jua);
   text-align: left;
+  text-wrap: balance;
 }
 
 .tally th,
 .tally td {
-  padding: 5px 1px;
+  padding: 4px 1px;
   border: 1.5px solid var(--ink);
   text-align: center;
   vertical-align: top;
@@ -35,7 +36,7 @@
 
 .tally td {
   border-top: 0;
-  font-size: 13px;
+  font-size: var(--t-note);
   line-height: 1.4;
 }
 
@@ -46,9 +47,16 @@
 
 .tally th span {
   display: block;
-  font-size: 13px;
+  font-size: var(--t-note);
   line-height: 1.25;
   letter-spacing: -0.04em;
+  overflow-wrap: normal;
+}
+
+@media (max-width: 350px) {
+  .tally th span {
+    letter-spacing: -0.08em;
+  }
 }
 
 .tally .marks {

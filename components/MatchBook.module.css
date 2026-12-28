@@ -1,13 +1,13 @@
 .paper {
   max-width: 1020px;
   margin: 0 auto 40px;
-  padding: clamp(20px, 4vw, 40px) clamp(14px, 4vw, 44px) 26px;
+  padding: clamp(20px, 4vw, 40px) clamp(16px, 4vw, 44px) 24px;
   background: var(--paper-light);
   border-block: 3px solid var(--ink);
 }
 
 .head h1 {
-  font: 400 clamp(29px, 7.6vw, 46px) / 1.17 var(--jua);
+  font: 400 var(--t-title) / 1.17 var(--jua);
   letter-spacing: -0.02em;
 }
 
@@ -19,7 +19,7 @@
 
 .lead {
   margin-top: 12px;
-  font-size: 16.5px;
+  font-size: var(--t-name);
 }
 
 .lead a {
@@ -29,11 +29,11 @@
 .go {
   display: block;
   margin: 16px 0 24px;
-  color: #fff8e4;
+  color: var(--card);
   background: var(--red);
   border: 2.5px solid var(--ink);
   box-shadow: 0 4px 0 var(--red-dark);
-  font: 400 21px/52px var(--jua);
+  font: 400 var(--t-head)/52px var(--jua);
   text-align: center;
   text-decoration: none;
 }
@@ -44,14 +44,14 @@
 }
 
 .felt {
-  padding: 18px 12px 12px;
+  padding: 16px 12px 12px;
   background: var(--wool);
   border: 3px solid var(--ink);
 }
 
 .paper h2 {
-  margin: 34px 0 12px;
-  font: 400 26px/1.25 var(--jua);
+  margin: 32px 0 12px;
+  font: 400 var(--t-block)/1.25 var(--jua);
   letter-spacing: -0.02em;
 }
 
@@ -68,7 +68,7 @@
   align-items: center;
   min-height: 48px;
   padding: 3px 0;
-  border-top: 1.5px dashed #bfa877;
+  border-top: 1.5px dashed var(--rule);
 }
 
 .homes svg {
@@ -77,29 +77,29 @@
 }
 
 .homes b {
-  font: 400 16px/1.15 var(--jua);
+  font: 400 var(--t-name)/1.15 var(--jua);
   letter-spacing: -0.03em;
 }
 
 .homes > li > span {
   display: flex;
   flex-wrap: wrap;
-  gap: 0 14px;
+  gap: 0 16px;
   color: var(--ink-soft);
-  font-size: 14.5px;
+  font-size: var(--t-body);
 }
 
 .homes a {
   color: var(--ink);
-  font: 400 18px/38px var(--do);
+  font: 400 var(--t-name)/38px var(--do);
 }
 
 /* 라운드마다 한 묶음. 넓은 화면에서는 두 줄로 나란히 놓는다 */
 .rounds h3 {
   margin-top: 20px;
-  padding-bottom: 5px;
+  padding-bottom: 4px;
   border-bottom: 2.5px solid var(--ink);
-  font: 400 21px/1.2 var(--jua);
+  font: 400 var(--t-head)/1.2 var(--jua);
 }
 
 .rounds > section:first-child h3 {
@@ -114,12 +114,12 @@
 
 .rounds li {
   display: flex;
-  gap: 10px;
-  padding: 9px 0;
+  gap: 8px;
+  padding: 8px 0;
 }
 
 .rounds li + li {
-  border-top: 1.5px dashed #cdb684;
+  border-top: 1.5px dashed var(--rule);
 }
 
 .rounds li > svg {
@@ -130,12 +130,12 @@
 
 .rounds b {
   margin-right: 8px;
-  font: 400 16px/22px var(--jua);
+  font: 400 var(--t-name)/22px var(--jua);
 }
 
 .rounds p {
   margin-top: 1px;
-  font-size: 15px;
+  font-size: var(--t-body);
   line-height: 1.5;
 }
 
@@ -152,9 +152,9 @@
 }
 
 .note {
-  margin-top: 26px;
+  margin-top: 24px;
   color: var(--ink-soft);
-  font-size: 14px;
+  font-size: var(--t-small);
 }
 
 .note a {
@@ -164,7 +164,7 @@
 @media (min-width: 900px) {
   .paper {
     border: 3px solid var(--ink);
-    box-shadow: 8px 10px 0 rgb(10 28 21 / 0.45);
+    box-shadow: 8px 10px 0 var(--shade);
   }
 
   .head,
@@ -179,7 +179,7 @@
   }
 
   .felt {
-    padding: 26px 20px 16px;
+    padding: 24px 20px 16px;
   }
 
   .go {

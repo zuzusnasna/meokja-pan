@@ -154,9 +154,7 @@ function Tomorrow({ region, menu, day, shops, models, settled }: TomorrowProps) 
         ))}
       </div>
       <p>
-        {mine
-          ? `내일 쏠 AI로 ${josa(faceOf(mine).short, '을/를')} 찍었습니다. 내일 다시 열면 맞았는지 알려 줍니다.`
-          : '하나를 찍어 두면 내일 다시 열 때 맞았는지 알려 줍니다.'}
+        {mine ? `내일 쏠 AI로 ${josa(faceOf(mine).short, '을/를')} 찍었습니다. 내일 다시 열면 맞았는지 알려 줍니다.` : '찍어 두면 내일 맞았는지 알려 줍니다.'}
       </p>
       {tried > 0 && (
         <p className={styles.score}>

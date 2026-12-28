@@ -2,7 +2,7 @@
   --side: min(90vw, 560px, max(50dvh, 290px));
   --sharp: 2;
   position: relative;
-  padding-top: 22px;
+  padding-top: 24px;
   overflow-x: clip;
 }
 
@@ -30,17 +30,17 @@
   justify-content: space-between;
   max-width: 1180px;
   margin: 0 auto;
-  padding: 11px 14px 4px;
+  padding: 12px 16px 4px;
 }
 
 .picks {
   display: flex;
-  gap: 7px;
+  gap: 8px;
 }
 
 .headline {
   width: 100%;
-  margin-top: 6px;
+  margin-top: 8px;
   color: var(--cream);
   text-align: center;
 }
@@ -48,15 +48,17 @@
 /* 제목은 가장 좁은 휴대폰에서도 한 줄에 든다. --em은 글자 수로 어림한 길이다 */
 .headline b {
   display: block;
-  font: 400 min(23px, calc((100vw - 28px) / var(--em))) / 1.25 var(--jua);
+  --fit: min(var(--t-block), calc((100vw - 32px) / var(--em)));
+  font: 400 var(--fit) / 1.25 var(--jua);
   letter-spacing: -0.02em;
   white-space: nowrap;
 }
 
 .headline span {
   display: block;
-  color: #d5e2d0;
-  font: 400 clamp(13px, calc((100vw - 28px) / 21.3), 14.5px) / 1.45 var(--body);
+  color: var(--chalk);
+  --fit: clamp(13px, calc((100vw - 32px) / 22.5), 15px);
+  font: 400 var(--fit) / 1.45 var(--body);
 }
 
 .tools {
@@ -102,8 +104,8 @@
   transform-origin: 50% calc(var(--pivot) * 100%);
   pointer-events: auto;
   box-shadow:
-    0 calc(var(--b) * 0.006) 0 #cdb98a,
-    0 calc(var(--b) * 0.014) 0 #b9a473,
+    0 calc(var(--b) * 0.006) 0 var(--edge),
+    0 calc(var(--b) * 0.014) 0 var(--rule),
     0 calc(var(--b) * 0.065) calc(var(--b) * 0.08) rgb(0 0 0 / 0.5);
 }
 
@@ -114,21 +116,24 @@
 
 .nick {
   color: var(--red);
-  font: 400 calc(var(--b) * 0.128) / 1 var(--yeon);
-  text-shadow: calc(var(--b) * 0.004) calc(var(--b) * 0.004) 0 #f3c84f;
+  --drawn: calc(var(--b) * 0.128);
+  font: 400 var(--drawn) / 1 var(--yeon);
+  text-shadow: calc(var(--b) * 0.004) calc(var(--b) * 0.004) 0 var(--mark);
   white-space: nowrap;
 }
 
 .edition {
   margin-top: calc(var(--b) * 0.012);
-  font: 600 max(calc(var(--b) * 0.034), calc(13px * var(--sharp))) / 1.3 var(--body);
+  --drawn: max(calc(var(--b) * 0.034), calc(13px * var(--sharp)));
+  font: 600 var(--drawn) / 1.3 var(--body);
 }
 
 .about {
   position: absolute;
   inset: auto 0 calc(var(--b) * 0.018);
   color: var(--red-dark);
-  font: 600 max(calc(var(--b) * 0.036), calc(13px * var(--sharp))) / 1.3 var(--body);
+  --drawn: max(calc(var(--b) * 0.036), calc(13px * var(--sharp)));
+  font: 600 var(--drawn) / 1.3 var(--body);
   text-align: center;
 }
 
@@ -142,12 +147,20 @@
   align-items: center;
 }
 
+/*
+ * 비스듬히 누운 판의 그림자가 이 종이 밑으로 들어간다. 종이가 완전히 불투명하면
+ * 판의 맨 아랫줄까지 가려진 것으로 셈해 칠하지 않는 브라우저가 있어, 보이지 않을 만큼만 비치게 둔다.
+ */
+.side {
+  opacity: 0.999;
+}
+
 .how {
   width: min(100%, 560px);
   background: var(--yellow);
   border: 0;
   border-bottom: 3px solid var(--ink);
-  font: 400 17px/44px var(--jua);
+  font: 400 var(--t-name)/44px var(--jua);
   text-decoration: underline;
   text-underline-offset: 4px;
 }
@@ -159,11 +172,11 @@
 
 .below {
   width: min(100%, 560px);
-  padding: 10px 14px 0;
+  padding: 8px 16px 0;
 }
 
 .below > div > p {
-  color: #d5e2d0;
+  color: var(--chalk);
 }
 
 .below > div > p a {
@@ -171,9 +184,9 @@
 }
 
 .fine {
-  padding: 10px 16px 20px;
-  color: #d5e2d0;
-  font-size: 13px;
+  padding: 8px 16px 20px;
+  color: var(--chalk);
+  font-size: var(--t-note);
   text-align: center;
 }
 
@@ -193,7 +206,7 @@
 
 .play .top,
 .over .top {
-  padding-block: 5px 6px;
+  padding-block: 4px 8px;
 }
 
 @media (min-width: 900px) {
@@ -208,22 +221,22 @@
   }
 
   .top {
-    padding: 22px 28px 0;
+    padding: 24px 28px 0;
   }
 
   .headline {
     width: auto;
     order: 1;
-    margin: 0 auto 0 26px;
+    margin: 0 auto 0 24px;
     text-align: left;
   }
 
   .headline b {
-    font-size: 24px;
+    font-size: var(--t-block);
   }
 
   .headline span {
-    font-size: 15px;
+    font-size: var(--t-body);
   }
 
   .picks,
@@ -234,10 +247,10 @@
   .felt {
     display: grid;
     grid-template-columns: calc(var(--side) * 1.12) 430px;
-    gap: 30px;
+    gap: 32px;
     align-items: center;
     justify-content: center;
-    padding-top: 14px;
+    padding-top: 16px;
   }
 
   /* 시작하기 전에는 판과 단추의 윗줄을 맞추고, 흐름과 기록은 판 아래에 둔다 */
@@ -358,14 +371,14 @@
 
 .ask {
   width: min(100%, 330px);
-  padding: 22px 20px 20px;
+  padding: 24px 20px 20px;
   background: var(--paper-light);
   border: 3px solid var(--ink);
   text-align: center;
 }
 
 .ask h2 {
-  font: 400 26px/1.2 var(--jua);
+  font: 400 var(--t-block)/1.2 var(--jua);
 }
 
 .ask div {
@@ -377,9 +390,9 @@
 .ask button {
   flex: 1;
   height: 50px;
-  background: #fff8e4;
+  background: var(--card);
   border: 2.5px solid var(--ink);
-  font: 400 19px/1 var(--jua);
+  font: 400 var(--t-head)/1 var(--jua);
 }
 
 .ask button:first-child {

@@ -28,7 +28,7 @@
   z-index: 1;
   width: min(100%, 60px);
   height: auto;
-  margin-bottom: -7px;
+  margin-bottom: -8px;
   overflow: visible;
 }
 
@@ -36,7 +36,7 @@
   width: 88%;
   height: auto;
   overflow: visible;
-  filter: drop-shadow(4px 5px 0 rgb(10 28 21 / 0.45));
+  filter: drop-shadow(4px 5px 0 var(--shade));
 }
 
 .winner .can {
@@ -47,7 +47,7 @@
 .flag {
   width: 44px;
   height: 42px;
-  margin: 0 0 -17px 24px;
+  margin: 0 0 -16px 24px;
 }
 
 /* 쏘는 AI는 옆으로 넘어져 있다 */
@@ -62,29 +62,41 @@
   justify-content: center;
   min-height: 36px;
   margin-top: 8px;
-  font: 400 15px/1.15 var(--jua);
+  font: 400 var(--t-body)/1.15 var(--jua);
   letter-spacing: -0.03em;
+  overflow-wrap: normal;
 }
 
 .scene span {
-  font: 600 13.5px/1.3 var(--body);
+  font: 600 var(--t-note)/1.3 var(--body);
   letter-spacing: -0.03em;
   white-space: nowrap;
 }
 
 .winner b {
-  color: #ffd766;
+  color: var(--mark);
 }
 
 .payer b {
-  color: #ffb9a6;
+  color: var(--red-light);
 }
 
 .figure figcaption {
   margin-top: 8px;
-  color: #d5e2d0;
-  font-size: 13px;
+  color: var(--chalk);
+  font-size: var(--t-note);
   text-align: center;
+}
+
+.figure figcaption span {
+  display: inline-block;
+}
+
+@container (max-width: 310px) {
+  .scene b {
+    font-size: var(--t-small);
+    letter-spacing: -0.06em;
+  }
 }
 
 @container (min-width: 500px) {
@@ -103,16 +115,16 @@
   .flag {
     width: 56px;
     height: 54px;
-    margin: 0 0 -22px 34px;
+    margin: 0 0 -24px 32px;
   }
 
   .scene b {
     min-height: 30px;
-    font-size: 18px;
+    font-size: var(--t-name);
   }
 
   .scene span {
-    font-size: 15px;
+    font-size: var(--t-body);
   }
 }
 
@@ -132,6 +144,6 @@
   .flag {
     width: 66px;
     height: 63px;
-    margin: 0 0 -26px 40px;
+    margin: 0 0 -24px 40px;
   }
 }

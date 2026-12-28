@@ -8,21 +8,21 @@
   justify-content: space-between;
   max-width: 720px;
   margin: 0 auto;
-  padding: 34px 14px 12px;
+  padding: 32px 16px 12px;
 }
 
 .top > a:last-child {
   color: var(--cream);
-  font: 400 18px/44px var(--jua);
+  font: 400 var(--t-name)/44px var(--jua);
 }
 
 .paper {
   max-width: 720px;
   margin: 0 auto 40px;
-  padding: clamp(20px, 4vw, 38px) clamp(16px, 4.6vw, 44px) 26px;
+  padding: clamp(20px, 4vw, 40px) clamp(16px, 4.6vw, 44px) 24px;
   background: var(--paper-light);
   border: 3px solid var(--ink);
-  box-shadow: 8px 10px 0 rgb(10 28 21 / 0.45);
+  box-shadow: 8px 10px 0 var(--shade);
 }
 
 .head {
@@ -37,42 +37,42 @@
 }
 
 .head h1 {
-  font: 400 clamp(27px, 7.4vw, 42px) / 1.14 var(--jua);
+  font: 400 var(--t-title) / 1.14 var(--jua);
   letter-spacing: -0.02em;
 }
 
 .head p {
-  margin-top: 5px;
+  margin-top: 4px;
   color: var(--ink-soft);
-  font-size: 15.5px;
+  font-size: var(--t-body);
 }
 
 .head b {
   display: inline-block;
-  margin-top: 5px;
-  padding: 1px 7px;
-  color: #fff;
+  margin-top: 4px;
+  padding: 1px 8px;
+  color: var(--card);
   background: var(--red);
-  font-size: 13.5px;
+  font-size: var(--t-note);
 }
 
 .who {
-  margin-top: 18px;
-  font: 400 clamp(19px, 5.2vw, 23px) / 1.42 var(--jua);
+  margin-top: 16px;
+  font: 400 var(--t-head) / 1.42 var(--jua);
 }
 
 .paper section {
-  margin-top: 26px;
+  margin-top: 24px;
 }
 
 .paper h2 {
-  font: 400 25px/1.25 var(--jua);
+  font: 400 var(--t-block)/1.25 var(--jua);
 }
 
 .small {
   margin-top: 8px;
   color: var(--ink-soft);
-  font-size: 14px;
+  font-size: var(--t-small);
 }
 
 .small a {
@@ -80,15 +80,15 @@
 }
 
 .sum {
-  margin-top: 6px;
-  font-size: 16px;
+  margin-top: 8px;
+  font-size: var(--lead);
 }
 
 .go {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 8px;
-  margin-top: 18px;
+  margin-top: 16px;
 }
 
 .go > a,
@@ -97,10 +97,10 @@
   align-items: center;
   justify-content: center;
   height: 54px;
-  padding: 0 6px;
-  background: #fff8e4;
+  padding: 0 8px;
+  background: var(--card);
   border: 2.5px solid var(--ink);
-  font: 400 18px/1 var(--jua);
+  font: 400 var(--t-name)/1 var(--jua);
   text-align: center;
   text-decoration: none;
 }
@@ -108,10 +108,10 @@
 .go > a:first-child {
   grid-column: 1 / -1;
   height: 58px;
-  color: #fff8e4;
+  color: var(--card);
   background: var(--red);
   box-shadow: 0 4px 0 var(--red-dark);
-  font-size: 21px;
+  font-size: var(--t-head);
 }
 
 .go > a:first-child:active {
@@ -127,7 +127,7 @@
 .near {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(118px, 1fr));
-  gap: 14px 12px;
+  gap: 16px 12px;
   margin: 12px 0 0;
   padding: 0;
   list-style: none;
@@ -150,16 +150,16 @@
 
 .all {
   display: inline-block;
-  margin-top: 6px;
-  font: 400 17px/44px var(--jua);
+  margin-top: 8px;
+  font: 400 var(--t-name)/44px var(--jua);
 }
 
 .note {
-  margin-top: 22px;
-  padding-top: 14px;
+  margin-top: 24px;
+  padding-top: 16px;
   color: var(--ink-soft);
-  border-top: 2px dashed #bfa877;
-  font-size: 14px;
+  border-top: 2px dashed var(--rule);
+  font-size: var(--t-small);
 }
 
 @media (min-width: 700px) {

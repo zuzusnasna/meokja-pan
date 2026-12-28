@@ -8,10 +8,10 @@
   justify-content: space-between;
   max-width: 1020px;
   margin: 0 auto;
-  padding: 34px 14px 12px;
+  padding: 32px 16px 12px;
 }
 
 .top > a:last-child {
   color: var(--cream);
-  font: 400 18px/44px var(--jua);
+  font: 400 var(--t-name)/44px var(--jua);
 }

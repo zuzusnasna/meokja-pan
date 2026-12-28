@@ -4,7 +4,7 @@
   color: var(--ink);
   background: linear-gradient(transparent 49.8%, rgb(80 50 20 / 0.13) 50%, transparent 50.4%), var(--paper-light);
   border: 3px solid var(--ink);
-  box-shadow: 7px 9px 0 rgb(10 28 21 / 0.45);
+  box-shadow: 7px 9px 0 var(--shade);
   font-family: 'Song Myung', serif;
   transform: rotate(-0.8deg);
 }
@@ -17,14 +17,14 @@
 }
 
 .body {
-  margin-top: 14px;
-  font-size: 20px;
+  margin-top: 16px;
+  font-size: var(--t-head);
   line-height: 1.68;
 }
 
 .body a {
   padding: 0 3px;
-  background: linear-gradient(transparent 62%, #ffd766 62%);
+  background: linear-gradient(transparent 62%, var(--mark) 62%);
   text-decoration: none;
 }
 
@@ -36,25 +36,25 @@
   display: flex;
   align-items: center;
   justify-content: flex-end;
-  gap: 6px;
+  gap: 8px;
   margin-top: 2px;
 }
 
 .sign p {
-  font-size: 17px;
+  font-size: var(--t-name);
   line-height: 1.6;
   text-align: right;
 }
 
 .sign b {
   font-weight: 400;
-  font-size: 22px;
+  font-size: var(--t-block);
 }
 
 .lid {
   width: 92px;
   height: 114px;
-  margin: -12px -10px -10px 0;
+  margin: -12px -8px -8px 0;
   overflow: visible;
 }
 
@@ -68,21 +68,21 @@
 
 .why {
   color: var(--ink-soft);
-  font: 400 13px/1.4 var(--body);
+  font: 400 var(--t-note)/1.4 var(--body);
   text-align: right;
 }
 
 @media (min-width: 900px) {
   .paper {
-    padding: 28px 32px 18px;
+    padding: 28px 32px 16px;
   }
 
   .paper h3 {
-    font-size: 40px;
+    font-size: var(--t-title);
   }
 
   .body {
-    font-size: 23px;
+    font-size: var(--t-block);
   }
 
   .lid {

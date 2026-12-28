@@ -1,6 +1,6 @@
 .steps {
   width: min(100%, 560px);
-  padding: 12px 10px 4px;
+  padding: 12px 8px 4px;
   color: var(--ink);
   background: var(--yellow);
   border-bottom: 3px solid var(--ink);
@@ -28,7 +28,7 @@
 }
 
 .steps b {
-  font: 400 16.5px/1.3 var(--jua);
+  font: 400 var(--t-name)/1.3 var(--jua);
   white-space: nowrap;
 }
 
@@ -38,7 +38,7 @@
   padding: 0 16px;
   background: none;
   border: 0;
-  font: 400 16px/44px var(--jua);
+  font: 400 var(--t-name)/44px var(--jua);
   text-decoration: underline;
   text-underline-offset: 4px;
 }
@@ -57,7 +57,7 @@
 
 .slip > div {
   flex: none;
-  margin: -30px;
+  margin: -32px;
   transform: scale(0.56) rotate(-3deg);
 }
 
@@ -67,9 +67,9 @@
     display: flex;
     flex-direction: column;
     justify-content: center;
-    padding: 18px 16px 8px;
+    padding: 16px 16px 8px;
     border: 3px solid var(--ink);
-    box-shadow: 7px 9px 0 rgb(10 28 21 / 0.45);
+    box-shadow: 7px 9px 0 var(--shade);
   }
 
   .steps li {
@@ -81,11 +81,11 @@
   }
 
   .steps b {
-    font-size: 21px;
+    font-size: var(--t-head);
   }
 
   .steps button {
-    font-size: 18px;
+    font-size: var(--t-name);
   }
 
   .die svg {

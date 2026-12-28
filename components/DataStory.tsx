@@ -59,7 +59,7 @@ export function DataStory({ region, menu, shops, models, week }: { region: Regio
                 <dd>{won(shop.ais.length * 20_000)}</dd>
               </div>
               <div>
-                <dt>4주 동안 불린 {shop.times}번 × 1천원</dt>
+                <dt>4주 동안 {shop.times}번 × 1천원</dt>
                 <dd>{won(shop.times * 1_000)}</dd>
               </div>
               <div>

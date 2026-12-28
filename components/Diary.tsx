@@ -72,13 +72,7 @@ export function Diary({ region, shops }: { region: { slug: string; nick: string 
         </div>
         <div>
           <dt>쏜 기록장</dt>
-          <dd>
-            {now === 0
-              ? '각서에 지장을 찍으면 누가 쐈는지 적힙니다.'
-              : treats.length === 0
-                ? '각서에 지장을 찍으면 누가 쐈는지 적힙니다.'
-                : paidText(treats, now)}
-          </dd>
+          <dd>{now === 0 || treats.length === 0 ? '지장을 찍으면 누가 쐈는지 적힙니다.' : paidText(treats, now)}</dd>
         </div>
       </dl>
       {done === shops.length && <p className={styles.full}>{josa(`${region.nick} 판`, '을/를')} 다 돌았습니다!</p>}

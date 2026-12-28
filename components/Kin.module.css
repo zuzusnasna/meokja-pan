@@ -5,8 +5,8 @@
 .kin figcaption {
   display: flex;
   align-items: center;
-  margin-bottom: 5px;
-  font: 400 17px/1.2 var(--jua);
+  margin-bottom: 4px;
+  font: 400 var(--t-name)/1.2 var(--jua);
   letter-spacing: -0.03em;
 }
 
@@ -18,17 +18,18 @@
 
 /* 두 통조림을 나란히 붙여 세운다 */
 .kin figcaption svg + svg {
-  margin-left: -9px;
+  margin-left: -8px;
 }
 
 .kin figcaption span {
   flex: 1;
-  margin-left: 7px;
+  margin: 0 8px;
+  text-wrap: balance;
 }
 
 .kin figcaption b {
   color: var(--red);
-  font: 400 27px/1 var(--jua);
+  font: 400 var(--t-block) / 1 var(--jua);
 }
 
 .kin > svg {
@@ -42,7 +43,7 @@
 }
 
 .other {
-  fill: #fffaf0;
-  stroke: #b89a63;
+  fill: var(--sheet);
+  stroke: var(--rule);
   stroke-width: 1.2;
 }

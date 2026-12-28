@@ -34,7 +34,9 @@ export function MatchScene({ match, className = '' }: { match: Match; className?
           )
         })}
       </ol>
-      <figcaption>돈다발 하나가 {won(unit)}입니다. 남은 돈에 산 가게의 땅값을 더했습니다.</figcaption>
+      <figcaption>
+        <span>돈다발 하나가 {won(unit)}입니다.</span> <span>남은 돈에 산 가게의 땅값을 더했습니다.</span>
+      </figcaption>
     </figure>
   )
 }

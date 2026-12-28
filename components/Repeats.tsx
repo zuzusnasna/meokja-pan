@@ -135,7 +135,7 @@ function titleOf(what: string, times: number, rows: { ai: string }[], loyal: num
 }
 
 const Pick = ({ first }: { first: First }) => (
-  <a href={shopPage(first.slug)} target="_blank" rel="noreferrer">
+  <a href={shopPage(first.slug)} target="_blank" rel="noreferrer" className={first.sign.includes(' ') ? styles.words : ''}>
     {first.sign}
   </a>
 )

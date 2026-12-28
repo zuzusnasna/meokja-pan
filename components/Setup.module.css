@@ -1,6 +1,6 @@
 .setup {
   width: min(100%, 560px);
-  padding: 14px 14px 16px;
+  padding: 16px 16px 16px;
   background: var(--paper-light);
   border-block: 3px solid var(--ink);
 }
@@ -8,10 +8,10 @@
 /* 두던 판이나 지난번 동네로 가는 띠. 종이 위쪽 끝에 붙인다 */
 .back {
   display: block;
-  margin: -14px -14px 12px;
-  background: #ffd766;
+  margin: -16px -16px 12px;
+  background: var(--mark);
   border-bottom: 2.5px solid var(--ink);
-  font: 400 17px/44px var(--jua);
+  font: 400 var(--t-name)/44px var(--jua);
   text-align: center;
   text-decoration: underline;
   text-underline-offset: 4px;
@@ -27,15 +27,15 @@
 .count legend {
   float: left;
   margin-right: 12px;
-  font: 400 19px/44px var(--jua);
+  font: 400 var(--t-head)/44px var(--jua);
 }
 
 .count label {
   flex: 1;
   height: 44px;
-  background: #fff8e4;
+  background: var(--card);
   border: 2px solid var(--ink);
-  font: 400 18px/40px var(--jua);
+  font: 400 var(--t-name)/40px var(--jua);
   text-align: center;
   cursor: pointer;
 }
@@ -45,7 +45,7 @@
 }
 
 .count .on {
-  background: #ffd766;
+  background: var(--mark);
 }
 
 .count label:has(:focus-visible) {
@@ -57,7 +57,7 @@
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   gap: 8px;
-  margin: 12px 0 6px;
+  margin: 12px 0 8px;
   padding: 0;
   list-style: none;
 }
@@ -82,9 +82,9 @@
   position: absolute;
   top: 39px;
   left: 50%;
-  width: 80px;
+  width: min(80px, 100%);
   height: 25px;
-  margin-left: -40px;
+  translate: -50%;
   background: var(--seat);
   border: 2.5px solid var(--ink);
   border-radius: 50%;
@@ -115,7 +115,7 @@
   background: none;
   border: 0;
   border-bottom: 2px dashed var(--ink);
-  font: 400 17px/1 var(--jua);
+  font: 400 var(--t-name)/1 var(--jua);
 }
 
 .seats input::placeholder {
@@ -132,21 +132,22 @@
   height: 44px;
   padding-top: 8px;
   color: var(--ink-soft);
-  font: 400 15px/36px var(--jua);
+  font: 400 var(--t-body)/36px var(--jua);
   white-space: nowrap;
 }
 
 .note {
   margin: 0 0 4px;
   color: var(--ink-soft);
-  font-size: 13px;
+  font-size: var(--t-note);
   text-align: center;
+  text-wrap: balance;
 }
 
 .buttons {
   display: flex;
   gap: 8px;
-  margin: 10px 0 13px;
+  margin: 8px 0 12px;
 }
 
 .buttons button {
@@ -156,10 +157,10 @@
 
 .go {
   flex: 1;
-  color: #fff8e4;
+  color: var(--card);
   background: var(--red);
   box-shadow: 0 4px 0 var(--red-dark);
-  font: 400 24px/1 var(--jua);
+  font: 400 var(--t-block)/1 var(--jua);
 }
 
 .go:active {
@@ -170,11 +171,11 @@
 .redeal {
   display: flex;
   align-items: center;
-  gap: 5px;
-  padding: 0 13px;
-  background: #fff8e4;
-  box-shadow: 0 4px 0 #cbb98c;
-  font: 400 17px/1 var(--jua);
+  gap: 4px;
+  padding: 0 12px;
+  background: var(--card);
+  box-shadow: 0 4px 0 var(--edge);
+  font: 400 var(--t-name)/1 var(--jua);
 }
 
 .redeal:active {
@@ -187,12 +188,12 @@
   display: flex;
   align-items: center;
   height: 46px;
-  margin-bottom: 9px;
-  padding-right: 10px;
+  margin-bottom: 8px;
+  padding-right: 8px;
   color: var(--cream);
   background: var(--wool);
   border: 2.5px solid var(--ink);
-  font: 400 17px/1.1 var(--jua);
+  font: 400 var(--t-name)/1.1 var(--jua);
   letter-spacing: -0.03em;
   text-decoration: none;
   white-space: nowrap;
@@ -202,20 +203,20 @@
   flex: none;
   width: 42px;
   height: 42px;
-  margin: -6px 0 0 2px;
+  margin: -8px 0 0 2px;
   overflow: visible;
 }
 
 .match .fallen {
   width: 36px;
   height: 36px;
-  margin: 8px 10px 0 0;
+  margin: 8px 8px 0 0;
   transform: rotate(84deg);
 }
 
 .match b {
   margin-left: 0.25em;
-  color: #ffd766;
+  color: var(--mark);
   font-weight: 400;
 }
 
@@ -230,26 +231,37 @@
   text-underline-offset: 4px;
 }
 
+/* 가장 좁은 휴대폰에서는 쏘는 통조림만 남긴다 */
+@media (max-width: 350px) {
+  .match svg:first-child {
+    display: none;
+  }
+
+  .match .fallen {
+    margin-left: 8px;
+  }
+}
+
 /* 가장 작은 휴대폰에서 띠가 붙어도 굴리는 단추가 첫 화면에 들어오게 한다 */
 @media (max-height: 600px) {
   .back {
-    margin-bottom: 6px;
+    margin-bottom: 4px;
   }
 
   .back ~ .buttons {
-    margin-top: 6px;
+    margin-top: 4px;
   }
 
   .back ~ .buttons button {
-    height: 50px;
+    height: 48px;
   }
 }
 
 @media (min-width: 900px) {
   .setup {
-    padding: 22px 22px 20px;
+    padding: 24px 24px 20px;
     border: 3px solid var(--ink);
-    box-shadow: 7px 9px 0 rgb(10 28 21 / 0.45);
+    box-shadow: 7px 9px 0 var(--shade);
   }
 
   .seats {
@@ -265,14 +277,9 @@
     top: 57px;
     width: 96px;
     height: 30px;
-    margin-left: -48px;
   }
 
   .buttons button {
     height: 64px;
-  }
-
-  .go {
-    font-size: 28px;
   }
 }

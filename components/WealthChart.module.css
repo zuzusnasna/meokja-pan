@@ -10,23 +10,23 @@
 
 .figure text {
   fill: var(--ink-soft);
-  font: 400 14px/1 var(--body);
+  font: 400 var(--t-small)/1 var(--body);
 }
 
 .grid {
-  stroke: #dcc792;
+  stroke: var(--edge);
   stroke-width: 1;
 }
 
 .line path {
   fill: none;
-  stroke: #a88b5c;
+  stroke: var(--rule);
   stroke-width: 2;
   stroke-linejoin: round;
 }
 
 .line circle {
-  fill: #a88b5c;
+  fill: var(--rule);
   stroke: var(--paper-light);
   stroke-width: 1.5;
 }
@@ -51,7 +51,7 @@
 
 .name text {
   fill: var(--ink-soft);
-  font: 400 15px/1 var(--jua);
+  font: 400 var(--t-body)/1 var(--jua);
   letter-spacing: -0.03em;
 }
 
@@ -64,14 +64,14 @@
 }
 
 .lead {
-  stroke: #cdb684;
+  stroke: var(--rule);
   stroke-width: 1;
 }
 
 .figure figcaption {
   margin-top: 4px;
   color: var(--ink-soft);
-  font-size: 13px;
+  font-size: var(--t-note);
 }
 
 .figure details {
@@ -80,7 +80,7 @@
 
 .figure summary {
   width: fit-content;
-  font: 400 16px/44px var(--jua);
+  font: 400 var(--t-name)/44px var(--jua);
   text-decoration: underline;
   text-underline-offset: 4px;
   cursor: pointer;
@@ -89,14 +89,14 @@
 .figure table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 13px;
+  font-size: var(--t-note);
   letter-spacing: -0.03em;
 }
 
 .figure th,
 .figure td {
-  padding: 5px 2px;
-  border-bottom: 1px solid #cdb684;
+  padding: 4px 2px;
+  border-bottom: 1px solid var(--rule);
   font-weight: 400;
   text-align: right;
 }
@@ -114,5 +114,5 @@
 .figure details p {
   margin-top: 4px;
   color: var(--ink-soft);
-  font-size: 13px;
+  font-size: var(--t-note);
 }

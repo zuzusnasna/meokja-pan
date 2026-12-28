@@ -41,7 +41,8 @@ export function MatchBook({ region, menu, week, day: firstDay, shops, models }: 
       <div className={styles.head}>
         <div>
           <h1>
-            {dayText(day)} {region.nick} 대국, <em>{josa(last, '이/가')} 쏩니다</em>
+            {dayText(day)} {region.nick}
+            {'\u00a0'}대국, <em>{josa(last, '이/가')} 쏩니다</em>
           </h1>
           <p className={styles.lead}>
             1등 {josa(top, '이/가')} {sign(shop)}

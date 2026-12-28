@@ -28,7 +28,7 @@ export function League() {
       </header>
       <article className={styles.paper}>
         <h1>
-          AI 밥값 리그, 지금까지 <em>{josa(topPayers(table), '이/가')}</em> 가장 많이 쐈습니다
+          AI 밥값 리그, 지금까지 <em>{josa(topPayers(table), '이/가').replaceAll('네이버 ', '네이버\u00a0')}</em> 가장 많이 쐈습니다
         </h1>
         <p className={styles.lead}>
           동네 {regions.length}곳의 오늘의 판을 날마다 AI {josa(native(table.length), '이/가')} 먼저 둡니다. {dayText(archive.week)}에 새로 측정한 뒤로{' '}
@@ -41,7 +41,7 @@ export function League() {
               <th scope="col">AI</th>
               <th scope="col">1등</th>
               <th scope="col">쏨</th>
-              <th scope="col">살 수 있던 집</th>
+              <th scope="col">추천한 집</th>
             </tr>
           </thead>
           <tbody>
@@ -67,9 +67,9 @@ export function League() {
           </tbody>
         </table>
         <p className={styles.why}>
-          살 수 있던 집은 판에 오른 열두 곳 가운데 그 AI가 답변에서 부른 집의 평균입니다. {homesOf(byHomes[0]!.homes)}으로 가장 많고,{' '}
-          {homesOf(byHomes.at(-1)!.homes)}으로 가장 적습니다. 다른 AI도 부르는 집을 많이 댈수록 살 집이 많습니다. 많이 이긴 AI의 추천이 더 맛있다는 뜻은
-          아닙니다.
+          추천한 집은 판에 오른 열두 곳 가운데 그 AI가 답변에서 부른 집의 평균입니다. {homesOf(byHomes[0]!.homes)}으로 가장 많고,{' '}
+          {homesOf(byHomes.at(-1)!.homes)}으로 가장 적습니다. 추천한 집만 살 수 있어서 다른 AI도 부르는 집을 많이 댈수록 살 집이 많습니다. 많이 이긴 AI의 추천이
+          더 맛있다는 뜻은 아닙니다.
         </p>
 
         <section aria-labelledby="today">

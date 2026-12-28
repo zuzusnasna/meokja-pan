@@ -1,23 +1,59 @@
 :root {
+  /*
+   * 색. 누런 종이, 초록 담요, 별색 잉크 넷에서 나올 수 있는 것만 쓴다.
+   * 잉크 넷은 네 골목의 색이다. 빨강은 눌러야 할 단추와 쏘는 쪽에도 쓴다.
+   */
   --paper: #f4e7c5;
   --paper-light: #fbf2d9;
   --paper-dark: #e6d3a3;
+  --sheet: #fffaf0; /* 적어 넣는 칸과 표의 칸 */
+  --card: #fff8e4; /* 단추 종이 */
+  --edge: #cbb98c; /* 단추 종이의 두께 */
+  --rule: #bfa877; /* 종이에 그은 줄 */
   --ink: #2b1d14;
   --ink-soft: #6b5238;
   --yellow: #efb11d;
+  --yellow-dark: #b98a14;
   --green: #317a4c;
   --blue: #2d69ab;
   --red: #c3311e;
   --red-dark: #8f2416;
+  --red-light: #ffb9a6; /* 담요 위에서 읽히는 빨강 */
+  --mark: #ffd766; /* 형광펜. 고른 것과 이긴 쪽에 칠한다 */
+  --tag: #ffe39a; /* 알림 팻말 */
   --wool: #1d4a3a;
   --wool-dark: #143529;
-  --cream: #fff4d6;
+  --cream: #fff4d6; /* 담요 위의 글 */
+  --chalk: #d5e2d0; /* 담요 위의 곁다리 글 */
+  --shade: rgb(10 28 21 / 0.45); /* 담요에 진 종이의 그림자 */
+
+  /*
+   * 글자 크기 일곱 단계. 큰 것부터 차례로 읽으면 그 화면의 줄거리가 된다.
+   * 여백은 4px의 배수로 두고, 휴대폰에서는 모든 글이 왼쪽 16px 선에서 시작한다.
+   * 이 규칙은 tests/style.test.ts가 지킨다.
+   */
+  --t-title: clamp(28px, 7.4vw, 44px); /* 쪽과 띠의 제목 */
+  --t-block: 24px; /* 상자의 제목, 굴리는 단추 */
+  --t-head: 20px; /* 작은 제목, 단추, AI가 한 말 */
+  --t-name: 17px; /* 가게와 AI의 이름 */
+  --t-body: 15px; /* 본문 */
+  --t-small: 14px; /* 표와 곁들인 설명 */
+  --t-note: 13px; /* 출처와 때. 이보다 작은 글은 판의 칸에만 있다 */
+  --lead: var(--t-body); /* 제목 아래 첫 글. 넓은 화면에서는 한 단계 키운다 */
+
   /* 담요 끝단. 가로로 이어 붙이는 무늬다 */
   --trim: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='36' height='22'><rect width='36' height='22' fill='%23c9402d'/><rect width='36' height='2.500' fill='%23f2dfa9'/><rect y='19.500' width='36' height='2.500' fill='%23f2dfa9'/><path d='M18 4.500L30 11L18 17.500L6 11Z' fill='%23f2dfa9'/><path d='M18 7.600L24.300 11L18 14.400L11.700 11Z' fill='%231d4a3a'/><path d='M0 6.500L4 11L0 15.500ZM36 6.500L32 11L36 15.500Z' fill='%23efb11d'/></svg>");
+  /* 글꼴. 읽는 글은 --body, 제목과 단추는 --jua, 간판은 --do, 손으로 쓴 말은 --yeon. 각서와 신문은 명조(Song Myung) */
   --body: 'IBM Plex Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
   --do: 'Do Hyeon', var(--body);
   --jua: 'Jua', var(--body);
   --yeon: 'Yeon Sung', var(--body);
+}
+
+@media (min-width: 900px) {
+  :root {
+    --lead: var(--t-name);
+  }
 }
 
 * {
@@ -33,7 +69,7 @@ html {
 body {
   min-height: 100dvh;
   color: var(--ink);
-  font: 400 15px/1.6 var(--body);
+  font: 400 var(--t-body)/1.6 var(--body);
   background-color: var(--wool);
   background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9 .35' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 .07  0 0 0 0 .05  0 0 0 .42 0'/></filter><rect width='220' height='220' filter='url(%23n)'/></svg>");
   word-break: keep-all;

@@ -8,7 +8,7 @@
   flex-direction: column;
   width: calc(var(--w) + 6px);
   color: var(--ink);
-  background: #fffaf0;
+  background: var(--sheet);
   border: 2.5px solid var(--ink);
 }
 
@@ -26,7 +26,7 @@
   color: var(--on);
   background: var(--c);
   border-top: 2px solid var(--ink);
-  font: 600 13px/22px var(--body);
+  font: 600 var(--t-note)/22px var(--body);
   text-align: center;
 }
 
@@ -34,12 +34,13 @@
   position: absolute;
   left: 50%;
   top: 44%;
-  padding: 4px 9px 2px;
+  padding: 4px 8px 2px;
   color: var(--red);
   background: rgb(255 250 240 / 0.9);
   border: 4px solid var(--red);
   border-radius: 6px;
-  font: 400 32px/1 var(--jua);
+  --drawn: 32px;
+  font: 400 var(--drawn) / 1 var(--jua);
   white-space: nowrap;
   transform: translate(-50%, -50%) rotate(-13deg);
   animation: thump 0.24s cubic-bezier(0.2, 0.9, 0.3, 1);
@@ -49,8 +50,8 @@
   color: var(--blue);
   border-color: var(--blue);
   border-radius: 50%;
-  padding: 13px 8px 11px;
-  font-size: 25px;
+  padding: 12px 8px 12px;
+  font-size: var(--t-block);
 }
 
 @keyframes thump {
@@ -92,8 +93,8 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 2px 7px;
-  font: 600 13px/1.3 var(--body);
+  gap: 2px 8px;
+  font: 600 var(--t-note)/1.3 var(--body);
 }
 
 .callers {
@@ -115,14 +116,14 @@
   display: -webkit-box;
   overflow: hidden;
   margin: 4px 0 3px;
-  font: 400 17.5px/1.32 var(--yeon);
+  font: 400 var(--t-name)/1.32 var(--yeon);
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 3;
 }
 
 .quote cite {
   color: var(--ink-soft);
-  font: 600 13px/1 var(--body);
+  font: 600 var(--t-note)/1 var(--body);
 }
 
 .quote a {
@@ -131,21 +132,21 @@
 }
 
 .noQuote {
-  margin: 5px 0;
+  margin: 4px 0;
   color: var(--ink-soft);
-  font-size: 13.5px;
+  font-size: var(--t-note);
 }
 
 /* 글자 줄은 그대로 두고 누르는 자리만 44px로 넓힌다 */
 .more {
   display: block;
   height: 44px;
-  margin: -8px 0 -13px;
+  margin: -8px 0 -12px;
   padding: 0 12px 0 0;
   color: var(--ink-soft);
   background: none;
   border: 0;
-  font: 600 13.5px/1.3 var(--body);
+  font: 600 var(--t-note)/1.3 var(--body);
   text-decoration: underline;
   text-underline-offset: 3px;
 }

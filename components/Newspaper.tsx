@@ -81,7 +81,9 @@ export function Newspaper() {
         )}
 
         <section className={`${styles.block} ${styles.crowd}`}>
-          <h2>같은 AI에게 네 번 물었더니, 네 번 다 같은 밥집을 댄 경우는 {percent(sway.kept, sway.asked)}</h2>
+          <h2>
+            같은 AI에게 네 번 물었더니, 네{'\u00a0'}번{'\u00a0'}다 같은 밥집을 댄 경우는 {percent(sway.kept, sway.asked)}
+          </h2>
           <div className={styles.text}>
             <p>
               최근 네 번의 답에서 맨 먼저 나온 집을 견주었습니다. 동네와 AI를 짝지으면 {count(sway.asked)}쌍인데, 네 번 다 같은 집을 댄 것은 {count(sway.kept)}

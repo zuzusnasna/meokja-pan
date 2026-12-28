@@ -34,19 +34,20 @@
 .paper {
   position: relative;
   display: grid;
-  padding: 18px 18px 6px;
+  padding: 16px 16px 8px;
 }
 
 .paper h2 {
-  padding-right: 34px;
-  font: 400 clamp(21px, 6.9vw, 25px) / 1.2 var(--jua);
+  padding-right: 32px;
+  --fit: clamp(21px, 6.9vw, 24px);
+  font: 400 var(--fit) / 1.2 var(--jua);
   letter-spacing: -0.02em;
 }
 
 .paper ol {
   display: grid;
-  gap: 9px;
-  margin: 10px 0 8px;
+  gap: 8px;
+  margin: 8px 0 8px;
   padding: 0;
   list-style: none;
 }
@@ -55,19 +56,19 @@
   display: grid;
   grid-template-columns: 84px 1fr;
   grid-template-rows: 1fr auto auto 1fr;
-  column-gap: 14px;
+  column-gap: 16px;
   min-height: 78px;
 }
 
 .paper h3 {
   grid-area: 2 / 2;
-  font: 400 19px/1.25 var(--jua);
+  font: 400 var(--t-head)/1.25 var(--jua);
 }
 
 .paper p {
   grid-area: 3 / 2;
   margin-top: 2px;
-  font-size: 15px;
+  font-size: var(--t-body);
   line-height: 1.45;
 }
 
@@ -86,7 +87,7 @@
 .art > svg {
   width: 76px;
   height: 76px;
-  margin: -38px 0 0 -38px;
+  margin: -40px 0 0 -40px;
 }
 
 .sign {
@@ -134,17 +135,17 @@
   position: sticky;
   bottom: 0;
   display: grid;
-  padding-top: 6px;
+  padding-top: 8px;
   background: var(--yellow);
 }
 
 .foot button {
   height: 56px;
-  color: #fff8e4;
+  color: var(--card);
   background: var(--red);
   border: 2.5px solid var(--ink);
   box-shadow: 0 4px 0 var(--red-dark);
-  font: 400 23px/1 var(--jua);
+  font: 400 var(--t-block)/1 var(--jua);
 }
 
 .foot button:active {
@@ -154,9 +155,9 @@
 
 .foot a {
   justify-self: center;
-  margin-top: 6px;
-  padding: 0 14px;
-  font-size: 15px;
+  margin-top: 8px;
+  padding: 0 16px;
+  font-size: var(--t-body);
   line-height: 44px;
 }
 
@@ -165,7 +166,7 @@
   .sheet {
     margin: auto calc(50vw - (var(--side) * 1.12 + 490px) / 2) auto auto;
     border-bottom: 3px solid var(--ink);
-    box-shadow: 7px 9px 0 rgb(10 28 21 / 0.45);
+    box-shadow: 7px 9px 0 var(--shade);
   }
 
   .sheet::backdrop {
@@ -173,16 +174,16 @@
   }
 
   .paper {
-    padding: 22px 24px 8px;
+    padding: 24px 24px 8px;
   }
 
   .paper h2 {
-    font-size: 28px;
+    --fit: var(--t-block);
   }
 
   .paper ol {
-    gap: 14px;
-    margin: 14px 0 12px;
+    gap: 16px;
+    margin: 16px 0 12px;
   }
 }
 
