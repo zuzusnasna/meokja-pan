@@ -5,7 +5,16 @@ import { boardSeed, fillNames, seatTable } from '@/lib/game/table'
 
 const AIS = ['openai/gpt-6-luna', 'anthropic/claude-haiku-5.5', 'google/gemini-3.5-flash-lite', 'serpapi/naver-ai-overview']
 const pool: Shop[] = Array.from({ length: 20 }, (_, i) => ({
-  slug: `s${i}`, name: `가게${i}`, sign: `가게${i}`, kind: '한식', ais: AIS.slice(0, 1 + (i % 4)), times: 1 + i, price: 21_000 + i * 5_000, tier: Math.floor(i / 5) as Tier, fresh: false, quotes: [],
+  slug: `s${i}`,
+  name: `가게${i}`,
+  sign: `가게${i}`,
+  kind: '한식',
+  ais: AIS.slice(0, 1 + (i % 4)),
+  times: 1 + i,
+  price: 21_000 + i * 5_000,
+  tier: Math.floor(i / 5) as Tier,
+  fresh: false,
+  quotes: [],
 }))
 
 describe('자리 앉히기', () => {

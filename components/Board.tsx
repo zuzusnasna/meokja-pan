@@ -11,7 +11,14 @@ export const TIERS = ['yellow', 'green', 'blue', 'red'] as const
 /** 칸 번호 → 6×6 격자의 줄과 칸. 오른쪽 아래에서 시계 방향으로 돈다. */
 export function gridOf(cell: number): [row: number, col: number] {
   const step = cell % 5
-  return ([[6, 6 - step], [6 - step, 1], [1, 1 + step], [1 + step, 6]] as const)[Math.floor(cell / 5) as 0 | 1 | 2 | 3] as [number, number]
+  return (
+    [
+      [6, 6 - step],
+      [6 - step, 1],
+      [1, 1 + step],
+      [1 + step, 6],
+    ] as const
+  )[Math.floor(cell / 5) as 0 | 1 | 2 | 3] as [number, number]
 }
 
 const CORNER = 70 / 374
@@ -48,12 +55,14 @@ interface Props {
   /** 고를 수 있는 칸. 택시를 탔을 때 쓴다 */
   choosing?: boolean
   onCell?: (cell: number) => void
+  /** 판 한가운데를 눌렀을 때. 주사위를 굴릴 차례에만 준다 */
+  onCenter?: () => void
   center?: ReactNode
   children?: ReactNode
   className?: string
 }
 
-export function Board({ shops, salary, marks = [], lit = null, choosing = false, onCell, center, children, className = '' }: Props) {
+export function Board({ shops, salary, marks = [], lit = null, choosing = false, onCell, onCenter, center, children, className = '' }: Props) {
   return (
     <div className={`${styles.board} ${className}`}>
       {LAYOUT.map((cell, i) => {
@@ -91,9 +100,7 @@ export function Board({ shops, salary, marks = [], lit = null, choosing = false,
             style={{ ...style, '--c': `var(--${TIERS[shop.tier]})` } as CSSProperties}
             aria-label={mark ? `${shop.sign}, ${mark.ownerName}의 가게, 밥값 ${won(mark.toll)}` : `${shop.sign}, 땅값 ${won(shop.price)}`}
           >
-            <span className={styles.awning}>
-              {mark && mark.stamps > 0 && <em aria-hidden="true">{'●'.repeat(mark.stamps)}</em>}
-            </span>
+            <span className={styles.awning}>{mark && mark.stamps > 0 && <em aria-hidden="true">{'●'.repeat(mark.stamps)}</em>}</span>
             <Sign text={shop.sign} />
             <span className={styles.price}>
               {mark && <Figure kind={mark.owner} className={styles.owner} />}
@@ -103,6 +110,7 @@ export function Board({ shops, salary, marks = [], lit = null, choosing = false,
         )
       })}
       <div className={styles.center}>{center}</div>
+      {onCenter && <button type="button" className={styles.tap} tabIndex={-1} aria-hidden="true" onClick={onCenter} />}
       <span className={styles.foldV} aria-hidden="true" />
       <span className={styles.foldH} aria-hidden="true" />
       {children}

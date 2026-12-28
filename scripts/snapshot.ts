@@ -18,13 +18,20 @@ const from = process.argv.includes('--from') ? process.argv[process.argv.indexOf
 async function load(): Promise<{ regions: ApiRegion[]; results: ApiResult[] }> {
   if (from) {
     const read = <T>(file: string) => JSON.parse(readFileSync(join(from, file), 'utf8')) as T
-    const results = readdirSync(join(from, 'bulk')).filter((f) => f.endsWith('.json')).flatMap((f) => read<{ results: ApiResult[] }>(`bulk/${f}`).results)
+    const results = readdirSync(join(from, 'bulk'))
+      .filter((f) => f.endsWith('.json'))
+      .flatMap((f) => read<{ results: ApiResult[] }>(`bulk/${f}`).results)
     return { regions: read<{ regions: ApiRegion[] }>('api/regions_ko.json').regions, results }
   }
   const { data: runs } = await call<{ runs: ApiRun[] }>('/runs?scope=regional&weeks=1', patient)
   if (!runs.runs.some((r) => r.status === 'completed')) throw new Error('이번 주 측정이 아직 끝나지 않았습니다')
   const { data } = await call<{ regions: ApiRegion[] }>('/regions', patient)
-  const slugs = data.regions.flatMap((r) => questionsFor(r.slug, r.leaves.filter((l) => l.published).map((l) => l.key)))
+  const slugs = data.regions.flatMap((r) =>
+    questionsFor(
+      r.slug,
+      r.leaves.filter((l) => l.published).map((l) => l.key),
+    ),
+  )
   const results: ApiResult[] = []
   for (let i = 0; i < slugs.length; i += 20) {
     const { data: page, remaining } = await call<{ results: ApiResult[] }>(`/questions/results?slugs=${slugs.slice(i, i + 20).join(',')}`, patient)
@@ -36,7 +43,10 @@ async function load(): Promise<{ regions: ApiRegion[]; results: ApiResult[] }> {
 
 const { regions, results } = await load()
 const byRegion = Map.groupBy(results, (r) => r.question.slug.split('--')[1]!)
-const week = results.map((r) => r.week_start).sort().at(-1)!
+const week = results
+  .map((r) => r.week_start)
+  .sort()
+  .at(-1)!
 const archive: Archive = { week, models: {}, regions: [], pools: {} }
 
 for (const r of regions) {

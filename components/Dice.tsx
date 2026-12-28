@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from 'react'
 import { hash, rng } from '@/lib/board/deal'
-import { apply, FACES, hull, poseAt, ROLL_MS, ROUND, SIDE, throwOf, type Pose, type V3 } from '@/lib/dice3d'
+import { apply, DICE_MS, FACES, hull, LATE_MS, poseAt, ROLL_MS, ROUND, SIDE, throwOf, type Pose, type V3 } from '@/lib/dice3d'
 import styles from './Dice.module.css'
 import { DISTANCE, EYE, PIVOT, TALL, TILT } from './stage'
 
@@ -15,8 +15,37 @@ const SUN: V3 = [-0.36, -0.44, 0.82]
 /** 눈을 새기는 자리. 면 한가운데가 0이고 면의 반이 1이다. */
 const A = 0.5
 const PIPS: Record<number, [number, number][]> = {
-  1: [[0, 0]], 2: [[-A, -A], [A, A]], 3: [[-A, -A], [0, 0], [A, A]], 4: [[-A, -A], [A, -A], [-A, A], [A, A]],
-  5: [[-A, -A], [A, -A], [0, 0], [-A, A], [A, A]], 6: [[-A, -A], [A, -A], [-A, 0], [A, 0], [-A, A], [A, A]],
+  1: [[0, 0]],
+  2: [
+    [-A, -A],
+    [A, A],
+  ],
+  3: [
+    [-A, -A],
+    [0, 0],
+    [A, A],
+  ],
+  4: [
+    [-A, -A],
+    [A, -A],
+    [-A, A],
+    [A, A],
+  ],
+  5: [
+    [-A, -A],
+    [A, -A],
+    [0, 0],
+    [-A, A],
+    [A, A],
+  ],
+  6: [
+    [-A, -A],
+    [A, -A],
+    [-A, 0],
+    [A, 0],
+    [-A, A],
+    [A, A],
+  ],
 }
 
 const add = (a: V3, b: V3, k = 1): V3 => [a[0] + b[0] * k, a[1] + b[1] * k, a[2] + b[2] * k]
@@ -62,7 +91,8 @@ function outline(ctx: CanvasRenderingContext2D, points: [number, number][]) {
 const AROUND = Array.from({ length: 16 }, (_, i) => (i * Math.PI) / 8)
 
 /** 꼭짓점마다 동그라미를 두고 함께 감싸면 모서리가 둥근 덩어리의 테두리가 된다. */
-const rounded = (points: [number, number][], r: number) => hull(points.flatMap(([x, y]) => AROUND.map((a): [number, number] => [x + Math.cos(a) * r, y + Math.sin(a) * r])))
+const rounded = (points: [number, number][], r: number) =>
+  hull(points.flatMap(([x, y]) => AROUND.map((a): [number, number] => [x + Math.cos(a) * r, y + Math.sin(a) * r])))
 
 const CORNERS: V3[] = [-1, 1].flatMap((x) => [-1, 1].flatMap((y) => [-1, 1].map((z): V3 => [x, y, z])))
 
@@ -82,7 +112,10 @@ function drawDie(ctx: CanvasRenderingContext2D, { at, turn }: Pose, v: ReturnTyp
   const inner = SIDE / 2 - ROUND
   const k = b * v.scale(at)
   const ink = Math.max(1.3, b * 0.0044)
-  const body = rounded(CORNERS.map((c) => v.point(add(at, apply(turn, c), inner))), ROUND * k)
+  const body = rounded(
+    CORNERS.map((c) => v.point(add(at, apply(turn, c), inner))),
+    ROUND * k,
+  )
   const ys = body.map(([, y]) => y)
   const rim = ctx.createLinearGradient(0, Math.min(...ys), 0, Math.max(...ys))
   rim.addColorStop(0, '#fff9e6')
@@ -130,8 +163,18 @@ function drawDie(ctx: CanvasRenderingContext2D, { at, turn }: Pose, v: ReturnTyp
   ctx.restore()
 }
 
-/** 던질 때마다 throws가 하나씩 는다. 무대 위에 겹쳐 그리므로 부모는 판을 담은 무대여야 한다. */
-export function Dice({ dice, throws }: { dice: [number, number]; throws: number }) {
+interface DiceProps {
+  dice: [number, number]
+  /** 던질 때마다 하나씩 는다 */
+  throws: number
+  /** 구르는 중이면 true. false가 되면 그 자리에서 멈춘다 */
+  rolling: boolean
+  /** 구르는 빠르기. 0.5면 반만큼 걸린다 */
+  pace: number
+}
+
+/** 무대 위에 겹쳐 그리므로 부모는 판을 담은 무대여야 한다. */
+export function Dice({ dice, throws, rolling, pace }: DiceProps) {
   const canvas = useRef<HTMLCanvasElement>(null)
   const [a, b] = dice
 
@@ -154,17 +197,17 @@ export function Dice({ dice, throws }: { dice: [number, number]; throws: number 
       ctx.clearRect(0, 0, el.clientWidth, el.clientHeight)
       ctx.lineJoin = 'round'
       const v = lens({ b: size, width, height })
-      const poses = pair.map((p, i) => poseAt(p, ms < 0 ? 1 : Math.max(0, (ms - i * 45) / ROLL_MS))).sort((p, q) => p.at[1] - q.at[1])
+      const poses = pair.map((p, i) => poseAt(p, ms < 0 ? 1 : Math.max(0, (ms - i * LATE_MS) / ROLL_MS))).sort((p, q) => p.at[1] - q.at[1])
       for (const p of poses) drawShadow(ctx, p, v, size)
       for (const p of poses) drawDie(ctx, p, v, size)
     }
 
     let frame = 0
-    const still = throws === 0 || window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    const still = !rolling || window.matchMedia('(prefers-reduced-motion: reduce)').matches
     const began = performance.now()
     const step = (now: number) => {
-      const ms = now - began
-      if (ms >= ROLL_MS + 45) return draw(-1)
+      const ms = (now - began) / pace
+      if (ms >= DICE_MS) return draw(-1)
       draw(ms)
       frame = requestAnimationFrame(step)
     }
@@ -181,7 +224,7 @@ export function Dice({ dice, throws }: { dice: [number, number]; throws: number 
       cancelAnimationFrame(frame)
       watch.disconnect()
     }
-  }, [throws, a, b])
+  }, [throws, a, b, rolling, pace])
 
   return <canvas ref={canvas} className={styles.dice} role="img" aria-label={`주사위 ${a}, ${b}`} />
 }

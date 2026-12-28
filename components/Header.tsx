@@ -29,11 +29,13 @@ export function RegionPicker({ regions, current, menu }: { regions: RegionLink[]
       <select value={current} onChange={(e) => router.push(boardPath(e.target.value, menu))}>
         {groups.map((g) => (
           <optgroup key={g} label={g}>
-            {regions.filter((r) => r.group === g).map((r) => (
-              <option key={r.slug} value={r.slug}>
-                {r.nick}
-              </option>
-            ))}
+            {regions
+              .filter((r) => r.group === g)
+              .map((r) => (
+                <option key={r.slug} value={r.slug}>
+                  {r.nick}
+                </option>
+              ))}
           </optgroup>
         ))}
       </select>

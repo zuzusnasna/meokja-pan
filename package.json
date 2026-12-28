@@ -15,7 +15,8 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "e2e": "playwright test",
-    "snapshot": "node scripts/snapshot.ts"
+    "snapshot": "node scripts/snapshot.ts",
+    "format": "prettier --write \"{app,components,lib,scripts,tests}/**/*.{ts,tsx,css}\""
   },
   "dependencies": {
     "@fontsource/do-hyeon": "^6.0.0",
@@ -31,7 +32,13 @@
     "@types/node": "^26.6.12",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
+    "prettier": "^3.10.2",
     "typescript": "^7.1.2",
     "vitest": "^5.1.2"
+  },
+  "prettier": {
+    "semi": false,
+    "singleQuote": true,
+    "printWidth": 160
   }
 }

@@ -59,7 +59,10 @@ export default function Finale({ game, verdict, region, menu, week, onAgain }: P
     if (!shop || !pledge || sealed) return
     seal(true)
     sound('stamp')
-    const next = [...(load('treats') ?? []), { at: Date.now(), region: region.slug, nick: region.nick, shop: shop.name, winner: pledge.winner, payer: pledge.payer }].slice(-200)
+    const next = [
+      ...(load('treats') ?? []),
+      { at: Date.now(), region: region.slug, nick: region.nick, shop: shop.name, winner: pledge.winner, payer: pledge.payer },
+    ].slice(-200)
     save('treats', next)
     save('game', null)
     setTreats(next)
@@ -102,7 +105,12 @@ export default function Finale({ game, verdict, region, menu, week, onAgain }: P
 
           <ol className={styles.ranking}>
             {ranking.map((s, i) => (
-              <li key={s} className={game.seats[s]!.kind === 'human' && s === verdict.payer && game.seats.filter((x) => x.kind === 'human').length > 1 ? styles.payer : ''}>
+              <li
+                key={s}
+                className={
+                  game.seats[s]!.kind === 'human' && s === verdict.payer && game.seats.filter((x) => x.kind === 'human').length > 1 ? styles.payer : ''
+                }
+              >
                 <b>{i + 1}</b>
                 <Figure kind={game.seats[s]!.piece as FigureKind} />
                 <span>{game.seats[s]!.name}</span>
@@ -112,7 +120,9 @@ export default function Finale({ game, verdict, region, menu, week, onAgain }: P
           </ol>
 
           <h3 className={styles.sub}>
-            {top.kind === 'human' ? `${josa(top.name, '이/가')} 고르세요. 오늘 어디로 갈까요?` : `${josa(top.name, '이/가')} 고릅니다. 가진 집 가운데 가장 비싼 집입니다.`}
+            {top.kind === 'human'
+              ? `${josa(top.name, '이/가')} 고르세요. 오늘 어디로 갈까요?`
+              : `${josa(top.name, '이/가')} 고릅니다. 가진 집 가운데 가장 비싼 집입니다.`}
           </h3>
           <div className={styles.choices}>
             {(top.kind === 'human' ? verdict.choices : verdict.choices.slice(0, 1)).map((i) => (
@@ -180,7 +190,9 @@ export default function Finale({ game, verdict, region, menu, week, onAgain }: P
                       </a>
                     </>
                   ) : (
-                    <p>AI {shop.ais.length}곳이 최근 4주 동안 {shop.times}번 부른 집입니다.</p>
+                    <p>
+                      AI {shop.ais.length}곳이 최근 4주 동안 {shop.times}번 부른 집입니다.
+                    </p>
                   )}
                   <a href={shopPage(shop.slug)} target="_blank" rel="noreferrer">
                     GenRank.com에서 이 가게 보기

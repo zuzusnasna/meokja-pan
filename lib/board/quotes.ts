@@ -91,7 +91,10 @@ function fit(sentence: string): string | null {
 }
 
 function rate(raw: string, others: string[]): Quote | null {
-  const text = raw.replace(/\s+/g, ' ').replace(/^["'“‘]|["'”’]$/g, '').trim()
+  const text = raw
+    .replace(/\s+/g, ' ')
+    .replace(/^["'“‘]|["'”’]$/g, '')
+    .trim()
   const short = fit(text)
   if (!short || short.length < MIN || AVOID.test(short) || !balanced(short)) return null
   const squeezed = short.replace(/\s/g, '').toLowerCase()
@@ -145,7 +148,10 @@ export function bestQuote(answer: string, name: string, allNames: string[]): Quo
     const line = cleanLine(rawLine)
     if (/^\s*\|/.test(line)) {
       inside = false
-      const cells = line.split('|').map((c) => c.trim()).filter(Boolean)
+      const cells = line
+        .split('|')
+        .map((c) => c.trim())
+        .filter(Boolean)
       const at = cells.findIndex((c) => afterName(c, mine) !== null && dropLead(afterName(c, mine)!) === '')
       if (at >= 0) cells.forEach((c, i) => i !== at && consider(c))
       continue
@@ -180,4 +186,3 @@ export function bestQuote(answer: string, name: string, allNames: string[]): Quo
 
   return found.reduce<Quote | null>((best, q) => (!best || q.score > best.score ? q : best), null)
 }
-

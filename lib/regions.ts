@@ -22,7 +22,11 @@ export interface ApiRegion {
 }
 
 const SIDO: Record<string, string> = {
-  충청북도: '충북', 충청남도: '충남', 경상북도: '경북', 경상남도: '경남', 전라남도: '전남',
+  충청북도: '충북',
+  충청남도: '충남',
+  경상북도: '경북',
+  경상남도: '경남',
+  전라남도: '전남',
 }
 const shortSido = (name: string) => SIDO[name] ?? name.replace(/(특별자치시|특별자치도|특별시|광역시|도)$/, '')
 

@@ -1,3 +1,5 @@
+import { HITS, LATE_MS, ROLL_MS } from './dice3d.ts'
+
 /** 소리 파일 없이 그 자리에서 만들어 내는 효과음. */
 export type SoundName = 'dice' | 'hop' | 'coin' | 'stamp' | 'card' | 'taxi' | 'party' | 'broke' | 'win' | 'unfold'
 
@@ -36,12 +38,19 @@ function tone(ctx: Ctx, out: AudioNode, at: number, length: number, type: Oscill
   osc.stop(at + length)
 }
 
-/** n은 같은 소리를 이어 낼 때 음을 조금씩 바꾸는 순번이다. */
+/** n은 같은 소리를 이어 낼 때 음을 조금씩 바꾸는 순번이다. 주사위 소리에서는 구르는 빠르기다. */
 export function voice(ctx: Ctx, out: AudioNode, name: SoundName, at: number, n = 0) {
   switch (name) {
-    case 'dice':
-      ;[0, 0.07, 0.15, 0.26, 0.4, 0.55, 0.66].forEach((d, i) => noise(ctx, out, at + d, 0.05, 'bandpass', 2600 - i * 180, 1500, 0.55 - i * 0.05))
+    case 'dice': {
+      // 손 안에서 한 번 달그락거리고, 화면의 주사위가 판에 부딪히는 순간마다 딱 소리가 난다.
+      const pace = n || 1
+      ;[0, 0.07, 0.13].forEach((d) => noise(ctx, out, at + d * pace, 0.035, 'bandpass', 3200, 2200, 0.16))
+      HITS.forEach((t, i) => {
+        for (const late of [0, LATE_MS])
+          noise(ctx, out, at + ((t * ROLL_MS + late) * pace) / 1000, 0.06, 'bandpass', (late ? 2300 : 2700) - i * 260, 1300, 0.62 - i * 0.13)
+      })
       break
+    }
     case 'hop':
       tone(ctx, out, at, 0.07, 'triangle', 520 + (n % 8) * 38, 300, 0.22)
       noise(ctx, out, at, 0.03, 'highpass', 1800, 1200, 0.12)

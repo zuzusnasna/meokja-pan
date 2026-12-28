@@ -17,7 +17,10 @@ describe('call: GenRank.com API 호출', () => {
 
   it('429면 안내한 시간만큼 기다렸다가 다시 부른다', async () => {
     wait.mockClear()
-    const fetch = vi.fn().mockResolvedValueOnce(reply(429, { retry_after_seconds: 3 })).mockResolvedValueOnce(reply(200, { ok: 1 }))
+    const fetch = vi
+      .fn()
+      .mockResolvedValueOnce(reply(429, { retry_after_seconds: 3 }))
+      .mockResolvedValueOnce(reply(200, { ok: 1 }))
     expect((await call('/runs', { key: 'k', fetch, wait, maxWait: 5 })).data).toEqual({ ok: 1 })
     expect(wait).toHaveBeenCalledWith(3000)
   })
@@ -29,7 +32,11 @@ describe('call: GenRank.com API 호출', () => {
   })
 
   it('503과 연결 실패는 다시 해 보고, 끝내 안 되면 알린다', async () => {
-    const down = vi.fn().mockResolvedValueOnce(reply(503, {})).mockRejectedValueOnce(new TypeError('fetch failed')).mockResolvedValueOnce(reply(200, { ok: 1 }))
+    const down = vi
+      .fn()
+      .mockResolvedValueOnce(reply(503, {}))
+      .mockRejectedValueOnce(new TypeError('fetch failed'))
+      .mockResolvedValueOnce(reply(200, { ok: 1 }))
     expect((await call('/runs', { key: 'k', fetch: down, wait, tries: 3 })).data).toEqual({ ok: 1 })
     const dead = vi.fn(async () => reply(503, {}))
     await expect(call('/runs', { key: 'k', fetch: dead, wait, tries: 2 })).rejects.toBeInstanceOf(GenRankError)
@@ -49,7 +56,9 @@ describe('call: GenRank.com API 호출', () => {
   })
 
   it('오래 걸리면 끊는다', async () => {
-    const fetch = vi.fn((_: unknown, init?: RequestInit) => new Promise<Response>((_, no) => init!.signal!.addEventListener('abort', () => no(init!.signal!.reason))))
+    const fetch = vi.fn(
+      (_: unknown, init?: RequestInit) => new Promise<Response>((_, no) => init!.signal!.addEventListener('abort', () => no(init!.signal!.reason))),
+    )
     await expect(call('/runs', { key: 'k', fetch: fetch as never, wait, timeout: 20, tries: 1 })).rejects.toBeInstanceOf(GenRankError)
   })
 })

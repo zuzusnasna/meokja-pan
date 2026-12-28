@@ -120,6 +120,8 @@ export function Table({ headline, region, regions, menu, week: firstWeek, shops:
     save('fast', !fast)
   }
   const press = (cell: number) => {
+    // 장면이 넘어가는 동안 판을 누르면 땅문서를 열지 않고 장면만 넘긴다.
+    if (view?.busy) return
     if (taxi && cell !== view.at[view.game.turn]) act({ type: 'ride', to: cell })
     else setOpen(cell)
   }
@@ -157,62 +159,59 @@ export function Table({ headline, region, regions, menu, week: firstWeek, shops:
         <Bill value={50_000} className={styles.bill} />
         <Bill value={5_000} className={styles.bill} />
 
-      <div className={styles.stage} onClick={view?.busy ? skip : undefined}>
-        <Board
-          shops={board.shops}
-          salary={board.salary}
-          marks={marks}
-          lit={view && !over ? view.at[view.game.turn]! : null}
-          choosing={taxi}
-          onCell={press}
-          className={styles.board}
-          center={
-            <div className={styles.center}>
-              <p className={styles.nick}>{region.nick}</p>
-              <p className={styles.edition}>
-                {menu === 'bap' ? '밥판' : '커피판'} {view ? played.current.deal : deal}호
-                {view && !over && <b> · {view.game.round}/8라운드</b>}
-              </p>
-              {!view && <p className={styles.about}>12곳 모두 AI가 추천한 집입니다</p>}
-            </div>
-          }
-        >
-          <Pieces pieces={pieces} turn={view && !over ? view.game.turn : null} />
-        </Board>
-        <Dice dice={view?.game.dice ?? [3, 6]} throws={view?.throws ?? 0} />
-      </div>
+        <div className={styles.stage} onClick={view?.busy ? skip : undefined}>
+          <Board
+            shops={board.shops}
+            salary={board.salary}
+            marks={marks}
+            lit={view && !over ? view.at[view.game.turn]! : null}
+            choosing={taxi}
+            onCell={press}
+            onCenter={human && view.game.stage.name === 'roll' ? () => act({ type: 'roll' }) : undefined}
+            className={styles.board}
+            center={
+              <div className={styles.center}>
+                <p className={styles.nick}>{region.nick}</p>
+                <p className={styles.edition}>
+                  {menu === 'bap' ? '밥판' : '커피판'} {view ? played.current.deal : deal}호{view && !over && <b> · {view.game.round}/8라운드</b>}
+                </p>
+                {!view && <p className={styles.about}>12곳 모두 AI가 추천한 집입니다</p>}
+              </div>
+            }
+          >
+            <Pieces pieces={pieces} turn={view && !over ? view.game.turn : null} />
+          </Board>
+          <Dice dice={view?.game.dice ?? [3, 6]} throws={view?.throws ?? 0} rolling={view?.rolling ?? false} pace={view?.pace ?? 1} />
+        </div>
 
-      <div className={styles.side}>
-      {view === null ? (
-        <Setup
-          board={dealt}
-          names={names}
-          count={count}
-          deal={deal}
-          other={other}
-          onNames={setNames}
-          onCount={setCount}
-          onDeal={redeal}
-          onStart={begin}
-        />
-      ) : (
-        <Panel view={view} models={models} human={human} onAct={act} onSkip={skip} onOpen={(shop) => setOpen(LAYOUT.findIndex((c) => c.kind === 'shop' && c.shop === shop))} />
-      )}
+        <div className={styles.side}>
+          {view === null ? (
+            <Setup board={dealt} names={names} count={count} deal={deal} other={other} onNames={setNames} onCount={setCount} onDeal={redeal} onStart={begin} />
+          ) : (
+            <Panel
+              view={view}
+              models={models}
+              human={human}
+              onAct={act}
+              onSkip={skip}
+              onOpen={(shop) => setOpen(LAYOUT.findIndex((c) => c.kind === 'shop' && c.shop === shop))}
+            />
+          )}
 
-      <p className={styles.source}>
-        <a href="https://www.genrank.com/ko-kr" target="_blank" rel="noreferrer">
-          출처: GenRank.com
-        </a>{' '}
-        · {weekText(view ? played.current.week : pool.week)} 측정
-        <span data-state={pool.state}>
-          {pool.state === 'checking' && ' · 새 측정이 나왔는지 확인하는 중'}
-          {pool.state === 'live' && ' · 가장 최근 측정입니다'}
-          {pool.state === 'saved' && ' · 지금은 GenRank.com에 닿지 않아 저장해 둔 판입니다'}
-        </span>
-        <br />
-        땅값은 게임용 값입니다. 맛이나 품질 순위가 아닙니다.
-      </p>
-      </div>
+          <p className={styles.source}>
+            <a href="https://www.genrank.com/ko-kr" target="_blank" rel="noreferrer">
+              출처: GenRank.com
+            </a>{' '}
+            · {weekText(view ? played.current.week : pool.week)} 측정
+            <span data-state={pool.state}>
+              {pool.state === 'checking' && ' · 새 측정이 나왔는지 확인하는 중'}
+              {pool.state === 'live' && ' · 가장 최근 측정입니다'}
+              {pool.state === 'saved' && ' · 지금은 GenRank.com에 닿지 않아 저장해 둔 판입니다'}
+            </span>
+            <br />
+            땅값은 게임용 값입니다. 맛이나 품질 순위가 아닙니다.
+          </p>
+        </div>
       </div>
 
       {view?.card && <SayCard shop={board.shops[view.card.shop]!} wait={view.card.wait} onClose={skip} />}

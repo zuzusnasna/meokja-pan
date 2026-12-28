@@ -3,6 +3,7 @@
   --h: 58px;
   position: relative;
   flex: none;
+  align-self: flex-start;
   display: flex;
   flex-direction: column;
   width: calc(var(--w) + 6px);

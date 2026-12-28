@@ -36,7 +36,19 @@ export function Callers({ shop, models }: { shop: Shop; models: string[] }) {
 export const priceSum = (shop: Shop) => `AI ${shop.ais.length}곳 × 2만 + ${shop.times}번 × 1천`
 
 /** 아래 판에 펼치는 작은 땅문서 */
-export function DeedCard({ shop, models, value, seal, onOpen }: { shop: Shop; models: string[]; value?: string; seal?: 'sold' | 'regular' | null; onOpen: () => void }) {
+export function DeedCard({
+  shop,
+  models,
+  value,
+  seal,
+  onOpen,
+}: {
+  shop: Shop
+  models: string[]
+  value?: string
+  seal?: 'sold' | 'regular' | null
+  onOpen: () => void
+}) {
   const quote = shop.quotes[0]
   return (
     <div className={styles.deed} data-deed={shop.slug}>
@@ -44,7 +56,9 @@ export function DeedCard({ shop, models, value, seal, onOpen }: { shop: Shop; mo
       <div className={styles.side}>
         <div className={styles.callerRow}>
           <Callers shop={shop} models={models} />
-          <span>{models.length}곳 중 {shop.ais.length}곳이 부른 집</span>
+          <span>
+            {models.length}곳 중 {shop.ais.length}곳이 부른 집
+          </span>
         </div>
         {quote ? (
           <blockquote className={styles.quote}>

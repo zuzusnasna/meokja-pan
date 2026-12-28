@@ -5,11 +5,24 @@ import { newGame, type Event, type Seat } from '@/lib/game/engine'
 import { lineOf } from '@/lib/game/lines'
 
 const signs = ['달밤국수', '마포옥', ...Array.from({ length: 10 }, (_, i) => `가게${i}`)]
-const shops: Shop[] = signs.map((sign, i) => ({ slug: `s${i}`, name: sign, sign, kind: '한식', ais: ['openai/gpt-6-luna'], times: 1, price: 30_000, tier: Math.floor(i / 3) as Tier, fresh: false, quotes: [] }))
+const shops: Shop[] = signs.map((sign, i) => ({
+  slug: `s${i}`,
+  name: sign,
+  sign,
+  kind: '한식',
+  ais: ['openai/gpt-6-luna'],
+  times: 1,
+  price: 30_000,
+  tier: Math.floor(i / 3) as Tier,
+  fresh: false,
+  quotes: [],
+}))
 const board: Board = { shops, cash: 120_000, salary: 20_000 }
 const seats: Seat[] = [
-  { kind: 'human', name: '민수', piece: 'mandu' }, { kind: 'human', name: '지영', piece: 'pot' },
-  { kind: 'ai', name: 'GPT', ai: 'openai/gpt-6-luna', piece: 'tuna' }, { kind: 'ai', name: '클로드', ai: 'anthropic/claude', piece: 'peach' },
+  { kind: 'human', name: '민수', piece: 'mandu' },
+  { kind: 'human', name: '지영', piece: 'pot' },
+  { kind: 'ai', name: 'GPT', ai: 'openai/gpt-6-luna', piece: 'tuna' },
+  { kind: 'ai', name: '클로드', ai: 'anthropic/claude', piece: 'peach' },
 ]
 const g = newGame(board, seats, 1)
 const say = (e: Event) => lineOf(e, g).text

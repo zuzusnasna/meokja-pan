@@ -1,5 +1,5 @@
 .piece {
-  --s: calc(var(--b) * 0.145);
+  --s: calc(var(--b) * 0.145 * var(--crowd));
   position: absolute;
   left: 0;
   top: 0;

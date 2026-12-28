@@ -14,7 +14,11 @@ export function DataStory({ region, menu, shops, models, week }: { region: Regio
   // 부른 AI와 부르지 않은 AI가 모두 있는 집이라야 값이 갈리는 까닭이 보인다.
   const told = shops.filter((s) => s.quotes.length > 0 && s.ais.length > 1 && s.ais.length < models.length)
   const shop = told.at(-1) ?? shops.at(-1)!
-  const said = (m: string) => shops.filter((s) => s !== shop && s.ais.includes(m)).slice(-2).map((s) => s.sign)
+  const said = (m: string) =>
+    shops
+      .filter((s) => s !== shop && s.ais.includes(m))
+      .slice(-2)
+      .map((s) => s.sign)
   return (
     <section className={styles.band}>
       <div className={styles.inner}>
@@ -68,7 +72,10 @@ export function DataStory({ region, menu, shops, models, week }: { region: Regio
             </a>
           </div>
         </div>
-        <p className={styles.note}>한마디 카드의 문장도 AI 답변에서 그대로 가져옵니다. 컴퓨터 자리에 앉은 AI는 자기가 부른 집에만 돈을 겁니다. 땅값은 게임용으로 바꾼 값이고 GenRank.com의 순위나 점수가 아닙니다.</p>
+        <p className={styles.note}>
+          한마디 카드의 문장도 AI 답변에서 그대로 가져옵니다. 컴퓨터 자리에 앉은 AI는 자기가 부른 집에만 돈을 겁니다. 땅값은 게임용으로 바꾼 값이고
+          GenRank.com의 순위나 점수가 아닙니다.
+        </p>
       </div>
     </section>
   )

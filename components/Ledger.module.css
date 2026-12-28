@@ -2,7 +2,9 @@
   width: 100%;
   padding: 14px 16px 10px;
   color: var(--ink);
-  background: repeating-linear-gradient(transparent 0 31px, rgb(45 105 171 / 0.28) 31px 32px) 0 46px, #fffaf0;
+  background:
+    repeating-linear-gradient(transparent 0 31px, rgb(45 105 171 / 0.28) 31px 32px) 0 46px,
+    #fffaf0;
   border: 2.5px solid var(--ink);
 }
 

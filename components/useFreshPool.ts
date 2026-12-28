@@ -23,7 +23,10 @@ export function useFreshPool(region: string, menu: Menu, first: { week: string; 
       .then((reply) => {
         if (gone) return
         // 같은 주면 가게가 갑자기 바뀌지 않게 지금 판을 그대로 둔다.
-        setData((d) => ({ ...(reply.week > d.week ? { week: reply.week, shops: reply.shops } : { week: d.week, shops: d.shops }), state: reply.live ? 'live' : 'saved' }))
+        setData((d) => ({
+          ...(reply.week > d.week ? { week: reply.week, shops: reply.shops } : { week: d.week, shops: d.shops }),
+          state: reply.live ? 'live' : 'saved',
+        }))
       })
       .catch(() => {
         if (!gone) setData((d) => ({ ...d, state: 'saved' }))

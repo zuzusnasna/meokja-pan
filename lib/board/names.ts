@@ -30,12 +30,15 @@ const SPELLINGS: [RegExp, string][] = [
 
 /** 띄어쓰기, 지점, 대소문자, 영문 표기가 달라도 같은 집이면 같은 값이 나온다. */
 export function shopKey(name: string, places: string[] = []): string {
-  const key = signName(name, places).replace(/[\s·.,'’&-]/g, '').toLowerCase()
+  const key = signName(name, places)
+    .replace(/[\s·.,'’&-]/g, '')
+    .toLowerCase()
   return SPELLINGS.reduce((k, [from, to]) => k.replace(from, to), key)
 }
 
 /** 한 집이 아니라 여러 집이 모인 곳. */
-const AREA = /(?:골목|시장|거리|상권|백화점|푸드코트|먹자타운|곱창타운|순대타운|장어타운|회센터|직판장|단지|상가|[가세]로수길|리단길|포차촌|카페촌|아울렛|쇼핑몰|스퀘어|터미널|휴게소|해수욕장|공원)$/
+const AREA =
+  /(?:골목|시장|거리|상권|백화점|푸드코트|먹자타운|곱창타운|순대타운|장어타운|회센터|직판장|단지|상가|[가세]로수길|리단길|포차촌|카페촌|아울렛|쇼핑몰|스퀘어|터미널|휴게소|해수욕장|공원)$/
 /** 가게가 아니라 가게를 소개하는 곳. */
 const GUIDE = /^(?:식신|다이닝코드|캐치테이블|망고플레이트|블루리본|미쉐린|미슐랭|네이버|카카오|구글|백년가게|오래가게|트립어드바이저|테이블링)/
 /** 어느 동네에나 있는 체인은 동네 판에 올리지 않는다. */

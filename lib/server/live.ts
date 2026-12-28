@@ -42,7 +42,11 @@ export function createBoards({ archive, call, cached, now }: Parts) {
   const latestWeek = () =>
     cached('week', 3 * HOUR, async () => {
       const { runs } = await guarded<{ runs: ApiRun[] }>('/runs?scope=regional&weeks=1')
-      const week = runs.filter((r) => r.status === 'completed').map((r) => r.week_start).sort().at(-1)
+      const week = runs
+        .filter((r) => r.status === 'completed')
+        .map((r) => r.week_start)
+        .sort()
+        .at(-1)
       if (!week) throw new GenRankError('끝난 측정이 없습니다')
       return week
     })

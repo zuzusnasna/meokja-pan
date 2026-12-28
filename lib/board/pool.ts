@@ -154,7 +154,10 @@ export function buildPool(place: Place, results: ApiResult[], menu: Menu): Shop[
   const weight = (s: Shop) => s.price - (s.quotes.length > 0 ? 0 : 25_000)
   const known = all.filter((s) => !alley.includes(s)).sort((a, b) => weight(b) - weight(a))
   const upper = known.slice(0, per * 2)
-  const middle = spread(known.slice(per * 2).filter((s) => s.ais.length > 1 && s.quotes.length > 0), per)
+  const middle = spread(
+    known.slice(per * 2).filter((s) => s.ais.length > 1 && s.quotes.length > 0),
+    per,
+  )
   const chosen = [...alley, ...upper, ...middle]
   for (const s of known) {
     if (chosen.length >= per * 4) break

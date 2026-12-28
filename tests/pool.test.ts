@@ -42,37 +42,67 @@ describe('priceOf: 땅값', () => {
 
 describe('buildPool: 판에 올릴 후보', () => {
   it('질문이 달라도, 지점 이름이 달라도 같은 집은 한 집으로 모은다', () => {
-    const pool = buildPool(mapo, [
-      result('places-dining', [['달밤국수', { gpt: 3 }, good]]),
-      result('places-dining-korean', [['달밤 국수 마포본점', { gpt: 1, claude: 2 }, good]]),
-    ], 'bap')
+    const pool = buildPool(
+      mapo,
+      [result('places-dining', [['달밤국수', { gpt: 3 }, good]]), result('places-dining-korean', [['달밤 국수 마포본점', { gpt: 1, claude: 2 }, good]])],
+      'bap',
+    )
     expect(pool).toHaveLength(1)
     expect(pool[0]).toMatchObject({ sign: '달밤국수', kind: '한식', times: 6, price: 46_000 })
     expect(pool[0]!.ais.sort()).toEqual(['claude', 'gpt'])
   })
 
   it('영문으로도 적고 한글로도 적은 집을 한 집으로 모은다', () => {
-    const pool = buildPool(mapo, [result('places-cafes', [['YM COFFEE PROJECT', { gpt: 1 }, good], ['YM커피프로젝트', { claude: 1 }, good]])], 'coffee')
+    const pool = buildPool(
+      mapo,
+      [
+        result('places-cafes', [
+          ['YM COFFEE PROJECT', { gpt: 1 }, good],
+          ['YM커피프로젝트', { claude: 1 }, good],
+        ]),
+      ],
+      'coffee',
+    )
     expect(pool).toHaveLength(1)
   })
 
   it('가게가 아닌 곳, 체인, 4주 동안 불리지 않은 집은 뺀다', () => {
-    const pool = buildPool(mapo, [result('places-dining', [
-      ['망원시장', { gpt: 4 }, good], ['스타벅스 마포점', { gpt: 4 }, good], ['조용한집', {}, good], ['달밤국수', { gpt: 1 }, good],
-    ])], 'bap')
+    const pool = buildPool(
+      mapo,
+      [
+        result('places-dining', [
+          ['망원시장', { gpt: 4 }, good],
+          ['스타벅스 마포점', { gpt: 4 }, good],
+          ['조용한집', {}, good],
+          ['달밤국수', { gpt: 1 }, good],
+        ]),
+      ],
+      'bap',
+    )
     expect(pool.map((s) => s.sign)).toEqual(['달밤국수'])
   })
 
   it('밥판에는 식당만, 커피판에는 카페만 오른다', () => {
-    const both = [result('places-dining', [['달밤국수', { gpt: 1 }, good]]), result('places-cafes', [['구름커피', { gpt: 1 }, '직접 로스팅한 원두로 고소한 커피를 냅니다.']])]
+    const both = [
+      result('places-dining', [['달밤국수', { gpt: 1 }, good]]),
+      result('places-cafes', [['구름커피', { gpt: 1 }, '직접 로스팅한 원두로 고소한 커피를 냅니다.']]),
+    ]
     expect(buildPool(mapo, both, 'bap').map((s) => s.sign)).toEqual(['달밤국수'])
     expect(buildPool(mapo, both, 'coffee').map((s) => s.sign)).toEqual(['구름커피'])
   })
 
   it('식당 질문에 섞여 나온 카페는 밥판에 올리지 않는다', () => {
-    const pool = buildPool(mapo, [result('places-dining', [
-      ['구름 커피하우스', { gpt: 1 }, good], ['솜사탕', { gpt: 1 }, '마카롱과 스콘을 직접 굽는 디저트 가게입니다.'], ['달밤국수', { gpt: 1 }, good],
-    ])], 'bap')
+    const pool = buildPool(
+      mapo,
+      [
+        result('places-dining', [
+          ['구름 커피하우스', { gpt: 1 }, good],
+          ['솜사탕', { gpt: 1 }, '마카롱과 스콘을 직접 굽는 디저트 가게입니다.'],
+          ['달밤국수', { gpt: 1 }, good],
+        ]),
+      ],
+      'bap',
+    )
     expect(pool.map((s) => s.sign)).toEqual(['달밤국수'])
   })
 
@@ -91,7 +121,16 @@ describe('buildPool: 판에 올릴 후보', () => {
   })
 
   it('이번 주에 처음 이름이 나온 집을 표시한다', () => {
-    const pool = buildPool(mapo, [result('places-dining', [['새로난집', { gpt: 1 }, good], ['늘있던집', { gpt: 4 }, good]])], 'bap')
+    const pool = buildPool(
+      mapo,
+      [
+        result('places-dining', [
+          ['새로난집', { gpt: 1 }, good],
+          ['늘있던집', { gpt: 4 }, good],
+        ]),
+      ],
+      'bap',
+    )
     expect(Object.fromEntries(pool.map((s) => [s.sign, s.fresh]))).toEqual({ 새로난집: true, 늘있던집: false })
   })
 
@@ -110,7 +149,17 @@ describe('buildPool: 판에 올릴 후보', () => {
   })
 
   it('이름이 서로를 품는 두 집은 함께 올리지 않는다', () => {
-    const pool = buildPool(mapo, [result('places-dining', [['달밤국수', { gpt: 2, claude: 2 }, good], ['달밤국수 양지국밥', { gpt: 1 }, good], ['돌판 달밤국수', { gpt: 1 }, good]])], 'bap')
+    const pool = buildPool(
+      mapo,
+      [
+        result('places-dining', [
+          ['달밤국수', { gpt: 2, claude: 2 }, good],
+          ['달밤국수 양지국밥', { gpt: 1 }, good],
+          ['돌판 달밤국수', { gpt: 1 }, good],
+        ]),
+      ],
+      'bap',
+    )
     expect(pool.map((s) => s.sign)).toEqual(['달밤국수'])
   })
 

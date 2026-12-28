@@ -9,7 +9,8 @@ import type { ReactNode } from 'react'
 import { SITE } from '@/lib/site'
 
 const title = '먹자판: AI가 추천한 우리 동네 맛집 보드게임'
-const description = '이긴 사람이 고르고, 진 사람이 쏩니다. AI 여섯 곳이 추천한 우리 동네 맛집이 판에 오르는 종이 보드게임. 전국 75개 동네, 매주 새 판. 데이터 출처 GenRank.com.'
+const description =
+  '이긴 사람이 고르고, 진 사람이 쏩니다. AI 여섯 곳이 추천한 우리 동네 맛집이 판에 오르는 종이 보드게임. 전국 75개 동네, 매주 새 판. 데이터 출처 GenRank.com.'
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE),

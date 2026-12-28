@@ -4,7 +4,18 @@ import { fingerprint } from '@/lib/fingerprint'
 import { newGame, type Seat, type Verdict } from '@/lib/game/engine'
 import { pledgeOf } from '@/lib/game/pledge'
 
-const shops: Shop[] = Array.from({ length: 12 }, (_, i) => ({ slug: `s${i}`, name: `가게${i}`, sign: `가게${i}`, kind: '한식', ais: ['a'], times: 1, price: 30_000, tier: Math.floor(i / 3) as Tier, fresh: false, quotes: [] }))
+const shops: Shop[] = Array.from({ length: 12 }, (_, i) => ({
+  slug: `s${i}`,
+  name: `가게${i}`,
+  sign: `가게${i}`,
+  kind: '한식',
+  ais: ['a'],
+  times: 1,
+  price: 30_000,
+  tier: Math.floor(i / 3) as Tier,
+  fresh: false,
+  quotes: [],
+}))
 const human = (name: string): Seat => ({ kind: 'human', name, piece: 'mandu' })
 const ai = (name: string): Seat => ({ kind: 'ai', name, piece: 'corn', ai: name })
 const text = (seats: Seat[], v: Pick<Verdict, 'winner' | 'payer'>, shop: string, menu: 'bap' | 'coffee' = 'bap') => {
@@ -24,8 +35,12 @@ describe('각서', () => {
 
   it('혼자 두면 낼 사람 대신 갈 곳만 정한다', () => {
     const solo = [human('만두'), ai('GPT'), ai('클로드'), ai('제미나이')]
-    expect(text(solo, { winner: 0, payer: 0 }, '마포옥')).toBe('본인 만두는 마포 먹자판에서 AI 셋을 이겼으므로, 직접 고른 마포옥으로 꼭 먹으러 갈 것을 약속합니다.')
-    expect(text(solo, { winner: 1, payer: 0 }, '을밀대')).toBe('본인 만두는 마포 먹자판에서 GPT에게 졌으므로, GPT가 고른 을밀대로 군말 없이 갈 것을 약속합니다.')
+    expect(text(solo, { winner: 0, payer: 0 }, '마포옥')).toBe(
+      '본인 만두는 마포 먹자판에서 AI 셋을 이겼으므로, 직접 고른 마포옥으로 꼭 먹으러 갈 것을 약속합니다.',
+    )
+    expect(text(solo, { winner: 1, payer: 0 }, '을밀대')).toBe(
+      '본인 만두는 마포 먹자판에서 GPT에게 졌으므로, GPT가 고른 을밀대로 군말 없이 갈 것을 약속합니다.',
+    )
     expect(pledgeOf(newGame({ shops, cash: 1, salary: 1 }, solo, 1), { winner: 0, payer: 0, choices: [] }, '마포옥', '마포', 'bap').payer).toBeNull()
   })
 })

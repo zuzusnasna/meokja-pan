@@ -122,7 +122,12 @@
   display: flex;
   gap: 14px;
   align-items: center;
-  height: 112px;
+  min-height: 112px;
+}
+
+.idle > div {
+  flex: 1;
+  min-width: 0;
 }
 
 .idle svg {
@@ -136,6 +141,30 @@
   color: var(--ink-soft);
   font-size: 15px;
   line-height: 1.5;
+}
+
+.mine {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  max-height: 84px;
+  margin: 6px 0 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.mine button {
+  padding: 3px 8px 3px 6px;
+  background: #fffaf0;
+  border: 2px solid var(--ink);
+  border-left: 9px solid var(--c);
+  font: 400 15px/1.5 var(--jua);
+}
+
+.mine b {
+  color: var(--ink-soft);
+  font: 600 12.5px/1 var(--body);
 }
 
 .buttons {

@@ -66,7 +66,10 @@ export async function pledgeImage({ shop, pledge, date, nick, week, winner }: In
     ctx.fillStyle = '#c9402d'
     ctx.fillRect(0, y, W, 40)
     for (let x = 18; x < W; x += 72) {
-      for (const [r, color] of [[22, '#f2dfa9'], [11, '#1d4a3a']] as const) {
+      for (const [r, color] of [
+        [22, '#f2dfa9'],
+        [11, '#1d4a3a'],
+      ] as const) {
         ctx.fillStyle = color
         ctx.beginPath()
         ctx.moveTo(x + 18, y + 20 - r * 0.6)

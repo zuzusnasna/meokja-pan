@@ -52,7 +52,7 @@ export const SojuGlass = ({ className }: { className?: string }) => (
     <path d="M19 36L25 80Q43 88 61 80L67 36Q43 46 19 36Z" fill="#f8fbf2" />
     <path d="M58 40L54 80q4 0 7 -2l5 -41Z" fill="#cbdccf" />
     <ellipse cx={43} cy={37} rx={24} ry={6} fill="#ffffff" stroke={INK} strokeWidth={1.6} />
-    <ellipse cx={43} cy={16} rx={27} ry={7.500} fill="#f3f8f1" {...line} />
+    <ellipse cx={43} cy={16} rx={27} ry={7.5} fill="#f3f8f1" {...line} />
     <path d="M25 48l3 24" stroke="#fff" strokeWidth={4} strokeLinecap="round" />
   </svg>
 )
@@ -67,7 +67,7 @@ export const Cap = ({ className }: { className?: string }) => (
   <svg viewBox="0 0 86 86" className={className} aria-hidden="true">
     <path d={`M${TEETH.join('L')}Z`} fill="rgb(20 12 6 / .35)" transform="translate(6 5)" />
     <path d={`M${TEETH.join('L')}Z`} fill="#3c8d5a" {...line} />
-    <circle cx={40} cy={40} r={24} fill="#4ba36b" stroke={INK} strokeWidth={1.600} />
+    <circle cx={40} cy={40} r={24} fill="#4ba36b" stroke={INK} strokeWidth={1.6} />
     <path d="M22 34a20 20 0 0 1 14 -13" stroke="#cfe8d2" strokeWidth={3} fill="none" strokeLinecap="round" />
     <text x={40} y={48} fill="#fff4d6" fontSize={22} textAnchor="middle" fontFamily="var(--yeon)">
       한 판

@@ -42,11 +42,30 @@ describe('주사위 굴리기', () => {
 
   it('마주 보는 면을 더하면 7이고 면의 세 방향은 서로 수직이다', () => {
     const dot = (a: V3, b: V3) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2]
-    for (const n of [1, 2, 3]) expect(apply([[-1, 0, 0], [0, -1, 0], [0, 0, -1]], FACES[n]!.n).map((v) => v + 0)).toEqual(FACES[7 - n]!.n.map((v) => v + 0))
+    for (const n of [1, 2, 3])
+      expect(
+        apply(
+          [
+            [-1, 0, 0],
+            [0, -1, 0],
+            [0, 0, -1],
+          ],
+          FACES[n]!.n,
+        ).map((v) => v + 0),
+      ).toEqual(FACES[7 - n]!.n.map((v) => v + 0))
     for (const f of Object.values(FACES)) expect([dot(f.n, f.e1), dot(f.n, f.e2), dot(f.e1, f.e2)].map(Math.abs)).toEqual([0, 0, 0])
   })
 
   it('테두리는 안쪽 점을 빼고 감싼다', () => {
-    expect(hull([[0, 0], [2, 0], [2, 2], [0, 2], [1, 1], [1, 0.5]])).toHaveLength(4)
+    expect(
+      hull([
+        [0, 0],
+        [2, 0],
+        [2, 2],
+        [0, 2],
+        [1, 1],
+        [1, 0.5],
+      ]),
+    ).toHaveLength(4)
   })
 })

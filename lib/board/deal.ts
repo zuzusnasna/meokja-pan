@@ -9,10 +9,26 @@ const shop = (i: number): Cell => ({ kind: 'shop', shop: i })
 
 /** 오른쪽 아래 '출발'에서 시계 방향으로 한 바퀴. */
 export const LAYOUT: readonly Cell[] = [
-  corner('start'), shop(0), shop(1), card, shop(2),
-  corner('wait'), shop(3), card, shop(4), shop(5),
-  corner('party'), shop(6), shop(7), card, shop(8),
-  corner('taxi'), shop(9), card, shop(10), shop(11),
+  corner('start'),
+  shop(0),
+  shop(1),
+  card,
+  shop(2),
+  corner('wait'),
+  shop(3),
+  card,
+  shop(4),
+  shop(5),
+  corner('party'),
+  shop(6),
+  shop(7),
+  card,
+  shop(8),
+  corner('taxi'),
+  shop(9),
+  card,
+  shop(10),
+  shop(11),
 ]
 
 /** 가게 번호 → 칸 번호 */

@@ -4,11 +4,20 @@ import type { Shop, Tier } from '@/lib/board/pool'
 import { assetsOf, MAX_STAMPS, newGame, play, rankingOf, ROUNDS, tollOf, verdict, type Action, type Event, type Game, type Seat } from '@/lib/game/engine'
 
 const shops: Shop[] = Array.from({ length: 12 }, (_, i) => ({
-  slug: `s${i}`, name: `가게${i}`, sign: `가게${i}`, kind: '한식', ais: ['gpt'], times: 1, price: (i + 1) * 10_000, tier: Math.floor(i / 3) as Tier,
-  fresh: false, quotes: [{ ai: 'gpt', text: '진한 국물이 좋습니다.', q: 'q' }],
+  slug: `s${i}`,
+  name: `가게${i}`,
+  sign: `가게${i}`,
+  kind: '한식',
+  ais: ['gpt'],
+  times: 1,
+  price: (i + 1) * 10_000,
+  tier: Math.floor(i / 3) as Tier,
+  fresh: false,
+  quotes: [{ ai: 'gpt', text: '진한 국물이 좋습니다.', q: 'q' }],
 }))
 const board: Board = { shops, cash: 200_000, salary: 50_000 }
-const people = (n: number): Seat[] => Array.from({ length: 4 }, (_, i) => (i < n ? { kind: 'human', name: `사람${i}`, piece: 'mandu' } : { kind: 'ai', name: `AI${i}`, ai: 'gpt', piece: 'can' }))
+const people = (n: number): Seat[] =>
+  Array.from({ length: 4 }, (_, i) => (i < n ? { kind: 'human', name: `사람${i}`, piece: 'mandu' } : { kind: 'ai', name: `AI${i}`, ai: 'gpt', piece: 'can' }))
 
 /** 셈을 쉽게 하려고 넷 모두 20만원으로 맞춘 판 */
 const start = (over: Partial<Game> = {}, seats = people(4)): Game => {
@@ -16,7 +25,10 @@ const start = (over: Partial<Game> = {}, seats = people(4)): Game => {
   return { ...g, players: g.players.map((p) => ({ ...p, cash: 200_000 })), ...over }
 }
 /** 시험하기 좋게 한 사람을 원하는 칸에 세운다. */
-const at = (g: Game, seat: number, cell: number, cash?: number): Game => ({ ...g, players: g.players.map((p, i) => (i === seat ? { ...p, at: cell, cash: cash ?? p.cash } : p)) })
+const at = (g: Game, seat: number, cell: number, cash?: number): Game => ({
+  ...g,
+  players: g.players.map((p, i) => (i === seat ? { ...p, at: cell, cash: cash ?? p.cash } : p)),
+})
 const own = (g: Game, seat: number, ...list: number[]): Game => ({ ...g, plots: g.plots.map((p, i) => (list.includes(i) ? { ...p, owner: seat } : p)) })
 const roll = (a: number, b: number): Action => ({ type: 'roll', dice: [a, b] })
 const run = (g: Game, ...actions: Action[]) => {
@@ -97,7 +109,10 @@ describe('돈이 모자랄 때', () => {
     let g = own(at(start(), 0, 14, 20_000), 1, 11)
     g = own(g, 0, 3, 4)
     const { g: end, events } = run(g, roll(2, 3)) // 19번 칸, 가게 11, 밥값 6만원
-    expect(events.filter((e) => e.type === 'sold')).toEqual([{ type: 'sold', seat: 0, shop: 3, amount: 20_000 }, { type: 'sold', seat: 0, shop: 4, amount: 25_000 }])
+    expect(events.filter((e) => e.type === 'sold')).toEqual([
+      { type: 'sold', seat: 0, shop: 3, amount: 20_000 },
+      { type: 'sold', seat: 0, shop: 4, amount: 25_000 },
+    ])
     expect(end.players[0]).toMatchObject({ cash: 5_000, out: 0 })
     expect(end.players[1]!.cash).toBe(260_000)
     expect(end.plots[3]).toEqual({ owner: -1, stamps: 0 })

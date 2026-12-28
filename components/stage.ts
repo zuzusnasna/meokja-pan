@@ -15,4 +15,11 @@ export const PIVOT = 0.46
 /** 무대의 높이. 기울어져 짧아진 판이 꼭 들어간다 */
 export const TALL = 1.012
 
-export const stageVars = { '--tilt': `${TILT}deg`, '--distance': DISTANCE, '--eye': `${EYE * 100}%`, '--pivot': PIVOT, '--tall': TALL, '--trim': trim } as Record<string, string | number>
+export const stageVars = {
+  '--tilt': `${TILT}deg`,
+  '--distance': DISTANCE,
+  '--eye': `${EYE * 100}%`,
+  '--pivot': PIVOT,
+  '--tall': TALL,
+  '--trim': trim,
+} as Record<string, string | number>

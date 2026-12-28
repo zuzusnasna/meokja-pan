@@ -6,8 +6,18 @@ export const CANS = ['corn', 'snail', 'tuna', 'peach', 'fish', 'ham'] as const
 export type FigureKind = (typeof FOODS)[number] | (typeof CANS)[number]
 
 export const FIGURE_NAMES: Record<FigureKind, string> = {
-  mandu: '만두', pot: '뚝배기', egg: '계란프라이', chili: '고추', gimbap: '김밥', bungeo: '붕어빵',
-  corn: '옥수수 통조림', snail: '골뱅이 통조림', tuna: '참치 통조림', peach: '황도 통조림', fish: '꽁치 통조림', ham: '햄 통조림',
+  mandu: '만두',
+  pot: '뚝배기',
+  egg: '계란프라이',
+  chili: '고추',
+  gimbap: '김밥',
+  bungeo: '붕어빵',
+  corn: '옥수수 통조림',
+  snail: '골뱅이 통조림',
+  tuna: '참치 통조림',
+  peach: '황도 통조림',
+  fish: '꽁치 통조림',
+  ham: '햄 통조림',
 }
 
 const INK = '#2b1d14'
@@ -45,7 +55,12 @@ const lid = (top: number, half = 24, ry = 7) => (
 
 /** 라벨은 통 위에 두른 띠다. */
 const label = (top: number, bottom: number, fill: string, half = 24, ry = 7) => (
-  <path d={`M${40 - half} ${top}A${half} ${ry} 0 0 0 ${40 + half} ${top}V${bottom}A${half} ${ry} 0 0 1 ${40 - half} ${bottom}Z`} fill={fill} {...line} strokeWidth={2} />
+  <path
+    d={`M${40 - half} ${top}A${half} ${ry} 0 0 0 ${40 + half} ${top}V${bottom}A${half} ${ry} 0 0 1 ${40 - half} ${bottom}Z`}
+    fill={fill}
+    {...line}
+    strokeWidth={2}
+  />
 )
 
 const SHAPES: Record<FigureKind, Shape> = {

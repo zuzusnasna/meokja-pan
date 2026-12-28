@@ -1,6 +1,6 @@
 import { josa, won } from '@/lib/format'
 import { ownedBy, tollOf, type Action } from '@/lib/game/engine'
-import { DeedCard } from './Deed'
+import { DeedCard, tierStyle } from './Deed'
 import { Figure, type FigureKind } from './Figure'
 import styles from './Panel.module.css'
 import type { View } from './useGame'
@@ -22,6 +22,7 @@ export function Panel({ view, models, human, onAct, onSkip, onOpen }: Props) {
   const shop = focus === null ? null : game.board.shops[focus]!
   const owned = focus !== null && game.plots[focus]!.owner >= 0
   const offer = human && stage.name === 'offer' ? game.board.shops[stage.shop]! : null
+  const mine = me.kind === 'human' ? ownedBy(game, game.turn) : []
 
   return (
     <div className={styles.panel}>
@@ -30,7 +31,11 @@ export function Panel({ view, models, human, onAct, onSkip, onOpen }: Props) {
           const p = game.players[i]!
           const homes = ownedBy(game, i).length
           return (
-            <li key={i} className={`${i === game.turn && stage.name !== 'over' ? styles.on : ''} ${p.out ? styles.out : ''}`} aria-current={i === game.turn ? 'true' : undefined}>
+            <li
+              key={i}
+              className={`${i === game.turn && stage.name !== 'over' ? styles.on : ''} ${p.out ? styles.out : ''}`}
+              aria-current={i === game.turn ? 'true' : undefined}
+            >
               <Figure kind={s.piece as FigureKind} />
               <b>{s.name}</b>
               <span>{p.out ? '파산' : won(p.cash)}</span>
@@ -52,15 +57,35 @@ export function Panel({ view, models, human, onAct, onSkip, onOpen }: Props) {
 
       <div className={styles.body}>
         {shop && focus !== null ? (
-          <DeedCard shop={shop} models={models} value={owned ? `밥값 ${won(tollOf(game, focus))}` : won(shop.price)} seal={view.seal} onOpen={() => onOpen(focus)} />
+          <DeedCard
+            shop={shop}
+            models={models}
+            value={owned ? `밥값 ${won(tollOf(game, focus))}` : won(shop.price)}
+            seal={view.seal}
+            onOpen={() => onOpen(focus)}
+          />
         ) : (
           <div className={styles.idle}>
             <Figure kind={me.piece as FigureKind} />
-            <p>
-              {human && stage.name === 'roll' && (game.again ? '같은 눈이 나와 한 번 더 굴립니다.' : `${josa(me.name, '이/가')} 굴릴 차례입니다.`)}
-              {human && stage.name === 'taxi' && '판에서 가고 싶은 칸을 누르세요. 출발을 누르면 월급을 받습니다.'}
-              {!human && me.kind === 'ai' && `${josa(me.name, '은/는')} 자기가 추천한 집에만 돈을 겁니다.`}
-            </p>
+            <div>
+              {human && stage.name === 'taxi' && <p>판에서 가고 싶은 칸을 누르세요. 출발을 누르면 월급을 받습니다.</p>}
+              {me.kind === 'human' && stage.name === 'roll' && mine.length === 0 && <p>빈 가게에 서면 살 수 있습니다. 남의 가게에 서면 밥값을 냅니다.</p>}
+              {stage.name !== 'taxi' && mine.length > 0 && (
+                <>
+                  <p>{me.name}의 가게와 받을 밥값</p>
+                  <ul className={styles.mine}>
+                    {mine.map((i) => (
+                      <li key={i}>
+                        <button type="button" style={tierStyle(game.board.shops[i]!)} onClick={() => onOpen(i)}>
+                          {game.board.shops[i]!.sign} <b>{won(tollOf(game, i))}</b>
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                </>
+              )}
+              {!human && me.kind === 'ai' && <p>{josa(me.name, '은/는')} 자기가 추천한 집에만 돈을 겁니다.</p>}
+            </div>
           </div>
         )}
       </div>

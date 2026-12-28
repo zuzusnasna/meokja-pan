@@ -20,13 +20,16 @@ export function Ledger({ treats, onClear }: { treats: Treat[]; onClear: () => vo
       <h3>쏜 기록장</h3>
       {top.length > 0 && <p className={styles.top}>이번 달에는 {top.map(([name, n]) => `${josa(name, '이/가')} ${n}번`).join(', ')} 쐈습니다.</p>}
       <ul>
-        {treats.slice(-5).reverse().map((t) => (
-          <li key={t.at}>
-            <span>{day(t.at)}</span>
-            <b>{t.shop}</b>
-            <span>{t.payer ? `${josa(t.payer, '이/가')} 쏨` : '혼자 감'}</span>
-          </li>
-        ))}
+        {treats
+          .slice(-5)
+          .reverse()
+          .map((t) => (
+            <li key={t.at}>
+              <span>{day(t.at)}</span>
+              <b>{t.shop}</b>
+              <span>{t.payer ? `${josa(t.payer, '이/가')} 쏨` : '혼자 감'}</span>
+            </li>
+          ))}
       </ul>
       <p className={styles.note}>
         이 휴대폰(브라우저)에만 남습니다.

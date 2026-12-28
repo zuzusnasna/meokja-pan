@@ -5,7 +5,10 @@ import styles from './Sign.module.css'
 export function Sign({ text }: { text: string }) {
   const { lines, size } = signLines(text)
   return (
-    <span className={`${styles.sign} ${styles[signFace(text)]}`} style={{ fontSize: `min(calc(var(--w) * ${size.toFixed(3)}), calc(var(--h) / ${(lines.length * 1.04).toFixed(2)}))` }}>
+    <span
+      className={`${styles.sign} ${styles[signFace(text)]}`}
+      style={{ fontSize: `min(calc(var(--w) * ${size.toFixed(3)}), calc(var(--h) / ${(lines.length * 1.04).toFixed(2)}))` }}
+    >
       {lines.map((l, i) => (
         <span key={i}>{i < lines.length - 1 && /\s/.test(text) ? `${l} ` : l}</span>
       ))}

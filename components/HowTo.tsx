@@ -8,17 +8,23 @@ import { Bill } from './Things'
 const Die = () => (
   <svg viewBox="0 0 120 120" className={styles.die} aria-hidden="true">
     <path d="M30 78L62 112L112 100L96 66Z" fill="rgb(43 29 20 / .25)" />
-    <path d="M20 34Q18 27 25 25L66 13Q73 11 76 18L92 62Q94 68 92 73L88 88Q86 94 80 96L44 107Q37 109 34 103L18 62Q16 57 17 51Z" fill="#efe2bf" stroke="#2b1d14" strokeWidth={4} strokeLinejoin="round" />
+    <path
+      d="M20 34Q18 27 25 25L66 13Q73 11 76 18L92 62Q94 68 92 73L88 88Q86 94 80 96L44 107Q37 109 34 103L18 62Q16 57 17 51Z"
+      fill="#efe2bf"
+      stroke="#2b1d14"
+      strokeWidth={4}
+      strokeLinejoin="round"
+    />
     <path d="M26 33L68 20L85 63L42 77Z" fill="#fffef6" />
     <path d="M42 84L86 70L82 90L40 102Z" fill="#cfba88" />
     <g fill="#2b1d14">
-      <ellipse cx={39} cy={40} rx={5} ry={5.600} />
-      <ellipse cx={64} cy={32} rx={5} ry={5.600} />
-      <ellipse cx={55.500} cy={48.500} rx={5} ry={5.600} />
-      <ellipse cx={47} cy={64} rx={5} ry={5.600} />
-      <ellipse cx={72} cy={56} rx={5} ry={5.600} />
-      <ellipse cx={52} cy={91} rx={4.500} ry={3} transform="rotate(-17 52 91)" />
-      <ellipse cx={73} cy={84} rx={4.500} ry={3} transform="rotate(-17 73 84)" />
+      <ellipse cx={39} cy={40} rx={5} ry={5.6} />
+      <ellipse cx={64} cy={32} rx={5} ry={5.6} />
+      <ellipse cx={55.5} cy={48.5} rx={5} ry={5.6} />
+      <ellipse cx={47} cy={64} rx={5} ry={5.6} />
+      <ellipse cx={72} cy={56} rx={5} ry={5.6} />
+      <ellipse cx={52} cy={91} rx={4.5} ry={3} transform="rotate(-17 52 91)" />
+      <ellipse cx={73} cy={84} rx={4.5} ry={3} transform="rotate(-17 73 84)" />
     </g>
   </svg>
 )

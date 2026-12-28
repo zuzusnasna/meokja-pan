@@ -13,8 +13,12 @@ import { Figure } from './Figure'
 import { Close } from './icons'
 
 const ASKED: Record<string, string> = {
-  'places-dining': '맛집', 'places-dining-korean': '한식', 'places-dining-western': '양식',
-  'places-dining-chinese': '중식', 'places-dining-japanese': '일식', 'places-cafes': '카페',
+  'places-dining': '맛집',
+  'places-dining-korean': '한식',
+  'places-dining-western': '양식',
+  'places-dining-chinese': '중식',
+  'places-dining-japanese': '일식',
+  'places-cafes': '카페',
 }
 
 interface Props {
@@ -37,7 +41,11 @@ export function CellDialog({ cell, board, game, models, onClose }: Props) {
         <button type="button" className={styles.close} onClick={() => box.current?.close()} aria-label="닫기">
           <Close />
         </button>
-        {c.kind === 'shop' ? <ShopDeed board={board} index={c.shop} game={game} models={models} /> : <Rule title={c.kind === 'card' ? '한마디' : CORNERS[c.corner].name}>{ruleOf(cell, board)}</Rule>}
+        {c.kind === 'shop' ? (
+          <ShopDeed board={board} index={c.shop} game={game} models={models} />
+        ) : (
+          <Rule title={c.kind === 'card' ? '한마디' : CORNERS[c.corner].name}>{ruleOf(cell, board)}</Rule>
+        )}
       </div>
     </dialog>
   )

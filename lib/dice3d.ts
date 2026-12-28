@@ -13,6 +13,10 @@ export const SIDE = 0.118
 export const ROUND = SIDE * 0.17
 /** 구르는 시간(ms) */
 export const ROLL_MS = 1150
+/** 둘째 주사위는 이만큼 늦게 던진다(ms) */
+export const LATE_MS = 45
+/** 던져서 두 개가 모두 멈출 때까지(ms) */
+export const DICE_MS = ROLL_MS + LATE_MS
 
 const { sin, cos, abs, PI } = Math
 
@@ -66,7 +70,12 @@ export interface Pose {
 }
 
 /** [시작, 길이, 높이]. 손에서 날아와 네 번 튀고 멈춘다. */
-const HOPS = [[0.3, 0.24, 0.105], [0.54, 0.17, 0.045], [0.71, 0.1, 0.014], [0.81, 0.06, 0.004]] as const
+const HOPS = [
+  [0.3, 0.24, 0.105],
+  [0.54, 0.17, 0.045],
+  [0.71, 0.1, 0.014],
+  [0.81, 0.06, 0.004],
+] as const
 /** 판에 부딪히는 순간. 소리를 여기에 맞춘다. */
 export const HITS = HOPS.map(([from]) => from)
 

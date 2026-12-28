@@ -29,7 +29,11 @@ export function lineOf(e: Event, g: Game): Line {
     case 'offer':
       return plain(isAi(e.seat) ? `${josa(name(e.seat), '이/가')} ${shop(e.shop)} 앞에 섰습니다` : '빈 가게입니다. 살까요?')
     case 'bought':
-      return good(isAi(e.seat) ? `${josa(name(e.seat), '이/가')} 샀습니다. 자기가 부른 집입니다` : `${josa(name(e.seat), '이/가')} ${josa(shop(e.shop), '을/를')} 샀습니다`)
+      return good(
+        isAi(e.seat)
+          ? `${josa(name(e.seat), '이/가')} 샀습니다. 자기가 부른 집입니다`
+          : `${josa(name(e.seat), '이/가')} ${josa(shop(e.shop), '을/를')} 샀습니다`,
+      )
     case 'passed':
       if (e.why === 'unknown') return plain(`${josa(name(e.seat), '이/가')} 지나갑니다. 부른 적 없는 집입니다`)
       if (e.why === 'cash') return plain(isAi(e.seat) ? `${josa(name(e.seat), '이/가')} 지나갑니다. 돈이 모자랍니다` : '돈이 모자라 지나갑니다')

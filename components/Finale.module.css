@@ -167,7 +167,7 @@
   width: 100%;
   padding: 26px 24px 20px;
   color: var(--ink);
-  background: linear-gradient(transparent 49.9%, rgb(80 50 20 / 0.13) 50%, transparent 50.300%), #fbf2d9;
+  background: linear-gradient(transparent 49.9%, rgb(80 50 20 / 0.13) 50%, transparent 50.3%), #fbf2d9;
   border: 3px solid var(--ink);
   box-shadow: 7px 9px 0 rgb(10 28 21 / 0.45);
   font-family: 'Song Myung', serif;
@@ -175,7 +175,9 @@
 }
 
 .paper h2 {
-  font: 400 42px/1.1 'Song Myung', serif;
+  font:
+    400 42px/1.1 'Song Myung',
+    serif;
   text-align: center;
 }
 

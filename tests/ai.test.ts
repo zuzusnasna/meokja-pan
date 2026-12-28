@@ -5,8 +5,16 @@ import { aiAction, pickOpponents } from '@/lib/game/ai'
 import { newGame, play, type Game, type Seat } from '@/lib/game/engine'
 
 const shops: Shop[] = Array.from({ length: 12 }, (_, i) => ({
-  slug: `s${i}`, name: `가게${i}`, sign: `가게${i}`, kind: '한식', ais: i % 2 ? ['gpt', 'claude'] : ['gemini'], times: 1, price: 30_000 + i * 1000, tier: Math.floor(i / 3) as Tier,
-  fresh: false, quotes: [],
+  slug: `s${i}`,
+  name: `가게${i}`,
+  sign: `가게${i}`,
+  kind: '한식',
+  ais: i % 2 ? ['gpt', 'claude'] : ['gemini'],
+  times: 1,
+  price: 30_000 + i * 1000,
+  tier: Math.floor(i / 3) as Tier,
+  fresh: false,
+  quotes: [],
 }))
 const board: Board = { shops, cash: 200_000, salary: 50_000 }
 const seats: Seat[] = [{ kind: 'ai', name: 'GPT', ai: 'gpt', piece: 'can' }, ...[1, 2, 3].map((i): Seat => ({ kind: 'human', name: `사람${i}`, piece: 'egg' }))]

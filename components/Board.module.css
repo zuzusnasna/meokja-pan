@@ -162,6 +162,14 @@
   border: calc(var(--k) * 1.4) solid var(--ink);
 }
 
+/* 주사위를 바로 눌러 굴린다. 같은 일을 하는 버튼이 아래에 있어 읽어 주는 기기에는 숨긴다. */
+.tap {
+  z-index: 1;
+  grid-area: 2 / 2 / 6 / 6;
+  background: none;
+  border: 0;
+}
+
 .foldV,
 .foldH {
   position: absolute;

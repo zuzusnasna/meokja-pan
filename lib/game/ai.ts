@@ -19,8 +19,7 @@ export function aiAction(g: Game): Action {
   if (g.stage.name === 'taxi') {
     const dearest = (list: number[]) => list.sort((a, b) => g.board.shops[b]!.price - g.board.shops[a]!.price)[0]
     const target =
-      dearest(g.plots.flatMap((p, i) => (p.owner === -1 && wants(i) ? [i] : []))) ??
-      dearest(ownedBy(g, g.turn).filter((i) => g.plots[i]!.stamps < MAX_STAMPS))
+      dearest(g.plots.flatMap((p, i) => (p.owner === -1 && wants(i) ? [i] : []))) ?? dearest(ownedBy(g, g.turn).filter((i) => g.plots[i]!.stamps < MAX_STAMPS))
     return { type: 'ride', to: target === undefined ? 0 : SHOP_CELLS[target]! }
   }
   return { type: 'roll' }
