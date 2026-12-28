@@ -1,4 +1,5 @@
 import type { Archive } from '../board/archive.ts'
+import { firstsOf, type First } from '../board/firsts.ts'
 import { buildPool, type Menu, type Shop } from '../board/pool.ts'
 import { GenRankError, type Reply } from '../genrank/client.ts'
 import type { ApiResult, ApiRun } from '../genrank/types.ts'
@@ -7,6 +8,8 @@ import { placesOf, type Region } from '../regions.ts'
 export interface Pools {
   week: string
   pools: Record<Menu, Shop[]>
+  /** AI가 맨 먼저 부른 집 */
+  firsts: Record<Menu, First[]>
   /** 가장 최근 측정으로 만든 판인지 GenRank.com API에서 확인했으면 true */
   live: boolean
 }
@@ -80,13 +83,15 @@ export function createBoards({ archive, call, cached, now }: Parts) {
       if (results.length === 0) throw new NotYet(`${week} 주의 답이 아직 없습니다`)
       const place = { slug: region.slug, places: placesOf(region) }
       const pools = { bap: buildPool(place, results, 'bap'), coffee: buildPool(place, results, 'coffee') }
-      return pools.bap.length < 12 || pools.coffee.length < 12 ? null : pools
+      if (pools.bap.length < 12 || pools.coffee.length < 12) return null
+      return { pools, firsts: { bap: firstsOf(place, results, 'bap'), coffee: firstsOf(place, results, 'coffee') } }
     })
 
   /** 저장해 둔 판도 가장 최근 측정으로 만든 것이라면 그렇다고 알린다. */
   const savedOf = (slug: string): Pools => ({
     week: archive.week,
     pools: archive.pools[slug]!,
+    firsts: archive.firsts[slug]!,
     live: seen.week === archive.week && now() - seen.at < 6 * HOUR * 1000,
   })
   const regionOf = (slug: string) => archive.regions.find((r) => r.slug === slug)
@@ -100,8 +105,8 @@ export function createBoards({ archive, call, cached, now }: Parts) {
       try {
         const week = await latestWeek()
         if (now() < restUntil) return savedOf(slug)
-        const pools = await fresh(region, week)
-        return pools ? { week, pools, live: true } : savedOf(slug)
+        const made = await fresh(region, week)
+        return made ? { week, ...made, live: true } : savedOf(slug)
       } catch (error) {
         // 연결 실패, 한도, 틀린 키, 서버 오류는 어느 동네나 같다. 그 밖은 이 동네만의 일이다.
         if (error instanceof GenRankError && error.status !== 400 && error.status !== 404)

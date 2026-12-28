@@ -2,7 +2,7 @@ import Link from 'next/link'
 import { faceOf } from '@/lib/ais'
 import type { Menu, Shop } from '@/lib/board/pool'
 import { weekText } from '@/lib/format'
-import { printPath, shopPage } from '@/lib/links'
+import { printPath, questionPage, shopPage } from '@/lib/links'
 import type { Region } from '@/lib/regions'
 import { Callers, Signboard } from './Deed'
 import styles from './Streets.module.css'
@@ -49,7 +49,12 @@ export function Streets({ region, menu, shops, models, week }: { region: Region;
                   {s.fresh && <b>이번 주에 처음 불린 집</b>}
                   {s.quotes[0] && (
                     <p>
-                      “{s.quotes[0].text}” <cite>{faceOf(s.quotes[0].ai).short}</cite>
+                      “{s.quotes[0].text}”{' '}
+                      <cite>
+                        <a href={questionPage(s.quotes[0].q)} target="_blank" rel="noreferrer">
+                          {faceOf(s.quotes[0].ai).short}의 답변
+                        </a>
+                      </cite>
                     </p>
                   )}
                 </li>

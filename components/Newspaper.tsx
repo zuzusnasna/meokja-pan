@@ -13,7 +13,7 @@ import styles from './Newspaper.module.css'
 
 /** 먹자신문. 이번 주 측정에서 나온 이야기를 싣고, 이야기마다 근거와 그 동네 판으로 잇는다. */
 export function Newspaper() {
-  const { models, tally, dearest, told, tastes, fresh, before, moves } = storiesOf(archive)
+  const { models, tally, spread, dearest, told, tastes, fresh, before, moves } = storiesOf(archive)
   const { bap, coffee } = tally
   const all = bap.by[models]!
   const odd = tastes[0]!
@@ -48,6 +48,10 @@ export function Newspaper() {
               동네 {regions.length}곳의 밥집을 AI {native(models)} 곳에 물었습니다. 최근 4주 동안 이름이 나온 집은 {count(bap.total)}곳입니다. 그 가운데{' '}
               {percent(bap.by[1]!, bap.total)}는 AI 한 곳만 불렀고, {native(models)} 곳이 모두 부른 집은 {count(all)}곳이었습니다. 어느 AI에게 묻느냐에 따라
               오늘 갈 집이 달라진다는 이야기입니다.
+            </p>
+            <p>
+              맨 먼저 부른 집은 더 갈렸습니다. AI들이 모두 같은 밥집을 맨 먼저 부른 동네는 {spread.same === 0 ? '한 곳도 없고' : `${spread.same}곳이고`},{' '}
+              {spread.apart}곳에서는 AI마다 다른 집을 불렀습니다.
             </p>
             <p>
               {coffee.by[1]! / coffee.total > bap.by[1]! / bap.total ? '카페는 더 갈립니다.' : '카페도 비슷합니다.'} {count(coffee.total)}곳 가운데{' '}

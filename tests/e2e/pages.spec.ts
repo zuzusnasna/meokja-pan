@@ -49,6 +49,15 @@ test('자바스크립트가 꺼져 있어도 땅값표를 읽는다', async ({ b
   await context.close()
 })
 
+test('AI마다 맨 먼저 부른 집과 그 답변으로 가는 길을 보여 준다', async ({ page }) => {
+  await page.goto('/seoul-mapo')
+  const part = page.locator('section').filter({ has: page.getByRole('heading', { name: 'AI 여섯 곳에 마포 맛집을 물으면' }) })
+  await expect(part.getByRole('listitem')).toHaveCount(6)
+  await expect(part.getByRole('link', { name: /답변 보기/ })).toHaveAttribute('href', 'https://www.genrank.com/ko-kr/q/places-dining--seoul-mapo')
+  await page.goto('/busan/coffee')
+  await expect(page.getByRole('heading', { name: 'AI 여섯 곳에 부산 카페를 물으면' })).toBeVisible()
+})
+
 test('인쇄판은 다섯 장이고 판 번호를 따라간다', async ({ page }) => {
   await page.goto('/seoul-mapo/print')
   const first = await page.locator('[data-sheet]').first().innerText()

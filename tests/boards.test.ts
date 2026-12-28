@@ -16,7 +16,14 @@ const busan = { ...region, slug: 'busan', nick: '부산', name: '부산', questi
 const saved = { bap: [], coffee: [] }
 const tally = { total: 0, by: [], called: {}, solo: {} }
 const news = { tally: { bap: tally, coffee: tally }, before: null, moves: [] }
-const archive: Archive = { week: '2026-12-27', models: {}, regions: [region, busan], pools: { 'seoul-mapo': saved, busan: saved }, news }
+const archive: Archive = {
+  week: '2026-12-27',
+  models: {},
+  regions: [region, busan],
+  pools: { 'seoul-mapo': saved, busan: saved },
+  firsts: { 'seoul-mapo': saved, busan: saved },
+  news,
+}
 
 const answer = (leaf: string, week: string, shops = 24): ApiResult => {
   const entities = Array.from({ length: shops }, (_, i) => ({
@@ -28,7 +35,9 @@ const answer = (leaf: string, week: string, shops = 24): ApiResult => {
     question: { slug: `${leaf}--seoul-mapo`, text: '마포 맛집 추천해 줘' },
     week_start: week,
     models: [{ model_id: 'gpt', name: 'GPT' }],
-    responses: [],
+    responses: [
+      { model_id: 'gpt', week_start: week, status: 'ok', response_text: '집', entities: entities.map((e, i) => ({ ...e, rank: i + 1, role: 'answer' })) },
+    ],
     entities,
     cells_4w: { from_week: '', to_week: week, cells: entities.map((e) => ({ model_id: 'gpt', entity_id: e.id, trials: 4, mentions: 1 })) },
   }
@@ -62,6 +71,7 @@ describe('createBoards: 살아 있는 판과 대비용 판', () => {
     expect(a).toMatchObject({ week: '2027-01-03', live: true })
     expect(a!.pools.bap).toHaveLength(20)
     expect(a!.pools.coffee).toHaveLength(16)
+    expect(a!.firsts.coffee).toEqual([{ ai: 'gpt', slug: 'places-cafes-0', sign: '집가차' }])
     await boards.get('seoul-mapo')
     expect(spy.mock.calls.map(([p]) => p)).toEqual([
       '/runs?scope=regional&weeks=1',
@@ -93,7 +103,7 @@ describe('createBoards: 살아 있는 판과 대비용 판', () => {
 
   it('한 동네에 가게가 모자라면 그 동네만 저장해 둔 판을 쓰고, 그 주에는 다시 묻지 않는다', async () => {
     const { boards, spy } = setup(async (p) => (p.includes('busan') ? both('2027-01-03', 5) : live(p)))
-    expect(await boards.get('busan')).toEqual({ week: '2026-12-27', pools: saved, live: false })
+    expect(await boards.get('busan')).toEqual({ week: '2026-12-27', pools: saved, firsts: saved, live: false })
     expect(await boards.get('seoul-mapo')).toMatchObject({ week: '2027-01-03', live: true })
     now += 24 * 3600_000
     await boards.get('busan')
@@ -136,7 +146,7 @@ describe('createBoards: 살아 있는 판과 대비용 판', () => {
     const { boards, spy } = setup(async () => {
       throw new GenRankError('x', 503)
     })
-    expect(await boards.get('seoul-mapo')).toEqual({ week: '2026-12-27', pools: saved, live: false })
+    expect(await boards.get('seoul-mapo')).toEqual({ week: '2026-12-27', pools: saved, firsts: saved, live: false })
     await boards.get('seoul-mapo')
     expect(spy).toHaveBeenCalledTimes(1)
     now += 5 * 60_000 + 1
@@ -164,7 +174,7 @@ describe('createBoards: 살아 있는 판과 대비용 판', () => {
 
   it('한도가 모자라도 저장해 둔 판이 가장 최근 측정이면 그렇게 알린다', async () => {
     const { boards, spy } = setup(async (p) => (p.startsWith('/runs') ? { ...runs('2026-12-27'), remaining: FLOOR - 1 } : live(p)))
-    expect(await boards.get('seoul-mapo')).toEqual({ week: '2026-12-27', pools: saved, live: true })
+    expect(await boards.get('seoul-mapo')).toEqual({ week: '2026-12-27', pools: saved, firsts: saved, live: true })
     expect(spy).toHaveBeenCalledTimes(1)
     now += 7 * 3600_000
     expect((await boards.get('seoul-mapo'))!.live, '확인한 지 오래되면 다시 모른다고 한다').toBe(false)

@@ -1,5 +1,6 @@
 import { faceOf } from '../ais.ts'
 import type { Archive } from '../board/archive.ts'
+import { spreadOf } from '../board/firsts.ts'
 import type { Tally } from '../board/news.ts'
 import type { Menu, Shop } from '../board/pool.ts'
 
@@ -38,6 +39,8 @@ export function storiesOf(archive: Archive) {
   return {
     models,
     tally,
+    /** 동네마다 AI들이 맨 먼저 부른 밥집이 얼마나 갈렸나 */
+    spread: spreadOf(Object.values(archive.firsts).map((f) => f.bap)),
     dearest,
     /** 같은 집을 두고 세 AI가 한 말 */
     told: told ?? null,

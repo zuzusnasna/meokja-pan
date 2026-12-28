@@ -7,6 +7,7 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 
 import { join } from 'node:path'
 import { gunzipSync, gzipSync } from 'node:zlib'
 import type { Archive } from '../lib/board/archive.ts'
+import { firstsOf, spreadOf } from '../lib/board/firsts.ts'
 import { movesOf, tallyOf } from '../lib/board/news.ts'
 import { buildPool, callersIn, questionsFor } from '../lib/board/pool.ts'
 import { call } from '../lib/genrank/client.ts'
@@ -61,7 +62,14 @@ const results = loaded.results.filter((r) => r.week_start === week)
 if (results.length < loaded.results.length) console.warn(`${week} 주의 답이 아닌 질문 ${loaded.results.length - results.length}개를 뺐습니다`)
 const byRegion = Map.groupBy(results, (r) => r.question.slug.split('--')[1]!)
 const callers = { bap: [] as Set<string>[], coffee: [] as Set<string>[] }
-const archive: Archive = { week, models: {}, regions: [], pools: {}, news: { tally: { bap: tallyOf([]), coffee: tallyOf([]) }, before: null, moves: [] } }
+const archive: Archive = {
+  week,
+  models: {},
+  regions: [],
+  pools: {},
+  firsts: {},
+  news: { tally: { bap: tallyOf([]), coffee: tallyOf([]) }, before: null, moves: [] },
+}
 
 for (const r of regions) {
   const mine = byRegion.get(r.slug)
@@ -77,6 +85,7 @@ for (const r of regions) {
   }
   archive.regions.push(region)
   archive.pools[r.slug] = pools
+  archive.firsts[r.slug] = { bap: firstsOf(place, mine, 'bap'), coffee: firstsOf(place, mine, 'coffee') }
   for (const menu of ['bap', 'coffee'] as const) callers[menu].push(...callersIn(place, mine, menu))
 }
 archive.regions.sort((a, b) => a.group.localeCompare(b.group, 'ko') || a.nick.localeCompare(b.nick, 'ko'))
@@ -95,4 +104,7 @@ else if (old?.week === week && old.news) Object.assign(archive.news, { before: o
 mkdirSync('data', { recursive: true })
 const packed = gzipSync(JSON.stringify(archive), { level: 9 })
 writeFileSync(FILE, packed)
+const { places, same, apart } = spreadOf(Object.values(archive.firsts).map((f) => f.bap))
+console.log(`맨 먼저 부른 밥집이 모두 같은 동네 ${same}곳, 모두 다른 동네 ${apart}곳 (${places}곳 중)`)
+
 console.log(`${week} 주 · 동네 ${archive.regions.length}곳 · ${(packed.length / 1024).toFixed(0)}KB`)
