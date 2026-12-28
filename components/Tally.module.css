@@ -1,0 +1,64 @@
+.marks {
+  height: 22px;
+  fill: none;
+  stroke: var(--red);
+  stroke-width: 2.4;
+  stroke-linecap: round;
+}
+
+.tally {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  background: #fffaf0;
+}
+
+.tally caption {
+  padding-bottom: 6px;
+  font: 400 17px/1.35 var(--jua);
+  text-align: left;
+}
+
+.tally th,
+.tally td {
+  padding: 5px 1px;
+  border: 1.5px solid var(--ink);
+  text-align: center;
+  vertical-align: top;
+}
+
+.tally th {
+  background: var(--paper-dark);
+  border-bottom: 0;
+  font-weight: 600;
+}
+
+.tally td {
+  border-top: 0;
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.tally th svg {
+  width: min(100%, 40px);
+  height: 40px;
+}
+
+.tally th span {
+  display: block;
+  font-size: 13px;
+  line-height: 1.25;
+  letter-spacing: -0.04em;
+}
+
+.tally .marks {
+  display: block;
+  max-width: 88%;
+  height: 20px;
+  margin: 3px auto 2px;
+}
+
+.silent svg {
+  opacity: 0.3;
+  filter: grayscale(1);
+}

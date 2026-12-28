@@ -40,6 +40,27 @@ describe('priceOf: 땅값', () => {
   it('부른 AI 수 × 2만원 + 언급 횟수 × 1천원', () => expect(priceOf(2, 9)).toBe(49_000))
 })
 
+describe('부른 횟수의 근거', () => {
+  const rows = (said: Record<string, number>): Row[] => [['달밤국수', said, good]]
+  it('AI마다 몇 번 물어 몇 번 불렀는지 함께 담는다', () => {
+    const [shop] = buildPool(mapo, [result('places-dining', rows({ gpt: 3, claude: 1 }))], 'bap')
+    expect(Object.fromEntries(shop!.ais.map((ai, i) => [ai, shop!.hits[i]]))).toEqual({ gpt: 3, claude: 1 })
+    expect(shop).toMatchObject({ asked: 4, times: 4 })
+  })
+  it('두 질문에서 나온 집은 물은 횟수도 두 배다', () => {
+    const [shop] = buildPool(mapo, [result('places-dining', rows({ gpt: 3 })), result('places-dining-korean', rows({ gpt: 2 }))], 'bap')
+    expect(shop).toMatchObject({ asked: 8, hits: [5], times: 5 })
+  })
+  it('같은 답에 두 이름으로 적힌 집은 한 번으로 센다', () => {
+    const twice: Row[] = [
+      ['달밤국수', { gpt: 4 }, good],
+      ['달밤국수 마포점', { gpt: 2 }, good],
+    ]
+    const [shop] = buildPool(mapo, [result('places-dining', twice)], 'bap')
+    expect(shop).toMatchObject({ asked: 4, hits: [4], times: 4 })
+  })
+})
+
 describe('buildPool: 판에 올릴 후보', () => {
   it('질문이 달라도, 지점 이름이 달라도 같은 집은 한 집으로 모은다', () => {
     const pool = buildPool(

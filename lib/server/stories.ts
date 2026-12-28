@@ -3,6 +3,7 @@ import type { Archive } from '../board/archive.ts'
 import { spreadOf } from '../board/firsts.ts'
 import type { Tally } from '../board/news.ts'
 import type { Menu, Shop } from '../board/pool.ts'
+import { echoAll, swayOf } from '../board/repeats.ts'
 
 /** 신문에 싣는 가게. 어느 동네 어느 판에 있는지 함께 적는다. */
 export interface Listed {
@@ -28,6 +29,7 @@ export function storiesOf(archive: Archive) {
   const coffee = every(archive, 'coffee').sort(dear)
   const models = Object.keys(archive.models).length
   const { tally, before, moves } = archive.news
+  const weeks = Object.values(archive.weeks).map((w) => w.bap)
 
   const dearest = onePerRegion(bap, 6)
   // 세 AI가 저마다 알맹이 있는 말을 한 집이라야 견주어 읽는 맛이 있다.
@@ -40,7 +42,11 @@ export function storiesOf(archive: Archive) {
     models,
     tally,
     /** 동네마다 AI들이 맨 먼저 부른 밥집이 얼마나 갈렸나 */
-    spread: spreadOf(Object.values(archive.firsts).map((f) => f.bap)),
+    spread: spreadOf(weeks.map((w) => w.at(-1)!.firsts)),
+    /** 네 번 되풀이해 물었을 때 맨 먼저 부른 밥집이 얼마나 바뀌었나 */
+    sway: swayOf(weeks),
+    /** 모든 동네를 합쳐, 같은 밥집이 얼마나 다시 나왔나 */
+    echo: echoAll(Object.entries(archive.echo).map(([region, e]) => [region, e.bap])),
     dearest,
     /** 같은 집을 두고 세 AI가 한 말 */
     told: told ?? null,

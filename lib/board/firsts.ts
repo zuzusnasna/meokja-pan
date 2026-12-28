@@ -11,10 +11,11 @@ export interface First {
   sign: string
 }
 
-const ASKED: Record<Menu, string> = { bap: 'places-dining', coffee: 'places-cafes' }
+/** 되풀이한 답을 견줄 때 보는 질문. '○○ 맛집 추천해 줘'와 '○○ 카페 추천해 줘'다 */
+export const ASKED: Record<Menu, string> = { bap: 'places-dining', coffee: 'places-cafes' }
 
 /** 이름 하나가 다른 이름을 품고 있으면 한 집으로 본다. 두 글자는 우연히 겹칠 수 있어 뺀다. */
-const sameShop = (a: string, b: string) => {
+export const sameShop = (a: string, b: string) => {
   const [short, long] = a.length < b.length ? [a, b] : [b, a]
   return short === long || (short.length > 2 && (long.startsWith(short) || long.endsWith(short)))
 }

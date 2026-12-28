@@ -8,6 +8,8 @@ export const shop = (i: number, tier: Tier, over: Partial<Shop> = {}): Shop => (
   sign: `가게${i}`,
   kind: '한식',
   ais: ['gpt'],
+  hits: [1],
+  asked: 4,
   times: 1,
   price: 20_000 + tier * 30_000 + i * 1000,
   tier,

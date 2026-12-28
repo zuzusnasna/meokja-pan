@@ -233,6 +233,61 @@
   font: 400 18px/1.36 var(--yeon);
 }
 
+.heard {
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.heard li {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  gap: 0 12px;
+  align-items: center;
+  padding: 9px 0;
+}
+
+.heard li + li {
+  border-top: 1px solid #c9b88c;
+}
+
+.heard p {
+  font: 400 21px/1.3 var(--do);
+}
+
+.heard small {
+  margin-right: 5px;
+  font: 400 16px/1.3 var(--jua);
+}
+
+.heard b {
+  font-size: 15px;
+}
+
+.heard li > a {
+  color: var(--ink-soft);
+  font-size: 13.5px;
+}
+
+.heard svg {
+  grid-area: 2 / 1;
+  justify-self: start;
+}
+
+.heard li > b {
+  grid-area: 1 / 3;
+}
+
+.heard li > a {
+  grid-area: 2 / 2 / 3 / 4;
+  justify-self: end;
+}
+
+.crowd {
+  display: grid;
+  gap: 16px 34px;
+}
+
 .pair {
   display: grid;
 }
@@ -344,6 +399,26 @@
 
   .signs {
     grid-template-columns: repeat(6, 1fr);
+  }
+
+  /* 넓은 화면에서는 쉼표에서 줄을 바꾼다 */
+  .lead h1 span {
+    display: inline-block;
+  }
+
+  .crowd {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .heard li {
+    grid-template-columns: 1fr auto 52px 70px;
+    gap: 0 20px;
+  }
+
+  .heard svg,
+  .heard li > b,
+  .heard li > a {
+    grid-area: auto;
   }
 
   .pair {

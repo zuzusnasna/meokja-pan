@@ -9,6 +9,8 @@ const shops: Shop[] = Array.from({ length: 12 }, (_, i) => ({
   sign: `가게${i}`,
   kind: '한식',
   ais: ['gpt'],
+  hits: [1],
+  asked: 4,
   times: 1,
   price: (i + 1) * 10_000,
   tier: Math.floor(i / 3) as Tier,

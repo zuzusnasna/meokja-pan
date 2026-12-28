@@ -22,7 +22,11 @@ export interface Shop {
   kind: string
   /** 최근 4주 안에 이 집을 부른 AI */
   ais: string[]
-  /** 최근 4주 동안 불린 횟수 */
+  /** ais와 같은 순서로, 그 AI가 부른 횟수 */
+  hits: number[]
+  /** AI 한 곳에 물은 횟수. 이 집이 나온 질문마다 네 번씩이다 */
+  asked: number
+  /** 최근 4주 동안 불린 횟수. hits를 모두 더한 값이다 */
   times: number
   price: number
   tier: Tier
@@ -66,8 +70,10 @@ export const questionsFor = (region: string, published: string[]) =>
 interface Draft {
   key: string
   spellings: Map<string, { name: string; slug: string; times: number }>
-  ais: Set<string>
-  times: number
+  /** 질문마다, AI마다 부른 횟수 */
+  said: Map<string, Map<string, number>>
+  /** 질문마다 AI 한 곳에 물은 횟수 */
+  trials: Map<string, number>
   thisWeek: number
   kinds: Map<string, number>
   quotes: (ShopQuote & { score: number })[]
@@ -87,12 +93,18 @@ function collect(place: Place, results: ApiResult[], menu: Menu): Draft[] {
       const key = shopKey(e.name, place.places)
       if (key.length < 2) continue
       let d = drafts.get(key)
-      if (!d) drafts.set(key, (d = { key, spellings: new Map(), ais: new Set(), times: 0, thisWeek: 0, kinds: new Map(), quotes: [] }))
+      if (!d) drafts.set(key, (d = { key, spellings: new Map(), said: new Map(), trials: new Map(), thisWeek: 0, kinds: new Map(), quotes: [] }))
       const s = d.spellings.get(e.name) ?? { name: e.name, slug: e.slug, times: 0 }
       s.times += c.mentions
       d.spellings.set(e.name, s)
-      d.ais.add(idOf(c.model_id))
-      d.times += c.mentions
+      const q = r.question.slug
+      const said = d.said.get(q) ?? new Map<string, number>()
+      const ai = idOf(c.model_id)
+      const trials = Math.max(c.trials, d.trials.get(q) ?? 0)
+      // 한 답에 같은 집이 두 이름으로 나오면 물은 횟수보다 많아진다
+      said.set(ai, Math.min((said.get(ai) ?? 0) + c.mentions, trials))
+      d.said.set(q, said)
+      d.trials.set(q, trials)
       d.kinds.set(kind, (d.kinds.get(kind) ?? 0) + c.mentions)
     }
 
@@ -117,15 +129,32 @@ function collect(place: Place, results: ApiResult[], menu: Menu): Draft[] {
 function candidates(place: Place, results: ApiResult[], menu: Menu): Draft[] {
   const found = collect(place, results, menu)
   if (menu === 'coffee') return found
-  const asCafe = new Map(collect(place, results, 'coffee').map((d) => [d.key, d.times]))
-  return found.filter((d) => d.times > (asCafe.get(d.key) ?? 0) && !d.quotes.some((q) => SAID_NOT_A_MEAL.test(q.text)))
+  const asCafe = new Map(collect(place, results, 'coffee').map((d) => [d.key, timesOf(d)]))
+  return found.filter((d) => timesOf(d) > (asCafe.get(d.key) ?? 0) && !d.quotes.some((q) => SAID_NOT_A_MEAL.test(q.text)))
 }
 
-/** 답변에 나온 가게마다 부른 AI. 판에 오르지 않은 집까지 모두 담는다. */
-export const callersIn = (place: Place, results: ApiResult[], menu: Menu) => candidates(place, results, menu).map((d) => d.ais)
+/** AI마다 모든 질문에서 부른 횟수 */
+function hitsOf(d: Draft): Map<string, number> {
+  const all = new Map<string, number>()
+  for (const said of d.said.values()) for (const [ai, n] of said) all.set(ai, (all.get(ai) ?? 0) + n)
+  return new Map([...all].sort(([a], [b]) => (a < b ? -1 : 1)))
+}
+
+const timesOf = (d: Draft) => [...hitsOf(d).values()].reduce((sum, n) => sum + n, 0)
+
+/** 답변에 나온 가게마다 부른 AI와 횟수. 판에 오르지 않은 집까지 모두 담는다. */
+export const callersIn = (place: Place, results: ApiResult[], menu: Menu) =>
+  candidates(place, results, menu).map((d) => {
+    const { slug, name } = spellingOf(d)
+    return { slug, sign: signName(name, place.places), ais: [...hitsOf(d).keys()], times: timesOf(d) }
+  })
+
+const spellingOf = (d: Draft) => [...d.spellings.values()].sort((a, b) => b.times - a.times || a.name.length - b.name.length)[0]!
 
 function finish(d: Draft, place: Place): Shop & { score: number } {
-  const spelling = [...d.spellings.values()].sort((a, b) => b.times - a.times || a.name.length - b.name.length)[0]!
+  const spelling = spellingOf(d)
+  const hits = hitsOf(d)
+  const times = timesOf(d)
   const kinds = [...d.kinds].sort((a, b) => b[1] - a[1])
   const kind = (kinds.find(([k]) => k !== '식당') ?? kinds[0]!)[0]
   const best = new Map<string, Draft['quotes'][number]>()
@@ -136,11 +165,13 @@ function finish(d: Draft, place: Place): Shop & { score: number } {
     name: spelling.name,
     sign: signName(spelling.name, place.places),
     kind,
-    ais: [...d.ais].sort(),
-    times: d.times,
-    price: priceOf(d.ais.size, d.times),
+    ais: [...hits.keys()],
+    hits: [...hits.values()],
+    asked: [...d.trials.values()].reduce((sum, n) => sum + n, 0),
+    times,
+    price: priceOf(hits.size, times),
     tier: 0,
-    fresh: d.times === d.thisWeek,
+    fresh: times === d.thisWeek,
     quotes: quotes.map(({ ai, text, q }) => ({ ai, text, q })),
     score: quotes[0]?.score ?? 0,
   }

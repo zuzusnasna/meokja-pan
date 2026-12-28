@@ -2,27 +2,31 @@ import '@fontsource/song-myung/400.css'
 import Link from 'next/link'
 import { faceOf } from '@/lib/ais'
 import { count, josa, native, percent, weekText, won } from '@/lib/format'
-import { boardPath, GENRANK, questionPage, shopPage } from '@/lib/links'
-import { archive, regions } from '@/lib/server/boards'
+import { boardPath, GENRANK, questionPage, shopPage, shopPath } from '@/lib/links'
+import { archive, regionOf, regions } from '@/lib/server/boards'
 import { storiesOf, type Listed } from '@/lib/server/stories'
 import { Signboard } from './Deed'
 import { Figure } from './Figure'
 import { Footer } from './Footer'
 import { Logo } from './Header'
 import styles from './Newspaper.module.css'
+import { Marks } from './Tally'
 
 /** 먹자신문. 이번 주 측정에서 나온 이야기를 싣고, 이야기마다 근거와 그 동네 판으로 잇는다. */
 export function Newspaper() {
-  const { models, tally, spread, dearest, told, tastes, fresh, before, moves } = storiesOf(archive)
+  const { models, tally, spread, sway, echo, dearest, told, tastes, fresh, before, moves } = storiesOf(archive)
   const { bap, coffee } = tally
   const all = bap.by[models]!
   const odd = tastes[0]!
+  const steady = Object.entries(sway.by)
+    .map(([ai, c]) => ({ ai, ...c }))
+    .sort((a, b) => b.kept / b.asked - a.kept / a.asked)
 
   return (
     <main className={styles.page}>
       <header className={styles.top}>
         <Logo small />
-        <Link href="/">판 벌이러 가기</Link>
+        <Link href="/">한 판 하러 가기</Link>
       </header>
 
       <article className={styles.paper}>
@@ -41,21 +45,78 @@ export function Newspaper() {
 
         <section className={styles.lead}>
           <h1>
-            AI {native(models)} 곳이 입을 모은 밥집, 동네 {regions.length}곳에서 {count(all)}곳뿐
+            <span>같은 AI에게 네 번 물었더니,</span> <span>네 번 다 같은 밥집을 댄 경우는 {percent(sway.kept, sway.asked)}</span>
           </h1>
           <div className={styles.text}>
             <p>
-              동네 {regions.length}곳의 밥집을 AI {native(models)} 곳에 물었습니다. 최근 4주 동안 이름이 나온 집은 {count(bap.total)}곳입니다. 그 가운데{' '}
-              {percent(bap.by[1]!, bap.total)}는 AI 한 곳만 불렀고, {native(models)} 곳이 모두 부른 집은 {count(all)}곳이었습니다. 어느 AI에게 묻느냐에 따라
-              오늘 갈 집이 달라진다는 이야기입니다.
+              GenRank.com은 매주 한 번 동네 {regions.length}곳의 맛집을 AI {native(models)} 곳에 똑같이 묻습니다. 최근 네 번의 답에서 맨 먼저 나온 집을
+              견주었습니다. 동네와 AI를 짝지으면 {count(sway.asked)}쌍인데, 네 번 다 같은 집을 댄 것은 {count(sway.kept)}쌍이고 네 번 다 다른 집을 댄 것은{' '}
+              {count(sway.changed)}쌍입니다.
             </p>
             <p>
-              맨 먼저 부른 집은 더 갈렸습니다. AI들이 모두 같은 밥집을 맨 먼저 부른 동네는 {spread.same === 0 ? '한 곳도 없고' : `${spread.same}곳이고`},{' '}
-              {spread.apart}곳에서는 AI마다 다른 집을 불렀습니다.
+              맨 먼저가 아니어도 이름이 나온 밥집을 모두 세면 {count(echo.total)}곳입니다. 그 가운데 {count(echo.once)}곳({percent(echo.once, echo.total)})은{' '}
+              {echo.asks}번 물어 딱 한 번 나왔습니다. {echo.asks}번 내내 나온 집은 {echo.always === 0 ? '한 곳도 없습니다' : `${count(echo.always)}곳입니다`}.
             </p>
-            <p>
-              {coffee.by[1]! / coffee.total > bap.by[1]! / bap.total ? '카페는 더 갈립니다.' : '카페도 비슷합니다.'} {count(coffee.total)}곳 가운데{' '}
-              {native(models)} 곳이 모두 부른 카페는 {count(coffee.by[models]!)}곳입니다.
+            <p>AI가 추천한 집이라고 해도 다시 물으면 다른 집일 때가 많다는 이야기입니다. 그래서 먹자판은 AI의 순서를 따르지 않고 주사위로 정합니다.</p>
+          </div>
+          <table className={styles.tastes}>
+            <caption>네 번 다 같은 밥집을 맨 먼저 댄 동네</caption>
+            <tbody>
+              {steady.map(({ ai, asked, kept }, i) => (
+                <tr key={ai} className={i === 0 ? styles.point : ''}>
+                  <th scope="row">
+                    <Figure kind={faceOf(ai).can} />
+                    {faceOf(ai).name}
+                  </th>
+                  <td>
+                    <span>
+                      {percent(kept, asked)}{' '}
+                      <small>
+                        {asked}곳 중 {kept}곳
+                      </small>
+                    </span>
+                    <i>
+                      <b style={{ width: percent(kept, asked) }} />
+                    </i>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </section>
+
+        <section className={styles.block}>
+          <h2>
+            {echo.asks}번 물어 가장 많이 나온 밥집, 그래도 {echo.top[0]!.times}번
+          </h2>
+          <p className={styles.sub}>“○○ 맛집 추천해 줘”를 AI {native(models)} 곳에 네 번씩 물은 답에서 셌습니다. 이름을 누르면 그 집 쪽이 열립니다.</p>
+          <ol className={styles.heard}>
+            {echo.top.map((t) => (
+              <li key={`${t.region}-${t.slug}`}>
+                <p>
+                  <small>{regionOf(t.region)!.nick}</small> <Link href={shopPath(t.region, t.slug)}>{t.sign}</Link>
+                </p>
+                <Marks n={t.times} />
+                <b>{t.times}번</b>
+                <a href={shopPage(t.slug)} target="_blank" rel="noreferrer">
+                  근거 보기
+                </a>
+              </li>
+            ))}
+          </ol>
+        </section>
+
+        <section className={`${styles.block} ${styles.crowd}`}>
+          <div>
+            <h2>
+              AI {native(models)} 곳이 모두 부른 밥집은 동네 {regions.length}곳에서 {count(all)}곳
+            </h2>
+            <p className={styles.sub}>
+              한식, 양식, 중식, 일식을 물은 답까지 더하면 최근 4주 동안 이름이 나온 밥집은 {count(bap.total)}곳이고, 그 가운데 {percent(bap.by[1]!, bap.total)}
+              는 AI 한 곳만 불렀습니다. AI들이 모두 같은 밥집을 맨 먼저 부른 동네는 {spread.same === 0 ? '한 곳도 없고' : `${spread.same}곳이고`},{' '}
+              {spread.apart}
+              곳에서는 AI마다 다른 집을 불렀습니다. {coffee.by[1]! / coffee.total > bap.by[1]! / bap.total ? '카페는 더 갈립니다.' : '카페도 비슷합니다.'}{' '}
+              {count(coffee.total)}곳 가운데 {native(models)} 곳이 모두 부른 카페는 {count(coffee.by[models]!)}곳입니다.
             </p>
           </div>
           <table className={styles.bars}>
@@ -78,7 +139,7 @@ export function Newspaper() {
 
         <section className={styles.block}>
           <h2>이번 주 가장 비싼 땅</h2>
-          <p className={styles.sub}>동네마다 한 집씩만 골랐습니다. 간판을 누르면 그 동네 판이 열립니다.</p>
+          <p className={styles.sub}>동네마다 한 집씩만 골랐습니다. 간판을 누르면 그 집 쪽이 열립니다.</p>
           <Signs list={dearest} />
         </section>
 
@@ -108,9 +169,8 @@ export function Newspaper() {
           )}
 
           <section className={styles.block}>
-            <h2>
-              {josa(odd.face.name, '이/가')} 부른 밥집 {percent(odd.solo, odd.called)}는 다른 AI가 부르지 않은 집
-            </h2>
+            {/* %와 조사 사이에서 줄이 바뀌지 않게 붙인다 */}
+            <h2>{`${josa(odd.face.name, '이/가')} 부른 밥집 ${percent(odd.solo, odd.called)}\u2060는 다른 AI가 부르지 않은 집`}</h2>
             <table className={styles.tastes}>
               <caption>부른 밥집 가운데 혼자만 부른 집</caption>
               <tbody>
@@ -151,9 +211,9 @@ export function Newspaper() {
             <h2>땅값이 크게 움직인 집</h2>
             <p className={styles.sub}>{weekText(before)} 판과 견주었습니다. 부른 AI의 수와 불린 횟수가 바뀌면 땅값도 바뀝니다.</p>
             <ul className={styles.moves}>
-              {moves.map(({ shop, region, menu, from, to }) => (
+              {moves.map(({ shop, region, from, to }) => (
                 <li key={`${region.slug}-${shop.slug}`}>
-                  <Link href={boardPath(region.slug, menu)}>
+                  <Link href={shopPath(region.slug, shop.slug)}>
                     <Signboard shop={shop} value={won(to)} />
                   </Link>
                   <p>
@@ -180,9 +240,9 @@ export function Newspaper() {
 
 const Signs = ({ list, quote = false }: { list: Listed[]; quote?: boolean }) => (
   <ul className={quote ? styles.told : styles.signs}>
-    {list.map(({ shop, region, menu }) => (
+    {list.map(({ shop, region }) => (
       <li key={`${region.slug}-${shop.slug}`}>
-        <Link href={boardPath(region.slug, menu)}>
+        <Link href={shopPath(region.slug, shop.slug)}>
           <Signboard shop={shop} />
         </Link>
         <div>

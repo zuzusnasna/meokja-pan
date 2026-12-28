@@ -11,6 +11,8 @@ const shops: Shop[] = signs.map((sign, i) => ({
   sign,
   kind: '한식',
   ais: ['openai/gpt-6-luna'],
+  hits: [1],
+  asked: 4,
   times: 1,
   price: 30_000,
   tier: Math.floor(i / 3) as Tier,

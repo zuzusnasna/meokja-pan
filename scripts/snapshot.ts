@@ -1,15 +1,16 @@
 /**
  * 한 주에 한 번, 동네마다 판에 올릴 후보를 새로 뽑아 data/boards.json.gz에 담는다.
  *   GENRANK_API_KEY=... npm run snapshot
- *   npm run snapshot -- --from <저장해 둔 원문 폴더>   (API를 부르지 않는다)
+ *   npm run snapshot -- --from <저장해 둔 원문 폴더>   (API를 부르지 않는다. weeks/에 지난 주의 답이 있으면 함께 잇는다)
  */
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { gunzipSync, gzipSync } from 'node:zlib'
 import type { Archive } from '../lib/board/archive.ts'
-import { firstsOf, spreadOf } from '../lib/board/firsts.ts'
+import { ASKED, firstsOf, spreadOf } from '../lib/board/firsts.ts'
 import { movesOf, tallyOf } from '../lib/board/news.ts'
-import { buildPool, callersIn, questionsFor } from '../lib/board/pool.ts'
+import { buildPool, callersIn, questionsFor, type Menu, type Place } from '../lib/board/pool.ts'
+import { echoAll, echoIn, follow, swayOf, type Asked } from '../lib/board/repeats.ts'
 import { call } from '../lib/genrank/client.ts'
 import type { ApiResult, ApiRun } from '../lib/genrank/types.ts'
 import { placesOf, toRegion, type ApiRegion } from '../lib/regions.ts'
@@ -61,13 +62,37 @@ const { regions, week } = loaded
 const results = loaded.results.filter((r) => r.week_start === week)
 if (results.length < loaded.results.length) console.warn(`${week} 주의 답이 아닌 질문 ${loaded.results.length - results.length}개를 뺐습니다`)
 const byRegion = Map.groupBy(results, (r) => r.question.slug.split('--')[1]!)
-const callers = { bap: [] as Set<string>[], coffee: [] as Set<string>[] }
+const MENUS = ['bap', 'coffee'] as const
+const callers: Record<Menu, string[][]> = { bap: [], coffee: [] }
+
+const FILE = 'data/boards.json.gz'
+const old = existsSync(FILE) ? (JSON.parse(gunzipSync(readFileSync(FILE)).toString()) as Archive) : null
+
+/** 따로 받아 둔 지난 주의 답. 파일 이름은 '2026-12-20.places-dining--busan.json' 꼴이다. */
+const earlier = new Map<string, ApiResult[]>()
+if (from && existsSync(join(from, 'weeks')))
+  for (const file of readdirSync(join(from, 'weeks'))
+    .filter((f) => f.endsWith('.json'))
+    .sort()) {
+    const r = JSON.parse(readFileSync(join(from, 'weeks', file), 'utf8')) as ApiResult
+    earlier.set(r.question.slug, [...(earlier.get(r.question.slug) ?? []), r])
+  }
+
+/** 지난 세 번의 답에 이번 답을 잇는다. */
+function weeksOf(place: Place, mine: ApiResult[], menu: Menu): Asked[] {
+  const past = earlier.get(`${ASKED[menu]}--${place.slug}`)
+  const before = past
+    ? past.reduce<Asked[]>((weeks, r) => follow(weeks, { week: r.week_start, firsts: firstsOf(place, [r], menu) }), [])
+    : (old?.weeks?.[place.slug]?.[menu] ?? [])
+  return follow(before, { week, firsts: firstsOf(place, mine, menu) })
+}
 const archive: Archive = {
   week,
   models: {},
   regions: [],
   pools: {},
-  firsts: {},
+  weeks: {},
+  echo: {},
   news: { tally: { bap: tallyOf([]), coffee: tallyOf([]) }, before: null, moves: [] },
 }
 
@@ -85,16 +110,15 @@ for (const r of regions) {
   }
   archive.regions.push(region)
   archive.pools[r.slug] = pools
-  archive.firsts[r.slug] = { bap: firstsOf(place, mine, 'bap'), coffee: firstsOf(place, mine, 'coffee') }
-  for (const menu of ['bap', 'coffee'] as const) callers[menu].push(...callersIn(place, mine, menu))
+  archive.weeks[r.slug] = { bap: weeksOf(place, mine, 'bap'), coffee: weeksOf(place, mine, 'coffee') }
+  archive.echo[r.slug] = { bap: echoIn(place, mine, 'bap'), coffee: echoIn(place, mine, 'coffee') }
+  for (const menu of MENUS) callers[menu].push(...callersIn(place, mine, menu).map((c) => c.ais))
 }
 archive.regions.sort((a, b) => a.group.localeCompare(b.group, 'ko') || a.nick.localeCompare(b.nick, 'ko'))
 
 archive.news.tally = { bap: tallyOf(callers.bap), coffee: tallyOf(callers.coffee) }
 
 // 땅값이 오르내린 집은 저장해 둔 지난 판과 견준다. 같은 주를 다시 만들 때는 지난번에 견준 것을 그대로 둔다.
-const FILE = 'data/boards.json.gz'
-const old = existsSync(FILE) ? (JSON.parse(gunzipSync(readFileSync(FILE)).toString()) as Archive) : null
 if (old && archive.regions.length < old.regions.length * 0.9)
   throw new Error(`동네가 ${old.regions.length}곳에서 ${archive.regions.length}곳으로 줄었습니다. 측정이 덜 끝난 것으로 보고 저장하지 않습니다`)
 if (old && week < old.week) throw new Error(`받아 온 측정(${week})이 저장해 둔 판(${old.week})보다 오래됐습니다`)
@@ -104,8 +128,17 @@ else if (old?.week === week && old.news) Object.assign(archive.news, { before: o
 mkdirSync('data', { recursive: true })
 const packed = gzipSync(JSON.stringify(archive), { level: 9 })
 writeFileSync(FILE, packed)
-const { places, same, apart } = spreadOf(Object.values(archive.firsts).map((f) => f.bap))
+const { places, same, apart } = spreadOf(Object.values(archive.weeks).map((w) => w.bap.at(-1)!.firsts))
 console.log(`맨 먼저 부른 밥집이 모두 같은 동네 ${same}곳, 모두 다른 동네 ${apart}곳 (${places}곳 중)`)
+for (const menu of MENUS) {
+  const { asked, kept, changed, by } = swayOf(Object.values(archive.weeks).map((w) => w[menu]))
+  const { asks, total, once, always, top } = echoAll(Object.entries(archive.echo).map(([region, e]) => [region, e[menu]]))
+  console.log(`${menu}: 네 번 물은 ${asked}짝 가운데 내내 같은 집 ${kept}, 매번 다른 집 ${changed}`, by)
+  console.log(
+    `${menu}: 불린 집 ${total}곳, 한 번만 ${once}곳, ${asks}번 모두 ${always}곳, 가장 많이`,
+    top.map((t) => `${t.region} ${t.sign} ${t.times}번`).join(', '),
+  )
+}
 
 // API 명세에 적힌 동네 목록도 새 판에 맞춘다.
 const SPEC = 'public/openapi.json'

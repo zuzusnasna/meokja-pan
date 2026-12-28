@@ -2,12 +2,16 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { ImageResponse } from 'next/og'
 import type { CSSProperties } from 'react'
-import { Figure } from '../../components/Figure.tsx'
+import { Figure, type FigureKind } from '../../components/Figure.tsx'
 import type { Menu, Shop } from '../board/pool.ts'
 import { signFace, signLines } from '../board/sign.ts'
-import { count, native, percent, weekText, won } from '../format.ts'
+import { faceOf } from '../ais.ts'
+import { percent, weekText, won } from '../format.ts'
 import { CREAM, INK, RED, STREET, WOOL } from '../palette.ts'
-import { archive, regionOf, regions } from './boards.ts'
+import type { Region } from '../regions.ts'
+import { strokesOf, TALLY } from '../tally.ts'
+import { archive, modelsInOrder, regionOf } from './boards.ts'
+import { kindOf } from './meta.ts'
 import { storiesOf } from './stories.ts'
 
 export const shareSize = { width: 1200, height: 630 }
@@ -86,11 +90,16 @@ function SignCell({ shop }: { shop: Shop }) {
   )
 }
 
+/** 그림 그리는 도구는 svg 안의 컴포넌트를 모르므로 말 그림을 미리 글자로 바꿔 넘긴다. */
+async function pictures() {
+  const { renderToStaticMarkup } = await import('react-dom/server')
+  return (kind: FigureKind) =>
+    `data:image/svg+xml;base64,${Buffer.from(renderToStaticMarkup(<Figure kind={kind} />).replace('<svg', '<svg xmlns="http://www.w3.org/2000/svg"')).toString('base64')}`
+}
+
 /** 단체방에 주소를 붙이면 뜨는 그림. 그 동네 판에 오른 간판 여섯 개를 보여 준다. */
 export async function shareCard(slug: string, menu: Menu) {
-  // 그림 그리는 도구는 svg 안의 컴포넌트를 모르므로 말 그림을 미리 글자로 바꿔 넘긴다.
-  const { renderToStaticMarkup } = await import('react-dom/server')
-  const mandu = `data:image/svg+xml;base64,${Buffer.from(renderToStaticMarkup(<Figure kind="mandu" />).replace('<svg', '<svg xmlns="http://www.w3.org/2000/svg"')).toString('base64')}`
+  const mandu = (await pictures())('mandu')
   const region = regionOf(slug)!
   const pool = archive.pools[slug]![menu].filter((s) => signFace(s.sign) !== 'plex')
   // 골목마다 고르게 보이도록 비싼 골목에서 두 집씩, 나머지에서 한 집씩 고른다.
@@ -108,10 +117,10 @@ export async function shareCard(slug: string, menu: Menu) {
           <div style={{ position: 'absolute', left: 0, top: 0, color: RED }}>먹자판</div>
         </div>
         <div style={{ marginTop: 34, fontSize: region.nick.length > 3 ? 116 : 150, lineHeight: 1, letterSpacing: '-0.03em' }}>{region.nick}</div>
-        <div style={{ marginTop: 14, fontSize: 42, lineHeight: 1.3 }}>{menu === 'bap' ? '맛집으로 까는 보드게임' : '카페로 까는 보드게임'}</div>
+        <div style={{ marginTop: 14, fontSize: 42, lineHeight: 1.3 }}>{menu === 'bap' ? '맛집 걸고 하는 밥값 내기' : '카페 걸고 하는 커피값 내기'}</div>
         <div style={{ ...column, marginTop: 26, color: '#ffd766', fontSize: 34, lineHeight: 1.35 }}>
-          <div>이긴 사람이 고르고,</div>
-          <div>진 사람이 쏩니다</div>
+          <div>1등이 고르고,</div>
+          <div>꼴찌가 쏩니다</div>
         </div>
       </div>
       <div
@@ -139,11 +148,95 @@ export async function shareCard(slug: string, menu: Menu) {
   )
 }
 
+/** 가게 쪽의 그림. 간판 옆에 AI마다 부른 횟수를 바를 정 자로 적는다. */
+export async function shopCard(region: Region, menu: Menu, shop: Shop) {
+  const picture = await pictures()
+  const { lines, size } = signLines(shop.sign)
+  const [color, on] = TIER[shop.tier]!
+  const asked = shop.asked * modelsInOrder.length
+  return new ImageResponse(
+    <div style={{ ...row, position: 'relative', width: '100%', height: '100%', color: CREAM, background: WOOL, fontFamily: 'jua' }}>
+      <Trim style={{ top: 0 }} />
+      <Trim style={{ bottom: 0 }} />
+      <div style={{ ...column, position: 'absolute', left: 60, top: 76, width: 500, height: 370, background: '#fffaf0', border: `7px solid ${INK}` }}>
+        <div style={{ ...row, height: 54, borderBottom: `6px solid ${INK}` }}>
+          {Array.from({ length: 9 }, (_, i) => (
+            <div key={i} style={{ width: 486 / 9, height: 48, background: i % 2 ? CREAM : color }} />
+          ))}
+        </div>
+        <div
+          style={{
+            ...column,
+            flex: 1,
+            alignItems: 'center',
+            justifyContent: 'center',
+            color: INK,
+            fontFamily: signFace(shop.sign) === 'plex' ? 'do' : signFace(shop.sign),
+            fontSize: Math.min(size * 430, 196 / lines.length),
+            lineHeight: 1.06,
+          }}
+        >
+          {lines.map((l) => (
+            <div key={l}>{l}</div>
+          ))}
+        </div>
+        <div
+          style={{
+            ...row,
+            height: 72,
+            alignItems: 'center',
+            justifyContent: 'center',
+            color: on,
+            background: color,
+            borderTop: `6px solid ${INK}`,
+            fontSize: 44,
+          }}
+        >
+          {won(shop.price)}
+        </div>
+      </div>
+      <div style={{ ...column, position: 'absolute', left: 60, top: 470 }}>
+        <div style={{ fontSize: 40, lineHeight: 1.25 }}>{`${region.nick} ${menu === 'coffee' ? '카페' : kindOf(shop)}`}</div>
+        <div style={{ color: '#ffd766', fontSize: 34, lineHeight: 1.3 }}>{`${asked}번 물어 ${shop.times}번 나온 집`}</div>
+      </div>
+      <div style={{ ...column, position: 'absolute', left: 620, top: 76, width: 522, color: INK, background: '#fbf2d9', border: `7px solid ${INK}` }}>
+        {modelsInOrder.map((m, i) => {
+          const n = shop.hits[shop.ais.indexOf(m)] ?? 0
+          return (
+            <div
+              key={m}
+              style={{
+                ...row,
+                alignItems: 'center',
+                height: 74,
+                padding: '0 16px',
+                borderTop: i === 0 ? 'none' : `3px solid ${INK}`,
+                opacity: n === 0 ? 0.45 : 1,
+              }}
+            >
+              <img src={picture(faceOf(m).can)} width={62} height={62} alt="" />
+              <div style={{ width: 180, marginLeft: 8, fontSize: 28 }}>{faceOf(m).short}</div>
+              <svg width={4 * TALLY.step * 1.7} height={TALLY.height * 1.7} viewBox={`0 0 ${4 * TALLY.step} ${TALLY.height}`}>
+                {strokesOf(n).map((d) => (
+                  <path key={d} d={d} fill="none" stroke={RED} strokeWidth={2.6} strokeLinecap="round" />
+                ))}
+              </svg>
+              <div style={{ marginLeft: 'auto', fontSize: 30 }}>{`${n}번`}</div>
+            </div>
+          )
+        })}
+      </div>
+      <div style={{ position: 'absolute', right: 60, bottom: 46, color: '#d5e2d0', fontFamily: 'do', fontSize: 26 }}>
+        {`먹자판. 출처: GenRank.com, ${weekText(archive.week)} 측정`}
+      </div>
+    </div>,
+    { ...shareSize, fonts: fonts() },
+  )
+}
+
 /** 먹자신문의 1면 머리기사를 옮긴 그림 */
 export function newsCard() {
-  const { models, tally } = storiesOf(archive)
-  const { by, total } = tally.bap
-  const rows = by.slice(1, models + 1).map((n, i) => [i + 1, n] as const)
+  const { sway } = storiesOf(archive)
   return new ImageResponse(
     <div style={{ ...column, width: '100%', height: '100%', padding: '40px 60px', color: INK, background: '#f1e8d2', fontFamily: 'jua' }}>
       <div style={{ ...row, alignItems: 'flex-end', justifyContent: 'space-between', paddingBottom: 14, borderBottom: `6px solid ${INK}` }}>
@@ -153,18 +246,24 @@ export function newsCard() {
           <div>출처: GenRank.com</div>
         </div>
       </div>
-      <div style={{ ...column, marginTop: 26, fontSize: 66, lineHeight: 1.18, letterSpacing: '-0.02em' }}>
-        <div>{`AI ${native(models)} 곳이 입을 모은 밥집,`}</div>
-        <div>{`동네 ${regions.length}곳에서 ${count(by[models]!)}곳뿐`}</div>
+      <div style={{ ...column, marginTop: 24, fontSize: 62, lineHeight: 1.18, letterSpacing: '-0.02em' }}>
+        <div>같은 AI에게 네 번 물었더니,</div>
+        <div>{`네 번 다 같은 밥집은 ${percent(sway.kept, sway.asked)}`}</div>
       </div>
-      <div style={{ ...column, marginTop: 28 }}>
-        {rows.map(([ais, n]) => (
-          <div key={ais} style={{ ...row, alignItems: 'center', height: 40, fontSize: 25 }}>
-            <div style={{ width: 170 }}>{ais === models ? `${native(models)} 곳 모두` : `AI ${ais}곳`}</div>
-            <div style={{ width: Math.max(4, (n / by[1]!) * 700), height: 25, background: ais === models ? RED : '#c3ad7c' }} />
-            <div style={{ marginLeft: 14, color: ais === models ? RED : INK }}>{`${count(n)}곳 (${percent(n, total)})`}</div>
-          </div>
-        ))}
+      <div style={{ ...column, marginTop: 20 }}>
+        <div style={{ marginBottom: 6, color: '#6b4f36', fontFamily: 'do', fontSize: 25 }}>네 번 다 같은 밥집을 맨 먼저 댄 동네</div>
+        {modelsInOrder.map((m) => {
+          const { asked, kept } = sway.by[m] ?? { asked: 0, kept: 0 }
+          return (
+            <div key={m} style={{ ...row, alignItems: 'center', height: 42, fontSize: 25 }}>
+              <div style={{ width: 180 }}>{faceOf(m).short}</div>
+              <div style={{ ...row, width: 640, height: 25, background: '#ddcfab' }}>
+                <div style={{ width: asked === 0 ? 0 : (kept / asked) * 640, height: 25, background: RED }} />
+              </div>
+              <div style={{ marginLeft: 14 }}>{`${asked}곳 중 ${kept}곳`}</div>
+            </div>
+          )
+        })}
       </div>
     </div>,
     { ...shareSize, fonts: fonts() },
