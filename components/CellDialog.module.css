@@ -1,0 +1,170 @@
+.box {
+  width: min(100vw, 460px);
+  max-width: 100vw;
+  max-height: 88dvh;
+  margin: auto auto 0;
+  padding: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  color: var(--ink);
+  background: var(--paper-light);
+  border: 3px solid var(--ink);
+  border-bottom: 0;
+}
+
+.box[open] {
+  animation: rise 0.22s ease-out;
+}
+
+.box::backdrop {
+  background: rgb(15 38 29 / 0.6);
+}
+
+@media (min-width: 700px) {
+  .box {
+    margin: auto;
+    border-bottom: 3px solid var(--ink);
+  }
+}
+
+@keyframes rise {
+  0% {
+    transform: translateY(40px);
+    opacity: 0;
+  }
+}
+
+.paper {
+  position: relative;
+  padding: 20px 18px 22px;
+}
+
+.close {
+  position: absolute;
+  right: 8px;
+  top: 8px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  background: none;
+  border: 0;
+}
+
+.title {
+  padding-right: 40px;
+  font: 400 25px/1.2 var(--jua);
+}
+
+.head {
+  display: flex;
+  gap: 14px;
+}
+
+.head > div:last-child {
+  flex: 1;
+  min-width: 0;
+}
+
+.sign {
+  margin-top: 4px;
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  margin: 2px 0 4px;
+  color: var(--ink-soft);
+  font-size: 14px;
+}
+
+.meta b {
+  padding: 0 6px;
+  color: #fff;
+  background: var(--red);
+  font-size: 12.5px;
+}
+
+.sum {
+  margin-top: 3px;
+  font-size: 13.5px;
+  line-height: 1.5;
+}
+
+.quotes {
+  margin: 14px 0 12px;
+  padding: 0;
+  list-style: none;
+}
+
+.quotes li {
+  display: flex;
+  gap: 10px;
+  padding: 10px 0;
+  border-top: 1.5px dashed #bfa877;
+}
+
+.quotes li > svg {
+  flex: none;
+  width: 44px;
+  height: 44px;
+}
+
+.quotes p {
+  font: 400 20px/1.35 var(--yeon);
+}
+
+.quotes a {
+  display: inline-block;
+  padding: 5px 0;
+  color: var(--ink-soft);
+  font-size: 13px;
+}
+
+.tolls {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  font-size: 13px;
+}
+
+.tolls caption {
+  padding-bottom: 4px;
+  font: 400 17px/1.3 var(--jua);
+  text-align: left;
+}
+
+.tolls th,
+.tolls td {
+  padding: 4px 2px;
+  border: 1.5px solid var(--ink);
+  text-align: center;
+}
+
+.tolls th {
+  background: var(--paper-dark);
+  font-weight: 600;
+}
+
+.small {
+  margin-top: 6px;
+  color: var(--ink-soft);
+  font-size: 12.5px;
+  line-height: 1.55;
+}
+
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 14px 0 4px;
+}
+
+.links a {
+  padding: 9px 12px;
+  background: #fff8e4;
+  border: 2px solid var(--ink);
+  font: 400 16px/1.2 var(--jua);
+  text-decoration: none;
+}

@@ -1,0 +1,38 @@
+import { describe, expect, it } from 'vitest'
+import { deal } from '@/lib/board/deal'
+import type { Shop, Tier } from '@/lib/board/pool'
+import { boardSeed, fillNames, seatTable } from '@/lib/game/table'
+
+const AIS = ['openai/gpt-6-luna', 'anthropic/claude-haiku-5.5', 'google/gemini-3.5-flash-lite', 'serpapi/naver-ai-overview']
+const pool: Shop[] = Array.from({ length: 20 }, (_, i) => ({
+  slug: `s${i}`, name: `가게${i}`, sign: `가게${i}`, kind: '한식', ais: AIS.slice(0, 1 + (i % 4)), times: 1 + i, price: 21_000 + i * 5_000, tier: Math.floor(i / 5) as Tier, fresh: false, quotes: [],
+}))
+
+describe('자리 앉히기', () => {
+  it('빈 이름은 말 이름으로 부르고 겹치면 번호를 붙인다', () => {
+    expect(fillNames(['', '민수', '민수', ' '], 4)).toEqual(['만두', '민수', '민수2', '고추'])
+    expect(fillNames(['여섯자넘는이름입니다'], 1)).toEqual(['여섯자넘는이'])
+    expect(fillNames([], 2)).toEqual(['만두', '뚝배기'])
+  })
+
+  it('늘 네 자리이고 사람이 먼저, 남는 자리는 AI다', () => {
+    const board = deal(pool, 3)
+    for (const count of [1, 2, 3, 4]) {
+      const { seats } = seatTable(board, [], count, 77)
+      expect(seats.map((s) => s.kind)).toEqual([...Array(count).fill('human'), ...Array(4 - count).fill('ai')])
+      expect(new Set(seats.map((s) => s.piece)).size).toBe(4)
+    }
+  })
+
+  it('사람 순서는 판마다 섞인다', () => {
+    const board = deal(pool, 3)
+    const first = new Set(Array.from({ length: 40 }, (_, seed) => seatTable(board, ['가', '나', '다', '라'], 4, seed * 101).seats[0]!.name))
+    expect(first).toEqual(new Set(['가', '나', '다', '라']))
+  })
+
+  it('같은 동네, 주, 차림, 번호면 같은 판이다', () => {
+    expect(boardSeed('seoul-mapo', '2026-12-27', 'bap', 1)).toBe(boardSeed('seoul-mapo', '2026-12-27', 'bap', 1))
+    expect(boardSeed('seoul-mapo', '2026-12-27', 'bap', 1)).not.toBe(boardSeed('seoul-mapo', '2027-01-03', 'bap', 1))
+    expect(boardSeed('seoul-mapo', '2026-12-27', 'bap', 1)).not.toBe(boardSeed('seoul-mapo', '2026-12-27', 'coffee', 1))
+  })
+})

@@ -1,0 +1,203 @@
+'use client'
+
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { aiAction } from '@/lib/game/ai'
+import { play, type Action, type Event, type Frame, type Game } from '@/lib/game/engine'
+import { lineOf, type Line } from '@/lib/game/lines'
+import { sound } from '@/lib/sound'
+
+export interface View {
+  game: Game
+  /** 말이 보이는 칸. 움직이는 동안에는 규칙보다 한 걸음씩 늦다 */
+  at: number[]
+  line: Line
+  /** 땅문서를 펼친 가게 */
+  focus: number | null
+  /** 뒤집힌 한마디 카드. 사람이 뽑은 카드는 다 읽고 누를 때까지 기다린다 */
+  card: { shop: number; wait: boolean } | null
+  seal: 'sold' | 'regular' | null
+  /** 던질 때마다 1씩 는다 */
+  throws: number
+  /** 방금 오르내린 돈 */
+  change: number[]
+  busy: boolean
+}
+
+const first = (game: Game): View => ({
+  game, at: game.players.map((p) => p.at), line: lineOf({ type: 'turn', seat: game.turn, round: game.round }, game),
+  focus: game.stage.name === 'offer' ? game.stage.shop : null, card: null, seal: null, throws: 0, change: game.players.map(() => 0), busy: false,
+})
+
+/** 읽을 시간(ms). 사람 차례에 벌어진 일은 조금 더 오래 보여 준다. */
+const READ: Partial<Record<Event['type'], number>> = {
+  turn: 260, salary: 650, bought: 950, passed: 750, bill: 1000, sold: 900, paid: 700, broke: 1300, stamp: 950, visit: 700,
+  card: 2800, rest: 950, skip: 900, party: 1100, taxi: 500, ride: 350, again: 650, over: 500,
+}
+
+/**
+ * 규칙 엔진이 돌려준 일을 하나씩 화면에 풀어 놓는다.
+ * 규칙은 이미 끝까지 계산되어 있으므로 중간에 화면을 닫아도 판은 어긋나지 않는다.
+ */
+export function useGame(onSettle: (game: Game) => void) {
+  const [view, setView] = useState<View | null>(null)
+  const [fast, setFast] = useState(false)
+  const live = useRef({ run: 0, wake: null as (() => void) | null, pace: 1, ai: false, busy: false, game: null as Game | null })
+  const settle = useRef(onSettle)
+
+  useEffect(() => void (settle.current = onSettle), [onSettle])
+  useEffect(() => {
+    const calm = window.matchMedia('(prefers-reduced-motion: reduce)')
+    const read = () => void (live.current.pace = calm.matches ? 0.12 : fast ? 0.42 : 1)
+    read()
+    calm.addEventListener('change', read)
+    return () => calm.removeEventListener('change', read)
+  }, [fast])
+  useEffect(() => {
+    const l = live.current
+    return () => {
+      l.run++
+      l.wake?.()
+    }
+  }, [])
+
+  /** ms만큼 쉰다. 화면을 누르면 바로 깨고, null이면 누를 때까지 기다린다. AI 차례는 조금 빨리 넘긴다. */
+  const rest = (ms: number | null) =>
+    new Promise<void>((ok) => {
+      const l = live.current
+      const done = () => {
+        clearTimeout(timer)
+        l.wake = null
+        ok()
+      }
+      const timer = ms === null ? undefined : setTimeout(done, ms * l.pace * (l.ai ? 0.8 : 1))
+      l.wake = done
+    })
+
+  const patch = (p: Partial<View>) => setView((v) => v && { ...v, ...p })
+
+  const show = useCallback(async ({ event: e, game }: Frame, before: Game) => {
+    const change = game.players.map((p, i) => p.cash - before.players[i]!.cash)
+    const line = lineOf(e, game)
+    switch (e.type) {
+      case 'dice':
+        sound('dice')
+        setView((v) => v && { ...v, game: { ...v.game, dice: e.dice }, throws: v.throws + 1, focus: null, seal: null, line: { text: '', tone: 'plain' } })
+        await rest(1050)
+        patch({ line })
+        return rest(260)
+      case 'move': {
+        const step = Math.max(70, Math.min(170, 1500 / e.path.length))
+        for (const [i, cell] of e.path.entries()) {
+          setView((v) => v && { ...v, at: v.at.map((c, s) => (s === e.seat ? cell : c)) })
+          sound('hop', i)
+          await rest(step)
+        }
+        return rest(180)
+      }
+      case 'ride':
+        patch({ at: game.players.map((p) => p.at), game, line })
+        sound('taxi')
+        return rest(700)
+      case 'card': {
+        const wait = game.seats[e.seat]!.kind === 'human'
+        patch({ card: { shop: e.shop, wait }, line })
+        sound('card')
+        await rest(wait ? null : READ.card!)
+        return patch({ card: null })
+      }
+      case 'offer':
+        return patch({ game, focus: e.shop, seal: null, line })
+      case 'bought':
+        patch({ game, focus: e.shop, seal: 'sold', line, change })
+        sound('stamp')
+        break
+      case 'stamp':
+        patch({ game, focus: e.shop, seal: 'regular', line })
+        sound('stamp')
+        break
+      case 'bill':
+      case 'visit':
+        patch({ game, focus: e.shop, seal: null, line })
+        break
+      case 'salary':
+      case 'paid':
+      case 'party':
+      case 'sold':
+        patch({ game, line, change })
+        sound(e.type === 'party' ? 'party' : 'coin')
+        break
+      case 'broke':
+        patch({ game, line })
+        sound('broke')
+        break
+      case 'turn':
+        patch({ game, line, focus: null, seal: null, change: game.players.map(() => 0) })
+        break
+      case 'over':
+        patch({ game, line, focus: null, seal: null })
+        break
+      default:
+        patch({ game, line, ...(e.type === 'passed' ? { focus: e.shop } : {}) })
+    }
+    await rest(READ[e.type] ?? 600)
+  }, [])
+
+  const run = useCallback(
+    async (game: Game, action: Action) => {
+      const l = live.current
+      if (l.busy) return
+      const mine = l.run
+      l.busy = true
+      patch({ busy: true })
+      let g = game
+      let next: Action | null = action
+      while (next) {
+        l.ai = g.seats[g.turn]!.kind === 'ai'
+        for (const frame of play(g, next)) {
+          await show(frame, g)
+          if (l.run !== mine) return
+          g = frame.game
+        }
+        const ai: boolean = g.stage.name !== 'over' && g.seats[g.turn]!.kind === 'ai'
+        if (ai) await rest(g.stage.name === 'offer' ? 700 : 420)
+        if (l.run !== mine) return
+        next = ai ? aiAction(g) : null
+      }
+      l.busy = false
+      l.game = g
+      patch({ busy: false, game: g })
+      settle.current(g)
+    },
+    [show],
+  )
+
+  return {
+    view,
+    fast,
+    setFast,
+    /** 새 판을 펴거나 두던 판을 잇는다. AI 차례에서 멈췄던 판이면 이어서 둔다. */
+    start: useCallback((game: Game) => {
+      const l = live.current
+      l.run++
+      l.wake?.()
+      l.busy = false
+      l.game = game
+      setView(first(game))
+      if (game.stage.name !== 'over' && game.seats[game.turn]!.kind === 'ai') void run(game, aiAction(game))
+    }, [run]),
+    stop: useCallback(() => {
+      const l = live.current
+      l.run++
+      l.wake?.()
+      l.busy = false
+      l.game = null
+      setView(null)
+    }, []),
+    act: useCallback((action: Action) => {
+      const { game } = live.current
+      if (game) void run(game, action)
+    }, [run]),
+    /** 지금 보여 주는 장면을 건너뛴다. */
+    skip: useCallback(() => live.current.wake?.(), []),
+  }
+}
