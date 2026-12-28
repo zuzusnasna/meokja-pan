@@ -50,7 +50,7 @@ export async function pledgeImage({ shop, pledge, date, nick, week, winner }: In
     figureImage(winner),
     document.fonts.load(`40px ${FONT.song}`, `각서서약인${body}${pledge.signer}${date}`),
     document.fonts.load(`40px ${FONT.yeon}`, `먹자판${shop.quotes[0]?.text ?? ''}`),
-    document.fonts.load(`40px ${FONT.jua}`, `${nick}이긴 사람이 고르고, 진 사람이 쏩니다`),
+    document.fonts.load(`40px ${FONT.jua}`, `${nick}1등이 고르고, 꼴찌가 쏩니다`),
     document.fonts.load(`600 40px ${FONT.plex}`, `출처: GenRank.com ${weekText(week)} 측정${shop.sign}`),
     document.fonts.load(`40px ${FONT[face]}`, shop.sign),
   ])
@@ -91,8 +91,8 @@ export async function pledgeImage({ shop, pledge, date, nick, week, winner }: In
   ctx.font = `36px ${FONT.jua}`
   ctx.fillStyle = '#fff4d6'
   ctx.textAlign = 'right'
-  ctx.fillText('이긴 사람이 고르고', W - 64, 118)
-  ctx.fillText('진 사람이 쏩니다', W - 64, 164)
+  ctx.fillText('1등이 고르고', W - 64, 118)
+  ctx.fillText('꼴찌가 쏩니다', W - 64, 164)
   ctx.textAlign = 'left'
 
   // 종이

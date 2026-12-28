@@ -1,0 +1,49 @@
+.been {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 44px;
+  padding: 0 11px 0 8px;
+  color: var(--ink);
+  background: #fff8e4;
+  border: 2px solid var(--ink);
+  font: 400 16px/1 var(--jua);
+  white-space: nowrap;
+}
+
+.been svg {
+  width: 21px;
+  height: 26px;
+  fill: none;
+  stroke: #a88f5f;
+  stroke-width: 1.5;
+}
+
+.on {
+  color: var(--red);
+  border-color: var(--red);
+}
+
+.on svg {
+  fill: var(--red);
+  stroke: var(--red);
+  animation: thump 0.24s cubic-bezier(0.2, 0.9, 0.3, 1);
+}
+
+@keyframes thump {
+  0% {
+    transform: scale(2.4) rotate(-14deg);
+    opacity: 0;
+  }
+
+  70% {
+    transform: scale(0.9);
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .on svg {
+    animation: none;
+  }
+}

@@ -1,5 +1,6 @@
 import type { Menu } from './board/pool.ts'
 import type { Game } from './game/engine.ts'
+import type { Visit } from './visits.ts'
 
 /** 이 브라우저에만 남는 것들. 저장이 막혀 있어도 게임은 된다. */
 export interface SavedGame {
@@ -7,6 +8,8 @@ export interface SavedGame {
   nick: string
   menu: Menu
   week: string
+  /** 판을 깐 날 */
+  day?: string
   deal: number
   game: Game
   at: number
@@ -18,20 +21,27 @@ export interface Treat {
   region: string
   nick: string
   shop: string
+  /** GenRank.com 항목 주소 */
+  slug?: string
   winner: string
   /** 혼자 둔 판이면 null */
   payer: string | null
+  /** 가지 않았다고 답한 집 */
+  skipped?: boolean
 }
 
-interface Shelf {
+export interface Shelf {
   game: SavedGame
   names: string[]
   count: number
   muted: boolean
   fast: boolean
-  /** 놀이 설명서를 본 적이 있는지 */
+  /** 한 판을 끝까지 해 본 적이 있는지 */
   guide: boolean
+  /** 마지막으로 굴린 동네. 첫 화면에서 바로 돌아가게 한다 */
+  last: { region: string; nick: string; menu: Menu }
   treats: Treat[]
+  visits: Visit[]
 }
 
 /** 저장 모양이 바뀌면 숫자를 올린다. 예전 모양은 읽지 않는다. */

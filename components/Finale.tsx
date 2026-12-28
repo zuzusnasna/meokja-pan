@@ -9,13 +9,14 @@ import { assetsOf, rankingOf, type Game, type Verdict } from '@/lib/game/engine'
 import { pledgeOf } from '@/lib/game/pledge'
 import { kakaoMap, naverMap, questionPage, shopPage } from '@/lib/links'
 import { sound } from '@/lib/sound'
-import { load, save, type Treat } from '@/lib/store'
+import { load, type Treat } from '@/lib/store'
 import { Signboard } from './Deed'
 import { Figure, type FigureKind } from './Figure'
 import styles from './Finale.module.css'
 import { Ledger } from './Ledger'
 import { pledgeImage } from './pledgeImage'
 import { Thumb } from './Thumb'
+import { put } from './useShelf'
 
 interface Props {
   game: Game
@@ -45,6 +46,8 @@ export default function Finale({ game, verdict, region, menu, week, onAgain }: P
   useEffect(() => {
     sound('win')
     setTreats(load('treats') ?? [])
+    // 한 판을 끝까지 둔 사람에게는 첫 화면의 흐름 안내를 접어 둔다
+    put('guide', true)
     document.documentElement.style.overflow = 'hidden'
     return () => void (document.documentElement.style.overflow = '')
   }, [])
@@ -70,10 +73,10 @@ export default function Finale({ game, verdict, region, menu, week, onAgain }: P
     sound('stamp')
     const next = [
       ...(load('treats') ?? []),
-      { at: Date.now(), region: region.slug, nick: region.nick, shop: shop.name, winner: pledge.winner, payer: pledge.payer },
+      { at: Date.now(), region: region.slug, nick: region.nick, shop: shop.name, slug: shop.slug, winner: pledge.winner, payer: pledge.payer },
     ].slice(-200)
-    save('treats', next)
-    save('game', null)
+    put('treats', next)
+    put('game', null)
     setTreats(next)
     draw().catch(() => {})
   }
@@ -223,7 +226,8 @@ export default function Finale({ game, verdict, region, menu, week, onAgain }: P
                 </div>
               </section>
               <p className={styles.source}>출처: GenRank.com, {weekText(week)} 측정. 문을 여는지는 지도에서 확인하세요.</p>
-              <Ledger treats={treats} onClear={() => (save('treats', null), setTreats([]))} />
+              <p className={styles.next}>먹고 와서 다시 열면 다녀왔는지 묻습니다. 다녀온 집에는 {region.nick} 발도장을 찍습니다.</p>
+              <Ledger treats={treats} onClear={() => (put('treats', null), setTreats([]))} />
             </div>
           )}
         </div>
