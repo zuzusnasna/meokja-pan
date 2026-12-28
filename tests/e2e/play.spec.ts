@@ -8,11 +8,11 @@ test('둘이서 한 판을 끝까지 두고 각서에 지장을 찍는다', asyn
   await page.getByText('둘', { exact: true }).click()
   await page.getByLabel('1번째 사람 이름').fill('민수')
   await page.getByLabel('2번째 사람 이름').fill('지영')
-  const guests = page.locator('form li').filter({ hasNot: page.locator('input') })
+  const guests = page.locator('form li:visible').filter({ hasNot: page.locator('input') })
   await expect(guests).toHaveCount(2)
   const ais = await guests.allInnerTexts()
   await page.getByRole('button', { name: '판 벌이기' }).click()
-  const seats = page.locator('[data-phase] ol > li b')
+  const seats = page.getByRole('list', { name: '참가자와 남은 돈' }).locator('b')
   expect((await seats.allInnerTexts()).slice(2), '빈자리에 보인 AI가 그대로 앉는다').toEqual(ais)
   await playUntil(page, '[data-go=pick]')
 
@@ -44,6 +44,18 @@ test('둘이서 한 판을 끝까지 두고 각서에 지장을 찍는다', asyn
 
   await page.getByRole('button', { name: '한 판 더' }).click()
   await expect(page.getByLabel('1번째 사람 이름')).toHaveValue('민수')
+})
+
+test('AI 차례에 새로고침해도 방금 산 집이 남는다', async ({ page }) => {
+  await fixDice(page, 3)
+  await page.goto('/seoul-seongdong')
+  await page.locator('[data-go=start]').click()
+  await page.locator('[data-go=roll]').click()
+  await page.locator('[data-go=buy]').click()
+  const players = page.getByRole('list', { name: '참가자와 남은 돈' }).getByRole('listitem')
+  await expect(players.nth(1), 'AI 차례로 넘어간다').toHaveAttribute('aria-current', 'true')
+  await page.reload()
+  await expect(players.first()).toContainText('가게 1')
 })
 
 test('새로고침해도 두던 판이 그대로다', async ({ page }) => {
@@ -87,7 +99,7 @@ test('버튼을 두 번 빨리 눌러도 주사위는 한 번만 구른다', asy
   await fixDice(page, 5)
   const roll = async (times: 1 | 2) => {
     await page.goto('/')
-    await page.evaluate(() => localStorage.clear())
+    await page.evaluate(() => localStorage.removeItem('meokja-pan:1:game'))
     await page.reload()
     await page.locator('[data-go=start]').click()
     await page.locator('[data-go=roll]').click({ clickCount: times })

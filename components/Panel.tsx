@@ -26,7 +26,7 @@ export function Panel({ view, models, human, onAct, onSkip, onOpen }: Props) {
 
   return (
     <div className={styles.panel}>
-      <ol className={styles.players}>
+      <ol className={styles.players} aria-label="참가자와 남은 돈">
         {game.seats.map((s, i) => {
           const p = game.players[i]!
           const homes = ownedBy(game, i).length

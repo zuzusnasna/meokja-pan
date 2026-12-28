@@ -199,7 +199,11 @@ export function useGame(onSettle: (game: Game) => void) {
           g = frame.game
         }
         const ai: boolean = g.stage.name !== 'over' && g.seats[g.turn]!.kind === 'ai'
-        if (ai) await rest(g.stage.name === 'offer' ? 700 : 420)
+        if (ai) {
+          // AI 차례가 도는 사이에 창을 닫아도 방금 한 일은 남는다
+          settle.current(g)
+          await rest(g.stage.name === 'offer' ? 700 : 420)
+        }
         if (l.run !== mine) return
         next = ai ? aiAction(g) : null
       }
