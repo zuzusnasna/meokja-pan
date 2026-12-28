@@ -2,7 +2,7 @@
 
 **동네 맛집 걸고 한 판, 꼴찌가 쏩니다.** 휴대폰 하나로 하는 밥값 내기 보드게임입니다. 판에 깔리는 열두 집은 AI 여섯 곳이 "마포 맛집 추천해 줘" 같은 질문에 실제로 댄 가게입니다.
 
-**바로 하기: [meokja-pan.vercel.app](https://meokja-pan.vercel.app)**
+**바로 하기: [meokja-pan.vercel.app](https://meokja-pan.vercel.app)** · [시연 영상(1분 42초)](https://youtu.be/hRYqaEF2toc)
 
 ![휴대폰으로 연 마포 판. "몇이서 먹나요?"에서 둘을 고르고 "주사위 굴리기"를 누르자 6과 2가 나와 여덟 칸 앞 을밀대에 서고, 제미나이가 한 소개 문장을 읽은 뒤 4만 4천원에 산다](docs/images/play.webp)
 
