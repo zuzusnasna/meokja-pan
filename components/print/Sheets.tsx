@@ -143,7 +143,7 @@ export function Sheets({ region, menu, week, shops, models, address, qr }: Sheet
 
 function Sheet({ title, name, source, note, children }: { title: string; name: string; source: string; note?: string; children: ReactNode }) {
   return (
-    <section className={styles.sheet} aria-label={title}>
+    <section className={styles.sheet} data-sheet aria-label={title}>
       <header>
         <h2>{title}</h2>
         {note && <p>{note}</p>}
