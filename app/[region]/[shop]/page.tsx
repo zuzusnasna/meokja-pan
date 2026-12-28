@@ -6,7 +6,7 @@ import { archive, poolsOf, regionOf } from '@/lib/server/boards'
 import { shopMeta } from '@/lib/server/meta'
 
 export const revalidate = 3600
-/** 가게 2,700곳은 처음 열릴 때 만들어 두고 그 뒤로는 만든 것을 보여 준다. */
+/** 가게 약 2,800곳은 처음 열릴 때 만들어 두고 그 뒤로는 만든 것을 보여 준다. */
 export const generateStaticParams = () => []
 
 type Props = { params: Promise<{ region: string; shop: string }> }

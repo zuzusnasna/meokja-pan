@@ -157,7 +157,7 @@ AI의 추천은 한 번 물어서는 알 수 없고, 다시 물으면 대개 바
 | 동네와 차림 | [마포 밥판](https://meokja-pan.vercel.app/seoul-mapo), [부산 커피판](https://meokja-pan.vercel.app/busan/coffee) | 150 |
 | 질문 | [마포 맛집 추천해 줘](https://meokja-pan.vercel.app/seoul-mapo/ask), [부산 카페 추천해 줘](https://meokja-pan.vercel.app/busan/coffee/ask) | 150 |
 | AI 대국 | [마포 밥판 기보](https://meokja-pan.vercel.app/seoul-mapo/match), [부산 커피판 기보](https://meokja-pan.vercel.app/busan/coffee/match) | 150 |
-| 가게 | [마포옥](https://meokja-pan.vercel.app/seoul-mapo/%EB%A7%88%ED%8F%AC%EC%98%A5) | 약 2,700 |
+| 가게 | [마포옥](https://meokja-pan.vercel.app/seoul-mapo/%EB%A7%88%ED%8F%AC%EC%98%A5) | 약 2,800 |
 
 가게와 소개 문장 옆에는 GenRank.com 원문으로 가는 링크가 있고, 화면마다 `출처: GenRank.com`과 측정한 주를 적습니다.
 
