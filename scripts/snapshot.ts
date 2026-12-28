@@ -1,0 +1,62 @@
+/**
+ * 한 주에 한 번, 동네마다 판에 올릴 후보를 새로 뽑아 data/boards.json.gz에 담는다.
+ *   GENRANK_API_KEY=... npm run snapshot
+ *   npm run snapshot -- --from <저장해 둔 원문 폴더>   (API를 부르지 않는다)
+ */
+import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { gzipSync } from 'node:zlib'
+import type { Archive } from '../lib/board/archive.ts'
+import { buildPool, questionsFor } from '../lib/board/pool.ts'
+import { call } from '../lib/genrank/client.ts'
+import type { ApiResult, ApiRun } from '../lib/genrank/types.ts'
+import { placesOf, toRegion, type ApiRegion } from '../lib/regions.ts'
+
+const patient = { timeout: 60_000, tries: 6, maxWait: 90 }
+const from = process.argv.includes('--from') ? process.argv[process.argv.indexOf('--from') + 1]! : null
+
+async function load(): Promise<{ regions: ApiRegion[]; results: ApiResult[] }> {
+  if (from) {
+    const read = <T>(file: string) => JSON.parse(readFileSync(join(from, file), 'utf8')) as T
+    const results = readdirSync(join(from, 'bulk')).filter((f) => f.endsWith('.json')).flatMap((f) => read<{ results: ApiResult[] }>(`bulk/${f}`).results)
+    return { regions: read<{ regions: ApiRegion[] }>('api/regions_ko.json').regions, results }
+  }
+  const { data: runs } = await call<{ runs: ApiRun[] }>('/runs?scope=regional&weeks=1', patient)
+  if (!runs.runs.some((r) => r.status === 'completed')) throw new Error('이번 주 측정이 아직 끝나지 않았습니다')
+  const { data } = await call<{ regions: ApiRegion[] }>('/regions', patient)
+  const slugs = data.regions.flatMap((r) => questionsFor(r.slug, r.leaves.filter((l) => l.published).map((l) => l.key)))
+  const results: ApiResult[] = []
+  for (let i = 0; i < slugs.length; i += 20) {
+    const { data: page, remaining } = await call<{ results: ApiResult[] }>(`/questions/results?slugs=${slugs.slice(i, i + 20).join(',')}`, patient)
+    results.push(...page.results)
+    console.log(`질문 ${results.length}/${slugs.length} · 오늘 남은 호출 ${remaining ?? '?'}`)
+  }
+  return { regions: data.regions, results }
+}
+
+const { regions, results } = await load()
+const byRegion = Map.groupBy(results, (r) => r.question.slug.split('--')[1]!)
+const week = results.map((r) => r.week_start).sort().at(-1)!
+const archive: Archive = { week, models: {}, regions: [], pools: {} }
+
+for (const r of regions) {
+  const mine = byRegion.get(r.slug)
+  const dining = mine?.find((x) => x.question.slug.startsWith('places-dining--'))
+  if (!mine || !dining) continue
+  for (const m of mine.flatMap((x) => x.models)) archive.models[m.model_id] = m.name
+  const region = toRegion(r, regions, mine.map((x) => x.question.slug).sort(), dining.question.text)
+  const place = { slug: r.slug, places: placesOf(region) }
+  const pools = { bap: buildPool(place, mine, 'bap'), coffee: buildPool(place, mine, 'coffee') }
+  if (pools.bap.length < 12 || pools.coffee.length < 12) {
+    console.warn(`${region.name}: 가게가 모자라 뺐습니다 (밥 ${pools.bap.length}, 커피 ${pools.coffee.length})`)
+    continue
+  }
+  archive.regions.push(region)
+  archive.pools[r.slug] = pools
+}
+archive.regions.sort((a, b) => a.group.localeCompare(b.group, 'ko') || a.nick.localeCompare(b.nick, 'ko'))
+
+mkdirSync('data', { recursive: true })
+const packed = gzipSync(JSON.stringify(archive), { level: 9 })
+writeFileSync('data/boards.json.gz', packed)
+console.log(`${week} 주 · 동네 ${archive.regions.length}곳 · ${(packed.length / 1024).toFixed(0)}KB`)
