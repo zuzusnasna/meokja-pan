@@ -3,6 +3,8 @@
   position: relative;
   z-index: 0;
   display: inline-block;
+  /* 'Yeon Sung'으로 쓴 세 글자의 폭. 글꼴이 늦게 와도 옆의 동네 고르기를 아래 줄로 밀지 않는다 */
+  width: calc(2.16em + 8px);
   padding: 0 4px;
   color: var(--red);
   --logo: 54px;

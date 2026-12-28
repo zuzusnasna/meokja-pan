@@ -49,6 +49,28 @@ for (const { name, width, height } of SCREENS)
     await expect(page.getByRole('button', { name: '주사위 굴리기' })).toBeInViewport({ ratio: 1 })
   })
 
+test('글꼴이 늦게 와도 판과 굴리는 단추가 밀리지 않는다', async ({ page }) => {
+  let arrive = () => {}
+  const late = new Promise<void>((ok) => (arrive = ok))
+  await page.route('**/*.woff2', async (route) => {
+    await late
+    await route.continue()
+  })
+  const board = page.getByRole('region', { name: '마포 먹자판' }).locator('[data-cell="0"]')
+  const before: number[] = []
+  for (const { width, height } of SCREENS) {
+    await page.setViewportSize({ width, height })
+    if (before.length === 0) await page.goto('/', { waitUntil: 'commit' })
+    before.push((await board.boundingBox())!.y)
+  }
+  arrive()
+  await expect.poll(() => page.evaluate(() => document.fonts.check("38px 'Yeon Sung'", '먹자판'))).toBe(true)
+  for (const [i, { width, height }] of SCREENS.entries()) {
+    await page.setViewportSize({ width, height })
+    expect.soft(Math.abs((await board.boundingBox())!.y - before[i]!), `${width}×${height}`).toBeLessThan(2)
+  }
+})
+
 test('다시 온 사람에게 지난번 동네를 알려 줘도 굴리는 단추가 첫 화면에 남는다', async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('meokja-pan:1:last', JSON.stringify({ region: 'busan', nick: '부산', menu: 'bap' })))
   for (const { width, height } of SCREENS) {
