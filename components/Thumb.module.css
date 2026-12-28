@@ -1,0 +1,74 @@
+.pad {
+  --fill: 0;
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 112px;
+  height: 112px;
+  background: none;
+  border: 3px dashed var(--red);
+  border-radius: 50%;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.pad svg {
+  position: absolute;
+  width: 82px;
+  height: 102px;
+  opacity: 0;
+  transform: rotate(9deg);
+}
+
+.pad path {
+  fill: none;
+  stroke: var(--red);
+  stroke-width: 2.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.pad span {
+  color: var(--red);
+  font: 400 25px/1 var(--jua);
+}
+
+.pad:not(.done) {
+  animation: call 1.4s ease-in-out infinite;
+}
+
+.holding {
+  animation: none !important;
+  transform: scale(0.95);
+}
+
+.holding span {
+  opacity: 0;
+}
+
+.holding svg {
+  opacity: 0.85;
+  transition: opacity 0.65s ease-in;
+}
+
+.done {
+  border-color: transparent;
+}
+
+.done svg {
+  opacity: 1;
+}
+
+@keyframes call {
+  50% {
+    transform: scale(1.06);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pad:not(.done) {
+    animation: none;
+  }
+}

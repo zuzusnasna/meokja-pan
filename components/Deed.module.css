@@ -1,0 +1,134 @@
+.sign {
+  --w: 108px;
+  --h: 58px;
+  position: relative;
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  width: calc(var(--w) + 6px);
+  color: var(--ink);
+  background: #fffaf0;
+  border: 2.5px solid var(--ink);
+}
+
+.awning {
+  height: 14px;
+  background: repeating-linear-gradient(90deg, var(--c) 0 13px, var(--cream) 13px 26px);
+  border-bottom: 2px solid var(--ink);
+}
+
+.sign > :nth-child(2) {
+  height: calc(var(--h) + 8px);
+}
+
+.value {
+  color: var(--on);
+  background: var(--c);
+  border-top: 2px solid var(--ink);
+  font: 600 13px/22px var(--body);
+  text-align: center;
+}
+
+.seal {
+  position: absolute;
+  left: 50%;
+  top: 44%;
+  padding: 4px 9px 2px;
+  color: var(--red);
+  background: rgb(255 250 240 / 0.9);
+  border: 4px solid var(--red);
+  border-radius: 6px;
+  font: 400 32px/1 var(--jua);
+  white-space: nowrap;
+  transform: translate(-50%, -50%) rotate(-13deg);
+  animation: thump 0.24s cubic-bezier(0.2, 0.9, 0.3, 1);
+}
+
+.regular {
+  color: var(--blue);
+  border-color: var(--blue);
+  border-radius: 50%;
+  padding: 13px 8px 11px;
+  font-size: 25px;
+}
+
+@keyframes thump {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -50%) rotate(-24deg) scale(2.3);
+  }
+  70% {
+    opacity: 1;
+    transform: translate(-50%, -50%) rotate(-12deg) scale(0.93);
+  }
+}
+
+.deed {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+}
+
+.side {
+  flex: 1;
+  min-width: 0;
+}
+
+.callerRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 7px;
+  font: 600 12.5px/1.3 var(--body);
+}
+
+.callers {
+  display: inline-flex;
+}
+
+.callers svg {
+  width: 22px;
+  height: 22px;
+  margin-right: -2px;
+}
+
+.silent {
+  opacity: 0.28;
+  filter: grayscale(1);
+}
+
+.quote {
+  display: -webkit-box;
+  overflow: hidden;
+  margin: 4px 0 3px;
+  font: 400 17.5px/1.32 var(--yeon);
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+
+.quote cite {
+  color: var(--ink-soft);
+  font: 600 12px/1 var(--body);
+}
+
+.noQuote {
+  margin: 5px 0;
+  color: var(--ink-soft);
+  font-size: 13.5px;
+}
+
+.more {
+  padding: 3px 0;
+  color: var(--ink-soft);
+  background: none;
+  border: 0;
+  font: 600 12.5px/1.3 var(--body);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .seal {
+    animation: none;
+  }
+}

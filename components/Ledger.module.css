@@ -1,0 +1,56 @@
+.ledger {
+  width: 100%;
+  padding: 14px 16px 10px;
+  color: var(--ink);
+  background: repeating-linear-gradient(transparent 0 31px, rgb(45 105 171 / 0.28) 31px 32px) 0 46px, #fffaf0;
+  border: 2.5px solid var(--ink);
+}
+
+.ledger h3 {
+  font: 400 22px/32px var(--jua);
+}
+
+.top {
+  font-weight: 600;
+  line-height: 32px;
+}
+
+.ledger ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ledger li {
+  display: flex;
+  gap: 10px;
+  font-size: 15px;
+  line-height: 32px;
+}
+
+.ledger li span:first-child {
+  flex: none;
+  color: var(--ink-soft);
+}
+
+.ledger li b {
+  flex: 1;
+  overflow: hidden;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.note {
+  color: var(--ink-soft);
+  font-size: 13px;
+  line-height: 32px;
+}
+
+.note button {
+  height: 32px;
+  margin-left: 6px;
+  background: none;
+  border: 0;
+  text-decoration: underline;
+}
