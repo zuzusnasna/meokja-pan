@@ -63,6 +63,21 @@ test('질문마다 주소가 있고, AI 여섯 곳의 답을 원문으로 가는
   expect([...html.matchAll(/<link rel="canonical" href="([^"]+)"/g)].map((m) => new URL(m[1]!).pathname)).toEqual(['/seoul-mapo/coffee/ask'])
 })
 
+test('판이 있는 쪽과 다른 쪽을 오가도 스크립트 오류가 나지 않는다', async ({ page }) => {
+  const errors: string[] = []
+  page.on('pageerror', (e) => errors.push(e.message))
+  await page.goto('/seoul-mapo')
+  await expect(page.getByRole('button', { name: '주사위 굴리기' })).toBeVisible()
+  await page.getByRole('link', { name: 'AI 여섯 곳의 답 모두 보기' }).click()
+  await expect(page).toHaveURL('/seoul-mapo/ask')
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('“마포 맛집 추천해 줘”')
+  await page.getByRole('link', { name: '이 답으로 깐 판에서 한 판' }).click()
+  await expect(page).toHaveURL('/seoul-mapo')
+  await page.getByRole('button', { name: '주사위 굴리기' }).click()
+  await expect(page.getByText('1/8라운드')).toBeVisible()
+  expect(errors).toEqual([])
+})
+
 test('소식의 머리기사는 네 번 물은 결과이고, 가장 많이 나온 집마다 근거를 단다', async ({ page }) => {
   await page.goto('/news')
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(/^같은 AI에게 네 번 물었더니, 네 번 다 같은 밥집을 댄 경우는 \d+%$/)

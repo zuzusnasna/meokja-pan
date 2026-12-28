@@ -187,6 +187,8 @@ export function Dice({ dice, throws, rolling, pace }: DiceProps) {
 
     const draw = (ms: number) => {
       const { width, height } = stage.getBoundingClientRect()
+      // 다른 쪽으로 넘어가면 판이 접히면서 크기가 0이 된다. 그릴 것이 없다
+      if (width === 0 || height === 0) return
       const size = height / TALL
       const ratio = Math.min(3, window.devicePixelRatio || 1)
       const w = Math.round(el.clientWidth * ratio)
