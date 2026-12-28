@@ -3,7 +3,8 @@ import { BoardPage } from '@/components/BoardPage'
 import { regionOf } from '@/lib/server/boards'
 import { HOME_REGION } from '@/lib/site'
 
-export const revalidate = 3600
+// 0시에 판이 바뀐다. 어제 만든 쪽을 5분 넘게 붙들지 않는다
+export const revalidate = 300
 
 export const metadata: Metadata = {
   alternates: { canonical: '/' },

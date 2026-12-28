@@ -100,6 +100,6 @@ npm run build && npm run e2e    # 휴대폰과 컴퓨터 크기에서 한 판을
 
 [meokja-pan.vercel.app](https://meokja-pan.vercel.app)은 `main`에 올릴 때마다 Vercel이 새로 배포합니다. 따로 배포하려면 Vercel에서 이 저장소를 가져온 뒤 환경 변수 `GENRANK_API_KEY`를 넣으면 됩니다. 다른 설정은 없습니다.
 
-오늘의 판과 AI 대국은 한국 시간 0시에 바뀝니다. 쪽은 한 시간 동안 저장해 두고 쓰므로, 0시가 지나면 [GitHub Actions](../.github/workflows/daily.yml)가 동네 판과 기보를 먼저 한 번씩 열어 오늘 것으로 바꿔 둡니다. GenRank.com API는 부르지 않습니다.
+오늘의 판과 AI 대국은 한국 시간 0시에 바뀝니다. 날마다 바뀌는 쪽은 5분 동안 저장해 두고 쓰므로, 0시 6분에 [GitHub Actions](../.github/workflows/daily.yml)가 동네 판과 기보를 먼저 한 번씩 열어 오늘 것으로 바꿔 둡니다. GenRank.com API는 부르지 않습니다.
 
 GenRank.com의 지역 측정은 일요일에 끝납니다. 월요일 아침 [GitHub Actions](../.github/workflows/weekly.yml)가 저장해 둔 판과 신문을 새로 만들어 검사하고 올립니다. 저장소 비밀 값에 `GENRANK_API_KEY`가 있을 때만 돕니다.
