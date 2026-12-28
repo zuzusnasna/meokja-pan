@@ -19,7 +19,7 @@ export const regionOf = (slug: string) => regions.find((r) => r.slug === slug) ?
 const boards = createBoards({
   archive,
   call,
-  cached: (key, ttl, load) => unstable_cache(load, ['meokja-pan', 'pools-3', key], { revalidate: ttl })(),
+  cached: (key, ttl, load) => unstable_cache(load, ['meokja-pan', 'pools-4', key], { revalidate: ttl })(),
   now: Date.now,
 })
 

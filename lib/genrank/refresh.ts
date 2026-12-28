@@ -7,11 +7,11 @@ import { GenRankError, type Reply } from './client.ts'
 import type { ApiResult, ApiRun } from './types.ts'
 
 /*
- * 새 측정이 나오면 판을 다시 만드는 순서
+ * 새 측정이 나오면 판을 다시 만드는 순서 (아래 refresh)
  *
- * 1. 3시간에 한 번 GET /runs로 가장 최근에 끝난 측정 주를 묻는다. (latestWeek)
- * 2. 저장해 둔 판의 주와 다르면 그 동네의 답을 GET /questions/results로 다시 받는다. (newBoard)
- * 3. 받은 답으로 판, 땅값, 소개 문장, 네 주의 표를 다시 만들어 주 이름을 붙여 저장한다. 같은 주에는 다시 부르지 않는다.
+ * 1. 3시간에 한 번 GET /runs로 가장 최근에 끝난 측정 주를 묻는다.
+ * 2. 새 주가 나왔으면 그 동네를 처음 여는 요청에서 GET /questions/results로 그 주의 답을 다시 받는다.
+ * 3. 받은 답으로 판, 땅값, 소개 문장, 네 주의 표를 다시 만들어 저장한다. 같은 주에는 다시 부르지 않는다.
  * 4. 받지 못하면 저장해 둔 판을 내주고, 왜 그런지(why)를 화면에 알린다.
  *
  * 월요일 아침에는 scripts/snapshot.ts가 75곳을 한꺼번에 받아 저장해 둔 판 자체를 바꾼다. (.github/workflows/weekly.yml)
@@ -51,7 +51,10 @@ export interface Parts {
   now: () => number
 }
 
+/** 그 동네의 이번 주 답이 아직 없다 */
 class NotYet extends Error {}
+/** 한도에 닿았거나 연결되지 않아 쉬는 중이라 부르지 않았다 */
+class Resting extends Error {}
 
 interface Rest {
   /** 이때까지 부르지 않는다 */
@@ -64,7 +67,7 @@ const midnightKst = (now: number) => (Math.floor((now + 9 * HOUR * 1000) / 86_40
 
 type Call = Parts['call']
 
-/** 1. 가장 최근에 끝난 측정 주를 묻는다. */
+/** 가장 최근에 끝난 측정 주를 묻는다. */
 async function latestWeek(call: Call): Promise<string> {
   const { data, stale } = await call<{ runs: ApiRun[] }>('/runs?scope=regional&weeks=1')
   if (stale) throw new GenRankError('GenRank.com이 예전 답을 보냈습니다')
@@ -77,7 +80,7 @@ async function latestWeek(call: Call): Promise<string> {
   return week
 }
 
-/** 2. 그 주의 답을 다시 받아 3. 판을 새로 만든다. 가게가 모자라면 null이고, 그 주에는 다시 묻지 않는다. */
+/** 그 주의 답을 받아 판을 새로 만든다. 가게가 모자라면 null이고, 그 주에는 다시 묻지 않는다. */
 async function newBoard(call: Call, region: Region, week: string) {
   const { data } = await call<{ results: ApiResult[] }>(`/questions/results?slugs=${region.questions.join(',')}`)
   const results = data.results.filter((r) => r.week_start === week)
@@ -104,12 +107,13 @@ export function createBoards({ archive, call, cached, now }: Parts) {
   let seen = { week: '', at: 0 }
 
   const guarded: Call = async <T>(path: string) => {
+    if (now() < rest.until) throw new Resting()
     const reply = await call<T>(path)
     if (reply.remaining !== null && reply.remaining < FLOOR) rest = { until: midnightKst(now()), why: 'limit' }
     return reply
   }
 
-  /** 저장해 둔 것이 있으면 그것을 쓰고, 같은 것을 동시에 여럿이 물으면 한 번만 부른다. */
+  /** 저장한 것이 있으면 그것을 쓰고, 같은 것을 동시에 여럿이 물으면 한 번만 부른다. */
   const flying = new Map<string, Promise<unknown>>()
   const once = <T>(key: string, ttl: number, load: () => Promise<T>): Promise<T> => {
     const going = flying.get(key) as Promise<T> | undefined
@@ -117,6 +121,18 @@ export function createBoards({ archive, call, cached, now }: Parts) {
     const started = cached(key, ttl, load).finally(() => flying.delete(key))
     flying.set(key, started)
     return started
+  }
+
+  /** 새 측정이 나왔으면 판을 다시 만들고, 아니면 이미 만들어 저장한 판을 쓴다. */
+  const refresh = async (region: Region) => {
+    // GET /runs: 가장 최근에 끝난 측정 주를 3시간에 한 번 묻는다
+    const turn = Math.floor(now() / (CHECK_EVERY * 1000))
+    seen = await once(`week:${turn}`, CHECK_EVERY, async () => ({ week: await latestWeek(guarded), at: now() }))
+    const { week } = seen
+
+    // GET /questions/results: 새 주가 나오면 저장한 이름이 달라지므로, 그 주의 답을 다시 받아 판을 만들고 저장한다
+    const board = await once(`board:${region.slug}:${week}`, KEEP_FOR, () => newBoard(guarded, region, week))
+    return { week, board }
   }
 
   /** 저장해 둔 판도 가장 최근 측정으로 만든 것이라면 그렇다고 알린다. */
@@ -131,19 +147,16 @@ export function createBoards({ archive, call, cached, now }: Parts) {
     async get(slug: string): Promise<Pools | null> {
       const region = regionOf(slug)
       if (!region) return null
-      const pause = [rest, resting.get(slug)].find((r) => r && now() < r.until)
-      if (pause) return savedOf(slug, pause.why)
+      const pause = resting.get(slug)
+      if (pause && now() < pause.until) return savedOf(slug, pause.why)
       try {
-        // 새 측정이 끝나면 week가 바뀌고, week가 든 열쇠로는 저장한 것이 없으니 답을 다시 받는다
-        const week = await once('week', CHECK_EVERY, () => latestWeek(guarded))
-        seen = { week, at: now() }
-        if (now() < rest.until) return savedOf(slug, rest.why)
-        const made = await once(`board:${region.slug}:${week}`, KEEP_FOR, () => newBoard(guarded, region, week))
-        if (!made) return savedOf(slug, 'few')
+        const { week, board } = await refresh(region)
+        if (!board) return savedOf(slug, 'few')
         const past = archive.weeks[slug]!
-        const weeks = { bap: follow(past.bap, { week, firsts: made.firsts.bap }), coffee: follow(past.coffee, { week, firsts: made.firsts.coffee }) }
-        return { week, pools: made.pools, weeks, echo: made.echo, live: true, why: null }
+        const weeks = { bap: follow(past.bap, { week, firsts: board.firsts.bap }), coffee: follow(past.coffee, { week, firsts: board.firsts.coffee }) }
+        return { week, pools: board.pools, weeks, echo: board.echo, live: true, why: null }
       } catch (error) {
+        if (error instanceof Resting) return savedOf(slug, rest.why)
         // 연결 실패, 한도, 틀린 키, 서버 오류는 어느 동네나 같다. 그 밖은 이 동네만의 일이다.
         const why: Why = error instanceof NotYet ? 'early' : error instanceof GenRankError && error.status === 429 ? 'limit' : 'down'
         if (error instanceof GenRankError && error.status !== 400 && error.status !== 404) {
