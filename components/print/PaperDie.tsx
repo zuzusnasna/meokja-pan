@@ -1,3 +1,4 @@
+import { RED } from '@/lib/palette'
 import styles from './Sheets.module.css'
 
 /** 접으면 주사위가 되는 전개도. 마주 보는 면을 더하면 7이고, 화면의 주사위처럼 1만 빨갛다. */
@@ -72,7 +73,7 @@ export const PaperDie = () => (
       <g key={n} transform={`translate(${col * S} ${row * S})`}>
         <rect width={S} height={S} fill="#fffef6" stroke="#2b1d14" strokeWidth={0.45} />
         {PIPS[n]!.map(([x, y], i) => (
-          <circle key={i} cx={S * (0.5 + x)} cy={S * (0.5 + y)} r={n === 1 ? 3 : 1.75} fill={n === 1 ? '#d63d2a' : '#2b1d14'} />
+          <circle key={i} cx={S * (0.5 + x)} cy={S * (0.5 + y)} r={n === 1 ? 3 : 1.75} fill={n === 1 ? RED : '#2b1d14'} />
         ))}
       </g>
     ))}

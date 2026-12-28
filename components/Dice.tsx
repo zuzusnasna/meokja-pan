@@ -3,11 +3,10 @@
 import { useEffect, useRef } from 'react'
 import { hash, rng } from '@/lib/board/deal'
 import { apply, DICE_MS, FACES, hull, LATE_MS, poseAt, ROLL_MS, ROUND, SIDE, throwOf, type Pose, type V3 } from '@/lib/dice3d'
+import { INK, RED } from '@/lib/palette'
 import styles from './Dice.module.css'
 import { DISTANCE, EYE, PIVOT, TALL, TILT } from './stage'
 
-const INK = '#2b1d14'
-const RED = '#d63d2a'
 const LIGHT = [255, 254, 246] as const
 const SHADE = [206, 185, 136] as const
 /** 빛은 왼쪽 위에서 온다. 말과 판의 그림자와 같은 쪽이다. */

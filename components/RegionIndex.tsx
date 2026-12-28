@@ -13,7 +13,7 @@ export function RegionIndex({ current, menu }: { current: string | null; menu: M
         <h2>우리 동네 판은 여기 있습니다</h2>
         <dl>
           {groups.map((g) => (
-            <div key={g.name}>
+            <div key={g.name} className={g.list.length > 3 ? styles.wide : ''}>
               <dt>{g.name}</dt>
               <dd>
                 {g.list.map((r) => (

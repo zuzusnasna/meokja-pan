@@ -4,6 +4,7 @@ import type { Shop } from '@/lib/board/pool'
 import { weekText } from '@/lib/format'
 import { fingerprint } from '@/lib/fingerprint'
 import type { Pledge } from '@/lib/game/pledge'
+import { INK, RED, STREET } from '@/lib/palette'
 import { Figure, type FigureKind } from './Figure'
 
 interface Info {
@@ -17,9 +18,7 @@ interface Info {
 
 const W = 1080
 const H = 1350
-const TIER = ['#efb11d', '#3c8d5a', '#2d69ab', '#d63d2a']
 const FONT = { do: '"Do Hyeon"', jua: '"Jua"', yeon: '"Yeon Sung"', plex: '"IBM Plex Sans KR"', song: '"Song Myung"' }
-const INK = '#2b1d14'
 
 function wrap(ctx: CanvasRenderingContext2D, text: string, width: number): string[] {
   const lines: string[] = []
@@ -87,7 +86,7 @@ export async function pledgeImage({ shop, pledge, date, nick, week, winner }: In
   ctx.strokeStyle = '#fff4d6'
   ctx.lineWidth = 22
   ctx.strokeText('먹자판', 64, 162)
-  ctx.fillStyle = '#d63d2a'
+  ctx.fillStyle = RED
   ctx.fillText('먹자판', 64, 162)
   ctx.font = `36px ${FONT.jua}`
   ctx.fillStyle = '#fff4d6'
@@ -122,10 +121,10 @@ export async function pledgeImage({ shop, pledge, date, nick, week, winner }: In
   ctx.fillStyle = '#fffaf0'
   ctx.fillRect(sign.x, sign.y, sign.w, sign.h)
   for (let i = 0; i < 10; i++) {
-    ctx.fillStyle = i % 2 ? '#fff4d6' : TIER[shop.tier]!
+    ctx.fillStyle = i % 2 ? '#fff4d6' : STREET[shop.tier]!
     ctx.fillRect(sign.x + (sign.w / 10) * i, sign.y, sign.w / 10, 46)
   }
-  ctx.fillStyle = TIER[shop.tier]!
+  ctx.fillStyle = STREET[shop.tier]!
   ctx.fillRect(sign.x, sign.y + sign.h - 52, sign.w, 52)
   ctx.strokeStyle = INK
   ctx.lineWidth = 6
@@ -156,7 +155,7 @@ export async function pledgeImage({ shop, pledge, date, nick, week, winner }: In
   ctx.translate(745, 965)
   ctx.rotate(0.16)
   ctx.scale(1.72, 1.72)
-  ctx.strokeStyle = '#d63d2a'
+  ctx.strokeStyle = RED
   ctx.lineWidth = 2.7
   ctx.lineCap = 'round'
   for (const d of fingerprint(pledge.signer)) ctx.stroke(new Path2D(d))

@@ -27,8 +27,7 @@
 }
 
 .inner dt {
-  font: 400 18px/40px var(--jua);
-  opacity: 0.85;
+  font: 400 17px/40px var(--jua);
 }
 
 .inner dd {
@@ -53,6 +52,23 @@
 
 .inner a:focus-visible {
   outline-color: var(--cream);
+}
+
+/* 휴대폰에서는 동네가 적은 지역을 둘씩 나란히 놓는다. */
+@media (max-width: 899px) {
+  .inner dl {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: 22px;
+  }
+
+  .wide {
+    grid-column: 1 / -1;
+  }
+
+  .inner dl > div:not(.wide) {
+    grid-template-columns: 42px 1fr;
+  }
 }
 
 @media (min-width: 900px) {

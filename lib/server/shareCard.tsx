@@ -6,6 +6,7 @@ import { Figure } from '../../components/Figure.tsx'
 import type { Menu, Shop } from '../board/pool.ts'
 import { signFace, signLines } from '../board/sign.ts'
 import { count, native, percent, weekText, won } from '../format.ts'
+import { CREAM, INK, RED, STREET, WOOL } from '../palette.ts'
 import { archive, regionOf, regions } from './boards.ts'
 import { storiesOf } from './stories.ts'
 
@@ -19,14 +20,8 @@ const font = (name: string, file: string) => ({
 })
 const fonts = () => [font('jua', 'jua'), font('do', 'do-hyeon'), font('yeon', 'yeon-sung')]
 
-const INK = '#2b1d14'
-const CREAM = '#fff4d6'
-const TIER = [
-  ['#efb11d', INK],
-  ['#3c8d5a', '#fff'],
-  ['#2d69ab', '#fff'],
-  ['#d63d2a', '#fff'],
-] as const
+/** 간판 바탕색과 그 위에 얹는 글자색 */
+const TIER = STREET.map((color, i) => [color, i === 0 ? INK : '#fff'] as const)
 
 const row: CSSProperties = { display: 'flex' }
 const column: CSSProperties = { display: 'flex', flexDirection: 'column' }
@@ -48,7 +43,7 @@ const Trim = ({ style }: { style: CSSProperties }) => (
 
 function SignCell({ shop }: { shop: Shop }) {
   const { lines, size } = signLines(shop.sign)
-  const [color, on] = TIER[shop.tier]
+  const [color, on] = TIER[shop.tier]!
   return (
     <div style={{ ...column, width: 232, height: 158, margin: 5, background: '#fffaf0', border: `5px solid ${INK}` }}>
       <div style={{ ...row, height: 26, borderBottom: `4px solid ${INK}` }}>
@@ -104,13 +99,13 @@ export async function shareCard(slug: string, menu: Menu) {
     return next ? [...list, next] : list
   }, [])
   return new ImageResponse(
-    <div style={{ ...row, position: 'relative', width: '100%', height: '100%', color: CREAM, background: '#1d4a3a', fontFamily: 'jua' }}>
+    <div style={{ ...row, position: 'relative', width: '100%', height: '100%', color: CREAM, background: WOOL, fontFamily: 'jua' }}>
       <Trim style={{ top: 0 }} />
       <Trim style={{ bottom: 0 }} />
       <div style={{ ...column, width: 590, padding: '62px 0 0 58px' }}>
         <div style={{ ...row, position: 'relative', height: 92, fontFamily: 'yeon', fontSize: 88, lineHeight: 1 }}>
           <div style={{ position: 'absolute', left: 0, top: 0, color: CREAM, WebkitTextStroke: `16px ${CREAM}` }}>먹자판</div>
-          <div style={{ position: 'absolute', left: 0, top: 0, color: '#d63d2a' }}>먹자판</div>
+          <div style={{ position: 'absolute', left: 0, top: 0, color: RED }}>먹자판</div>
         </div>
         <div style={{ marginTop: 34, fontSize: region.nick.length > 3 ? 116 : 150, lineHeight: 1, letterSpacing: '-0.03em' }}>{region.nick}</div>
         <div style={{ marginTop: 14, fontSize: 42, lineHeight: 1.3 }}>{menu === 'bap' ? '맛집으로 까는 보드게임' : '카페로 까는 보드게임'}</div>
@@ -152,7 +147,7 @@ export function newsCard() {
   return new ImageResponse(
     <div style={{ ...column, width: '100%', height: '100%', padding: '40px 60px', color: INK, background: '#f1e8d2', fontFamily: 'jua' }}>
       <div style={{ ...row, alignItems: 'flex-end', justifyContent: 'space-between', paddingBottom: 14, borderBottom: `6px solid ${INK}` }}>
-        <div style={{ color: '#d63d2a', fontFamily: 'yeon', fontSize: 92, lineHeight: 1 }}>먹자신문</div>
+        <div style={{ color: RED, fontFamily: 'yeon', fontSize: 92, lineHeight: 1 }}>먹자신문</div>
         <div style={{ ...column, alignItems: 'flex-end', fontSize: 25, lineHeight: 1.35 }}>
           <div>{`${weekText(archive.week)} 측정`}</div>
           <div>출처: GenRank.com</div>
@@ -166,8 +161,8 @@ export function newsCard() {
         {rows.map(([ais, n]) => (
           <div key={ais} style={{ ...row, alignItems: 'center', height: 40, fontSize: 25 }}>
             <div style={{ width: 170 }}>{ais === models ? `${native(models)} 곳 모두` : `AI ${ais}곳`}</div>
-            <div style={{ width: Math.max(4, (n / by[1]!) * 700), height: 25, background: ais === models ? '#d63d2a' : '#c3ad7c' }} />
-            <div style={{ marginLeft: 14, color: ais === models ? '#d63d2a' : INK }}>{`${count(n)}곳 (${percent(n, total)})`}</div>
+            <div style={{ width: Math.max(4, (n / by[1]!) * 700), height: 25, background: ais === models ? RED : '#c3ad7c' }} />
+            <div style={{ marginLeft: 14, color: ais === models ? RED : INK }}>{`${count(n)}곳 (${percent(n, total)})`}</div>
           </div>
         ))}
       </div>
