@@ -21,6 +21,7 @@
     "@fontsource/do-hyeon": "^6.0.0",
     "@fontsource/ibm-plex-sans-kr": "^6.0.0",
     "@fontsource/jua": "^6.0.0",
+    "@fontsource/song-myung": "^6.0.0",
     "@fontsource/yeon-sung": "^6.0.0",
     "next": "^16.5.3",
     "react": "^19.3.1",
