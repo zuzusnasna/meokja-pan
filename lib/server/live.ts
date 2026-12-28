@@ -1,17 +1,28 @@
 import type { Archive } from '../board/archive.ts'
-import { firstsOf, type First } from '../board/firsts.ts'
+import { firstsOf } from '../board/firsts.ts'
 import { buildPool, type Menu, type Shop } from '../board/pool.ts'
+import { echoIn, follow, type Asked, type Echo } from '../board/repeats.ts'
 import { GenRankError, type Reply } from '../genrank/client.ts'
 import type { ApiResult, ApiRun } from '../genrank/types.ts'
 import { placesOf, type Region } from '../regions.ts'
 
+/**
+ * 가장 최근 측정으로 판을 깔지 못한 까닭. 화면이 까닭마다 다른 말로 알린다.
+ * down: 연결 실패나 서버 오류, limit: 호출 한도, early: 이번 주 답이 아직 덜 모임, few: 답에 나온 가게가 모자람
+ */
+export type Why = 'down' | 'limit' | 'early' | 'few'
+
 export interface Pools {
   week: string
   pools: Record<Menu, Shop[]>
-  /** AI가 맨 먼저 부른 집 */
-  firsts: Record<Menu, First[]>
+  /** 최근 네 번 물었을 때 AI가 맨 먼저 부른 집 */
+  weeks: Record<Menu, Asked[]>
+  /** 최근 네 번의 답에 같은 집이 얼마나 다시 나왔나 */
+  echo: Record<Menu, Echo>
   /** 가장 최근 측정으로 만든 판인지 GenRank.com API에서 확인했으면 true */
   live: boolean
+  /** live가 false일 때 그 까닭 */
+  why: Why | null
 }
 
 export interface Parts {
@@ -28,6 +39,12 @@ const HOUR = 3600
 
 class NotYet extends Error {}
 
+interface Rest {
+  /** 이때까지 부르지 않는다 */
+  until: number
+  why: Why
+}
+
 /** 다음 한국 시간 자정 */
 const midnightKst = (now: number) => (Math.floor((now + 9 * HOUR * 1000) / 86_400_000) + 1) * 86_400_000 - 9 * HOUR * 1000
 
@@ -37,15 +54,15 @@ const midnightKst = (now: number) => (Math.floor((now + 9 * HOUR * 1000) / 86_40
  */
 export function createBoards({ archive, call, cached, now }: Parts) {
   /** GenRank.com에 닿지 않거나 한도에 닿으면 모든 동네가 함께 쉰다 */
-  let restUntil = 0
+  let rest: Rest = { until: 0, why: 'down' }
   /** 답이 아직 바뀌지 않은 동네는 그 동네만 쉰다 */
-  const resting = new Map<string, number>()
+  const resting = new Map<string, Rest>()
   /** 마지막으로 확인한 가장 최근 측정 */
   let seen = { week: '', at: 0 }
 
   const guarded = async <T>(path: string): Promise<Reply<T>> => {
     const reply = await call<T>(path)
-    if (reply.remaining !== null && reply.remaining < FLOOR) restUntil = midnightKst(now())
+    if (reply.remaining !== null && reply.remaining < FLOOR) rest = { until: midnightKst(now()), why: 'limit' }
     return reply
   }
 
@@ -84,35 +101,43 @@ export function createBoards({ archive, call, cached, now }: Parts) {
       const place = { slug: region.slug, places: placesOf(region) }
       const pools = { bap: buildPool(place, results, 'bap'), coffee: buildPool(place, results, 'coffee') }
       if (pools.bap.length < 12 || pools.coffee.length < 12) return null
-      return { pools, firsts: { bap: firstsOf(place, results, 'bap'), coffee: firstsOf(place, results, 'coffee') } }
+      return {
+        pools,
+        firsts: { bap: firstsOf(place, results, 'bap'), coffee: firstsOf(place, results, 'coffee') },
+        echo: { bap: echoIn(place, results, 'bap'), coffee: echoIn(place, results, 'coffee') },
+      }
     })
 
   /** 저장해 둔 판도 가장 최근 측정으로 만든 것이라면 그렇다고 알린다. */
-  const savedOf = (slug: string): Pools => ({
-    week: archive.week,
-    pools: archive.pools[slug]!,
-    firsts: archive.firsts[slug]!,
-    live: seen.week === archive.week && now() - seen.at < 6 * HOUR * 1000,
-  })
+  const savedOf = (slug: string, why: Why): Pools => {
+    const live = seen.week === archive.week && now() - seen.at < 6 * HOUR * 1000
+    return { week: archive.week, pools: archive.pools[slug]!, weeks: archive.weeks[slug]!, echo: archive.echo[slug]!, live, why: live ? null : why }
+  }
   const regionOf = (slug: string) => archive.regions.find((r) => r.slug === slug)
 
   return {
-    saved: (slug: string) => (regionOf(slug) ? savedOf(slug) : null),
+    saved: (slug: string) => (regionOf(slug) ? savedOf(slug, 'down') : null),
     async get(slug: string): Promise<Pools | null> {
       const region = regionOf(slug)
       if (!region) return null
-      if (now() < Math.max(restUntil, resting.get(slug) ?? 0)) return savedOf(slug)
+      const pause = [rest, resting.get(slug)].find((r) => r && now() < r.until)
+      if (pause) return savedOf(slug, pause.why)
       try {
         const week = await latestWeek()
-        if (now() < restUntil) return savedOf(slug)
+        if (now() < rest.until) return savedOf(slug, rest.why)
         const made = await fresh(region, week)
-        return made ? { week, ...made, live: true } : savedOf(slug)
+        if (!made) return savedOf(slug, 'few')
+        const past = archive.weeks[slug]!
+        const weeks = { bap: follow(past.bap, { week, firsts: made.firsts.bap }), coffee: follow(past.coffee, { week, firsts: made.firsts.coffee }) }
+        return { week, pools: made.pools, weeks, echo: made.echo, live: true, why: null }
       } catch (error) {
         // 연결 실패, 한도, 틀린 키, 서버 오류는 어느 동네나 같다. 그 밖은 이 동네만의 일이다.
-        if (error instanceof GenRankError && error.status !== 400 && error.status !== 404)
-          restUntil = Math.max(restUntil, now() + (error.status === 429 ? (error.retryAfter ?? 60) * 1000 : 5 * 60_000))
-        else resting.set(slug, now() + HOUR * 1000)
-        return savedOf(slug)
+        const why: Why = error instanceof NotYet ? 'early' : error instanceof GenRankError && error.status === 429 ? 'limit' : 'down'
+        if (error instanceof GenRankError && error.status !== 400 && error.status !== 404) {
+          const until = now() + (why === 'limit' ? (error.retryAfter ?? 60) * 1000 : 5 * 60_000)
+          if (until > rest.until) rest = { until, why }
+        } else resting.set(slug, { until: now() + HOUR * 1000, why })
+        return savedOf(slug, why)
       }
     },
   }

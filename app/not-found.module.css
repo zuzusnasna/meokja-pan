@@ -35,7 +35,8 @@
   font-size: 16px;
 }
 
-.cell a {
+.cell a:not(.quiet),
+.cell button {
   display: grid;
   place-items: center;
   width: 100%;
@@ -47,4 +48,10 @@
   box-shadow: 0 4px 0 var(--red-dark);
   font: 400 21px/1 var(--jua);
   text-decoration: none;
+}
+
+.quiet {
+  margin-top: 10px;
+  padding: 0 14px;
+  font: 400 17px/44px var(--jua);
 }

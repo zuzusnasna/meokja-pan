@@ -4,6 +4,7 @@ import type { Corner } from '@/lib/board/deal'
 import { josa, weekText, won } from '@/lib/format'
 import { MAX_STAMPS, ROUNDS, tollAt } from '@/lib/game/engine'
 import { boardPath, GENRANK, shopPage } from '@/lib/links'
+import type { Trouble } from '@/lib/notice'
 import { archive, modelsInOrder, regionOf } from '@/lib/server/boards'
 import { HOME_REGION } from '@/lib/site'
 import { CORNERS, CornerArt } from './Board'
@@ -12,6 +13,7 @@ import { Figure } from './Figure'
 import { Footer } from './Footer'
 import { Logo } from './Header'
 import styles from './RuleBook.module.css'
+import { NoticeCard } from './Source'
 
 const SPOTS: Record<Corner, string> = {
   start: '지날 때마다 월급을 받습니다. 월급은 그 판 판돈의 5분의 1입니다.',
@@ -20,6 +22,9 @@ const SPOTS: Record<Corner, string> = {
   taxi: '가고 싶은 칸을 골라 바로 갑니다.',
 }
 
+/** 화면에 나올 수 있는 알림. 놀이 화면에서 쓰는 것과 같은 것을 그대로 보여 준다. */
+const NOTICES: Trouble[] = ['slow', 'late', 'offline', 'down', 'limit', 'early', 'few']
+
 export function RuleBook() {
   const home = regionOf(HOME_REGION)!
   const shop = archive.pools[HOME_REGION]!.bap.at(-1)!
@@ -27,7 +32,7 @@ export function RuleBook() {
     <main className={styles.page}>
       <header className={styles.top}>
         <Logo small />
-        <Link href="/">판 벌이러 가기</Link>
+        <Link href="/">한 판 하러 가기</Link>
       </header>
       <article className={styles.paper}>
         <h1>놀이 설명서</h1>
@@ -136,9 +141,21 @@ export function RuleBook() {
           <ul className={styles.notes}>
             <li>지점 이름과 띄어쓰기가 달라도 같은 집이면 하나로 묶습니다. 체인점, 시장, 거리 이름은 뺍니다.</li>
             <li>동네마다 밥집 스무 곳, 카페 열여섯 곳을 땅값 순서로 네 골목에 나눕니다. 노랑 골목에는 AI 한 곳만 부른 집이 많습니다.</li>
-            <li>판을 깔 때마다 골목마다 세 집씩 뽑습니다. 같은 주, 같은 판 번호면 누구에게나 같은 판이 깔립니다.</li>
+            <li>
+              판을 깔 때마다 골목마다 세 집씩 뽑습니다. 오늘의 판은 날마다 0시에 바뀌고, 같은 날이면 누구에게나 같은 판입니다. 인쇄판은 한 주 동안 같습니다.
+            </li>
             <li>한마디 문장은 답변 원문에서 그대로 옮깁니다. 부정적이거나 확인되지 않은 정보가 든 문장은 쓰지 않습니다.</li>
           </ul>
+        </section>
+
+        <section id="notices">
+          <h2>화면에 이런 말이 나오면</h2>
+          <p>새 측정을 바로 받지 못해도 놀이는 멈추지 않습니다. 저장해 둔 판을 깔고, 무슨 일인지를 주사위 단추 아래에 적습니다.</p>
+          <div className={styles.notices}>
+            {NOTICES.map((t) => (
+              <NoticeCard key={t} trouble={t} nick={home.nick} week={archive.week} />
+            ))}
+          </div>
         </section>
 
         <section>
@@ -147,13 +164,12 @@ export function RuleBook() {
             <li>땅값은 게임용 값입니다. 맛이나 품질의 순위가 아니고, GenRank.com이 매긴 점수도 아닙니다.</li>
             <li>AI의 말은 틀릴 수 있습니다. 문을 여는지, 값이 얼마인지는 가기 전에 지도에서 확인하세요.</li>
             <li>판에 오른 가게와 제휴하지 않았고, 광고를 받지 않습니다.</li>
-            <li>이름과 놀이 기록은 이 브라우저에만 저장합니다. 로그인도 추적도 없습니다.</li>
-            <li>GenRank.com에서 새 측정을 확인하지 못하면 저장해 둔 판으로 놉니다. 화면에 그렇게 적습니다.</li>
+            <li>이름, 발도장, 쏜 기록장은 이 브라우저에만 저장합니다. 로그인도 추적도 없습니다.</li>
           </ul>
         </section>
 
         <p className={styles.go}>
-          <Link href={boardPath(home.slug, 'bap')}>{home.nick} 판 벌이기</Link>
+          <Link href={boardPath(home.slug, 'bap')}>{home.nick} 판에서 한 판</Link>
         </p>
       </article>
       <Footer week={archive.week} />

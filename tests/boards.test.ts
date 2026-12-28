@@ -16,12 +16,16 @@ const busan = { ...region, slug: 'busan', nick: '부산', name: '부산', questi
 const saved = { bap: [], coffee: [] }
 const tally = { total: 0, by: [], called: {}, solo: {} }
 const news = { tally: { bap: tally, coffee: tally }, before: null, moves: [] }
+const none = { asks: 24, total: 0, once: 0, always: 0, top: [] }
+const echo = { bap: none, coffee: none }
+const weeks = { bap: [{ week: '2026-12-27', firsts: [] }], coffee: [{ week: '2026-12-27', firsts: [{ ai: 'gpt', slug: 'old', sign: '집가차' }] }] }
 const archive: Archive = {
   week: '2026-12-27',
   models: {},
   regions: [region, busan],
   pools: { 'seoul-mapo': saved, busan: saved },
-  firsts: { 'seoul-mapo': saved, busan: saved },
+  weeks: { 'seoul-mapo': weeks, busan: weeks },
+  echo: { 'seoul-mapo': echo, busan: echo },
   news,
 }
 
@@ -68,10 +72,15 @@ describe('createBoards: 살아 있는 판과 대비용 판', () => {
   it('이번 주 판을 API로 만들고, 같은 주에는 다시 부르지 않는다', async () => {
     const { boards, spy } = setup(live)
     const a = await boards.get('seoul-mapo')
-    expect(a).toMatchObject({ week: '2027-01-03', live: true })
+    expect(a).toMatchObject({ week: '2027-01-03', live: true, why: null })
     expect(a!.pools.bap).toHaveLength(20)
     expect(a!.pools.coffee).toHaveLength(16)
-    expect(a!.firsts.coffee).toEqual([{ ai: 'gpt', slug: 'places-cafes-0', sign: '집가차' }])
+    expect(a!.echo.bap.total, '판에 오르지 않은 집까지 새 답으로 다시 센다').toBe(24)
+    const first = [{ ai: 'gpt', slug: 'places-cafes-0', sign: '집가차' }]
+    expect(a!.weeks.coffee, '저장해 둔 지난 답에 이번 답을 잇는다').toEqual([
+      { week: '2026-12-27', firsts: first },
+      { week: '2027-01-03', firsts: first },
+    ])
     await boards.get('seoul-mapo')
     expect(spy.mock.calls.map(([p]) => p)).toEqual([
       '/runs?scope=regional&weeks=1',
@@ -103,7 +112,7 @@ describe('createBoards: 살아 있는 판과 대비용 판', () => {
 
   it('한 동네에 가게가 모자라면 그 동네만 저장해 둔 판을 쓰고, 그 주에는 다시 묻지 않는다', async () => {
     const { boards, spy } = setup(async (p) => (p.includes('busan') ? both('2027-01-03', 5) : live(p)))
-    expect(await boards.get('busan')).toEqual({ week: '2026-12-27', pools: saved, firsts: saved, live: false })
+    expect(await boards.get('busan')).toEqual({ week: '2026-12-27', pools: saved, weeks, echo, live: false, why: 'few' })
     expect(await boards.get('seoul-mapo')).toMatchObject({ week: '2027-01-03', live: true })
     now += 24 * 3600_000
     await boards.get('busan')
@@ -113,7 +122,7 @@ describe('createBoards: 살아 있는 판과 대비용 판', () => {
   it('지난주 답을 이번 주 판으로 담아 두지 않고, 한 시간 뒤에 다시 묻는다', async () => {
     let week = '2026-12-27'
     const { boards, spy } = setup(async (p) => (p.includes('busan') ? both(week) : live(p)))
-    expect(await boards.get('busan')).toMatchObject({ week: '2026-12-27', live: false })
+    expect(await boards.get('busan')).toMatchObject({ week: '2026-12-27', live: false, why: 'early' })
     expect(await boards.get('seoul-mapo'), '다른 동네는 그대로 새 판을 받는다').toMatchObject({ live: true })
     await boards.get('busan')
     expect(spy.mock.calls.filter(([p]) => p.includes('busan'))).toHaveLength(1)
@@ -146,8 +155,8 @@ describe('createBoards: 살아 있는 판과 대비용 판', () => {
     const { boards, spy } = setup(async () => {
       throw new GenRankError('x', 503)
     })
-    expect(await boards.get('seoul-mapo')).toEqual({ week: '2026-12-27', pools: saved, firsts: saved, live: false })
-    await boards.get('seoul-mapo')
+    expect(await boards.get('seoul-mapo')).toEqual({ week: '2026-12-27', pools: saved, weeks, echo, live: false, why: 'down' })
+    expect((await boards.get('busan'))!.why, '쉬는 동안에도 까닭을 알린다').toBe('down')
     expect(spy).toHaveBeenCalledTimes(1)
     now += 5 * 60_000 + 1
     await boards.get('seoul-mapo')
@@ -158,15 +167,15 @@ describe('createBoards: 살아 있는 판과 대비용 판', () => {
     const { boards, spy } = setup(async () => {
       throw new GenRankError('x', 429, 3600)
     })
-    await boards.get('seoul-mapo')
+    expect((await boards.get('seoul-mapo'))!.why).toBe('limit')
     now += 3599_000
-    await boards.get('seoul-mapo')
+    expect((await boards.get('seoul-mapo'))!.why).toBe('limit')
     expect(spy).toHaveBeenCalledTimes(1)
   })
 
   it(`오늘 남은 호출이 ${FLOOR}건보다 적으면 새 판을 만들지 않고 다음 날(한국 시간)까지 쉰다`, async () => {
     const { boards, spy } = setup(async (p) => (p.startsWith('/runs') ? { ...runs('2027-01-03'), remaining: FLOOR - 1 } : live(p)))
-    expect((await boards.get('seoul-mapo'))!.live).toBe(false)
+    expect(await boards.get('seoul-mapo')).toMatchObject({ live: false, why: 'limit' })
     now = Date.parse('2026-12-28T14:59:00Z')
     await boards.get('seoul-mapo')
     expect(spy).toHaveBeenCalledTimes(1)
@@ -174,7 +183,7 @@ describe('createBoards: 살아 있는 판과 대비용 판', () => {
 
   it('한도가 모자라도 저장해 둔 판이 가장 최근 측정이면 그렇게 알린다', async () => {
     const { boards, spy } = setup(async (p) => (p.startsWith('/runs') ? { ...runs('2026-12-27'), remaining: FLOOR - 1 } : live(p)))
-    expect(await boards.get('seoul-mapo')).toEqual({ week: '2026-12-27', pools: saved, firsts: saved, live: true })
+    expect(await boards.get('seoul-mapo')).toEqual({ week: '2026-12-27', pools: saved, weeks, echo, live: true, why: null })
     expect(spy).toHaveBeenCalledTimes(1)
     now += 7 * 3600_000
     expect((await boards.get('seoul-mapo'))!.live, '확인한 지 오래되면 다시 모른다고 한다').toBe(false)
@@ -182,6 +191,6 @@ describe('createBoards: 살아 있는 판과 대비용 판', () => {
 
   it('답이 비어 판을 깔 수 없으면 저장해 둔 판을 쓴다', async () => {
     const { boards } = setup(async (p) => (p.startsWith('/runs') ? runs('2027-01-03') : ok({ results: [] })))
-    expect(await boards.get('seoul-mapo')).toMatchObject({ week: '2026-12-27', live: false })
+    expect(await boards.get('seoul-mapo')).toMatchObject({ week: '2026-12-27', live: false, why: 'early' })
   })
 })

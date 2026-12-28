@@ -1,0 +1,59 @@
+.source {
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.source > p {
+  color: var(--ink-soft);
+  text-align: center;
+}
+
+.source > p a {
+  color: var(--ink);
+}
+
+.source > p span {
+  display: block;
+}
+
+.notice {
+  display: grid;
+  grid-template-columns: 58px 1fr;
+  gap: 12px;
+  align-items: start;
+  margin-top: 8px;
+  padding: 11px 13px 12px 11px;
+  color: var(--ink);
+  background: #ffe39a;
+  border: 2px solid var(--ink);
+  text-align: left;
+}
+
+.notice svg {
+  width: 58px;
+  height: 56px;
+}
+
+.notice b {
+  display: block;
+  font: 400 18px/1.25 var(--jua);
+}
+
+.notice p {
+  margin-top: 3px;
+  font-size: 14.5px;
+}
+
+.notice button {
+  height: 44px;
+  margin-top: 8px;
+  padding: 0 18px;
+  background: #fff8e4;
+  border: 2px solid var(--ink);
+  font: 400 17px/1 var(--jua);
+}
+
+.notice button:disabled {
+  color: var(--ink-soft);
+  cursor: default;
+}

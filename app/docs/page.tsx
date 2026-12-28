@@ -18,7 +18,7 @@ export default function Docs() {
     <main className={styles.page}>
       <header className={styles.top}>
         <Logo small />
-        <Link href="/">판 벌이러 가기</Link>
+        <Link href="/">한 판 하러 가기</Link>
       </header>
       <article className={styles.paper}>
         <h1 className="sr">API 명세</h1>
