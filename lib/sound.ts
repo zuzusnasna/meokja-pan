@@ -91,9 +91,10 @@ let muted = false
 
 export const setMuted = (m: boolean) => void (muted = m)
 
-/** 브라우저는 사람이 한 번 누른 뒤에야 소리를 낼 수 있다. 그 전이면 조용히 지나간다. */
+/** 브라우저는 사람이 한 번 누른 뒤에야 소리와 진동을 낼 수 있다. 그 전에 부르면 막고 오류를 남기므로 조용히 지나간다. */
 export function sound(name: SoundName, n = 0) {
   if (muted || typeof window === 'undefined' || !('AudioContext' in window)) return
+  if (navigator.userActivation?.hasBeenActive === false) return
   try {
     ctx ??= new AudioContext()
     if (ctx.state === 'suspended') void ctx.resume()
