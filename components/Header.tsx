@@ -2,6 +2,7 @@
 
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
+import { useEffect, useRef } from 'react'
 import type { Menu } from '@/lib/board/pool'
 import { boardPath } from '@/lib/links'
 import styles from './Header.module.css'
@@ -22,11 +23,17 @@ export const Logo = ({ small = false }: { small?: boolean }) => (
 /** 동네는 휴대폰의 기본 고르기 창으로 고른다. 75곳을 시도별로 묶었다. */
 export function RegionPicker({ regions, current, menu }: { regions: RegionLink[]; current: string; menu: Menu }) {
   const router = useRouter()
+  const select = useRef<HTMLSelectElement>(null)
+  // 스크립트가 켜지기 전에 고른 동네로 간다
+  useEffect(() => {
+    const picked = select.current!.value
+    if (picked !== current) router.push(boardPath(picked, menu))
+  }, [current, menu, router])
   const groups = [...new Set(regions.map((r) => r.group))]
   return (
     <label className={styles.picker}>
       <span className="sr">동네 고르기</span>
-      <select value={current} onChange={(e) => router.push(boardPath(e.target.value, menu))}>
+      <select ref={select} value={current} autoComplete="off" onChange={(e) => router.push(boardPath(e.target.value, menu))}>
         {groups.map((g) => (
           <optgroup key={g} label={g}>
             {regions

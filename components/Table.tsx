@@ -41,6 +41,9 @@ export interface TableProps {
   models: string[]
 }
 
+/** 화면에서 고른 인원과 적은 이름 */
+const asked = (form: FormData) => ({ count: Number(form.get('count')) || 1, names: form.getAll('name').map(String) })
+
 /** 새로고침하거나 다른 앱에 다녀와도 이 시간 안이면 두던 판으로 바로 돌아온다. */
 const COME_BACK = 3 * 60 * 60 * 1000
 
@@ -54,26 +57,29 @@ export function Table({ headline, region, regions, menu, week: firstWeek, shops:
   const [leaving, setLeaving] = useState(false)
   const [other, setOther] = useState<SavedGame | null>(null)
   const played = useRef({ week: firstWeek, deal: 1 })
+  const root = useRef<HTMLElement>(null)
 
   const { view, start, stop, act, skip, fast, setFast } = useGame((game) => {
     save('game', { region: region.slug, nick: region.nick, menu, ...played.current, game, at: Date.now() })
   })
 
   useEffect(() => {
-    const asked = new URLSearchParams(location.search)
-    const n = Number(asked.get('deal'))
+    const query = new URLSearchParams(location.search)
+    const n = Number(query.get('deal'))
     if (Number.isInteger(n) && n > 1 && n < 1000) setDeal(n)
-    setNames(load('names') ?? ['', '', '', ''])
-    setCount(load('count') ?? 1)
+    // 스크립트가 켜지기 전에 고르고 적은 것이 있으면 저장해 둔 것보다 먼저다
+    const early = asked(new FormData(root.current?.querySelector('form') ?? undefined))
+    setNames((load('names') ?? ['', '', '', '']).map((name, i) => early.names[i] || name))
+    setCount(early.count > 1 ? early.count : (load('count') ?? 1))
     const quiet = load('muted') ?? false
     mute(quiet)
     setMuted(quiet)
     setFast(load('fast') ?? false)
     const before = load('game')
     if (!before) return
-    if (before.region === region.slug && before.menu === menu && (asked.has('resume') || Date.now() - before.at < COME_BACK)) {
+    if (before.region === region.slug && before.menu === menu && (query.has('resume') || Date.now() - before.at < COME_BACK)) {
       played.current = { week: before.week, deal: before.deal }
-      if (asked.has('resume')) history.replaceState(null, '', location.pathname)
+      if (query.has('resume')) history.replaceState(null, '', location.pathname)
       start(before.game)
     } else setOther(before)
   }, [region.slug, menu, start, setFast])
@@ -95,14 +101,25 @@ export function Table({ headline, region, regions, menu, week: firstWeek, shops:
     ? view.game.seats.map((s, i) => ({ kind: s.piece as FigureKind, at: view.at[i]!, out: view.game.players[i]!.out > 0 }))
     : HUMANS.slice(0, count).map((h) => ({ kind: h.piece, at: 0, out: false }))
 
-  const begin = () => {
-    save('names', names)
-    save('count', count)
+  const begin = (form: FormData) => {
+    const { count, names: called } = asked(form)
+    const names = keepNames((name, i) => called[i] ?? name)
+    keepCount(count)
     setOther(null)
     played.current = { week: pool.week, deal }
     sound('unfold')
-    start(seatTable(dealt, names, count, rivals, crypto.getRandomValues(new Uint32Array(1))[0]!))
+    start(seatTable(dealt, names, count, pickOpponents(dealt, 4 - count, seed), crypto.getRandomValues(new Uint32Array(1))[0]!))
     window.scrollTo({ top: 0 })
+  }
+  const keepCount = (n: number) => {
+    setCount(n)
+    save('count', n)
+  }
+  const keepNames = (change: (name: string, i: number) => string) => {
+    const next = names.map(change)
+    setNames(next)
+    save('names', next)
+    return next
   }
   const redeal = (n: number) => {
     setDeal(n)
@@ -132,7 +149,7 @@ export function Table({ headline, region, regions, menu, week: firstWeek, shops:
   }
 
   return (
-    <section style={stageVars} className={`${styles.table} ${styles[phase]}`} aria-label={`${region.nick} 먹자판`} data-phase={phase}>
+    <section ref={root} style={stageVars} className={`${styles.table} ${styles[phase] ?? ''}`} aria-label={`${region.nick} 먹자판`} data-phase={phase}>
       <header className={styles.top}>
         <Logo small={view !== null} />
         {view === null ? (
@@ -197,8 +214,8 @@ export function Table({ headline, region, regions, menu, week: firstWeek, shops:
               count={count}
               deal={deal}
               other={other}
-              onNames={setNames}
-              onCount={setCount}
+              onName={(i, name) => keepNames((n, j) => (j === i ? name : n))}
+              onCount={keepCount}
               onDeal={redeal}
               onStart={begin}
             />

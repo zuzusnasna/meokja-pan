@@ -14,28 +14,31 @@ interface Props {
   deal: number
   /** 전에 두다 만 판 */
   other: SavedGame | null
-  onNames: (names: string[]) => void
+  onName: (seat: number, name: string) => void
   onCount: (count: number) => void
   onDeal: (deal: number) => void
-  onStart: () => void
+  onStart: (form: FormData) => void
 }
 
 const COUNTS = ['혼자', '둘', '셋', '넷']
 
-export function Setup({ rivals, names, count, deal, other, onNames, onCount, onDeal, onStart }: Props) {
+export function Setup({ rivals, names, count, deal, other, onName, onCount, onDeal, onStart }: Props) {
   return (
     <form
       className={styles.setup}
+      autoComplete="off"
+      // 스크립트가 켜지기 전에 누른 판 벌이기는 React가 기억했다가 action으로 넘긴다
+      action={onStart}
       onSubmit={(e) => {
         e.preventDefault()
-        onStart()
+        onStart(new FormData(e.currentTarget))
       }}
     >
       <fieldset className={styles.count}>
         <legend>몇이서 먹나요?</legend>
         {COUNTS.map((label, i) => (
           <label key={label} className={count === i + 1 ? styles.on : ''}>
-            <input type="radio" name="count" className="sr" checked={count === i + 1} onChange={() => onCount(i + 1)} />
+            <input type="radio" name="count" value={i + 1} className="sr" checked={count === i + 1} onChange={() => onCount(i + 1)} />
             {label}
           </label>
         ))}
@@ -50,13 +53,14 @@ export function Setup({ rivals, names, count, deal, other, onNames, onCount, onD
                 <span>{faceOf(ai).short}</span>
               ) : (
                 <input
+                  name="name"
                   aria-label={`${i + 1}번째 사람 이름`}
                   value={names[i] ?? ''}
                   placeholder={h.name}
                   maxLength={NAME_MAX}
                   autoComplete="off"
                   enterKeyHint="done"
-                  onChange={(e) => onNames(names.map((n, j) => (j === i ? e.target.value : n)))}
+                  onChange={(e) => onName(i, e.target.value)}
                 />
               )}
             </li>
