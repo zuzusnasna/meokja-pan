@@ -89,7 +89,7 @@ npm run build && npm run e2e    # 휴대폰과 컴퓨터 크기에서 한 판을
 |---|---|
 | `play.spec.ts`, `finale.spec.ts` | 첫 주사위부터 각서까지, 두던 판 이어 하기, 자판만으로 굴리기 |
 | `match.spec.ts` | 오늘의 AI 대국: 스크립트 없이도 읽히는 결과, 끝까지 다시 보기, 각서, 내일 쏠 AI 찍기, 기보와 전국 리그 |
-| `phone.spec.ts` | 320×568부터 820×1106까지 여섯 크기에서 첫 화면의 단추, 옆으로 넘침, 13px보다 작은 글자, 44px보다 작은 단추 |
+| `phone.spec.ts` | 320×568부터 820×1106까지 여섯 크기에서 첫 화면의 단추, 옆으로 넘침, 13px보다 작은 글자, 44px보다 작은 단추. 글꼴이 늦게 올 때 화면이 밀리는지 |
 | `data.spec.ts` | 늦은 답, 끊긴 연결, 한도, 모자란 답, 화면이 멈춘 때 나오는 말 |
 | `shop.spec.ts` | 가게마다 다른 주소, 발도장, 0시에 바뀌는 오늘의 판, 동네 찾기 |
 | `pages.spec.ts` | 쪽마다 오류, 접근성(WCAG 2.1 AA), 공유 그림, 네 번 물은 표와 근거 링크 |
@@ -99,5 +99,7 @@ npm run build && npm run e2e    # 휴대폰과 컴퓨터 크기에서 한 판을
 ## 배포와 매주 새 판
 
 [meokja-pan.vercel.app](https://meokja-pan.vercel.app)은 `main`에 올릴 때마다 Vercel이 새로 배포합니다. 따로 배포하려면 Vercel에서 이 저장소를 가져온 뒤 환경 변수 `GENRANK_API_KEY`를 넣으면 됩니다. 다른 설정은 없습니다.
+
+오늘의 판과 AI 대국은 한국 시간 0시에 바뀝니다. 쪽은 한 시간 동안 저장해 두고 쓰므로, 0시가 지나면 [GitHub Actions](../.github/workflows/daily.yml)가 동네 판과 기보를 먼저 한 번씩 열어 오늘 것으로 바꿔 둡니다. GenRank.com API는 부르지 않습니다.
 
 GenRank.com의 지역 측정은 일요일에 끝납니다. 월요일 아침 [GitHub Actions](../.github/workflows/weekly.yml)가 저장해 둔 판과 신문을 새로 만들어 검사하고 올립니다. 저장소 비밀 값에 `GENRANK_API_KEY`가 있을 때만 돕니다.
