@@ -71,7 +71,7 @@ return { week, board }
 `once(이름, 보관할 시간, 만드는 일)`은 그 이름으로 저장한 것이 있으면 그대로 쓰고, 없을 때만 새로 만듭니다. 판의 이름에 측정 주가 들어 있어서 주가 바뀌면 다시 받고, 같은 주에는 다시 부르지 않습니다. 판은 8일 동안 보관합니다.
 
 - 화면에는 `새 측정이 나왔는지 확인하는 중`이라고 적고, 확인이 끝나면 `가장 최근 측정입니다`로 바꿉니다.
-- 날마다 0시가 지나면 [GitHub Actions](.github/workflows/daily.yml)가 동네 판과 AI 대국 기보를 먼저 한 번씩 열어 둡니다. 저장해 둔 쪽이 오늘 것으로 바뀌어, 그날의 첫 손님도 오늘의 판을 바로 받습니다.
+- 화요일부터 일요일까지는 0시가 지나면 [GitHub Actions](.github/workflows/daily.yml)가 동네 판과 AI 대국 기보를 먼저 한 번씩 열어 둡니다. 저장해 둔 쪽이 오늘 것으로 바뀌어, 그날의 첫 손님도 오늘의 판을 바로 받습니다.
 - 월요일 아침 7시 17분에는 [GitHub Actions](.github/workflows/weekly.yml)가 `npm run snapshot`으로 75곳을 한꺼번에 새로 받아 비상용 판(`data/boards.json.gz`)과 신문을 다시 만들고, 검사를 통과하면 올립니다.
 - 3시간마다 묻는지, 새 주가 나오면 다시 만드는지, 같은 주에는 부르지 않는지는 [tests/boards.test.ts](tests/boards.test.ts)가 확인합니다.
 
