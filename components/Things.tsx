@@ -18,16 +18,16 @@ export function Bill({ value, className }: { value: BillValue; className?: strin
       <rect x={1.5} y={1.5} width={169} height={79} fill={b.pale} {...line} />
       <rect x={7} y={7} width={158} height={68} fill="none" stroke={b.ink} strokeWidth={1.6} />
       <path d="M12 18q8 -9 16 0t16 0t16 0M112 64q8 9 16 0t16 0t16 0" fill="none" stroke={b.ink} strokeWidth={1.3} opacity={0.6} />
-      <circle cx={86} cy={41} r={27} fill="none" stroke={b.ink} strokeWidth={1.4} strokeDasharray="3 2.4" />
+      <circle cx={86} cy={41} r={25} fill="none" stroke={b.ink} strokeWidth={1.4} strokeDasharray="3 2.4" />
       <path d="M65 38h42q-1 17 -13 20h-16q-12 -3 -13 -20Z" fill={b.ink} />
       <path d="M69 34q4 -6 9 -2q3 -7 9 -3q6 -5 9 1q6 -2 7 4Z" fill={b.pale} stroke={b.ink} strokeWidth={2} strokeLinejoin="round" />
-      <text x={16} y={46} fill={b.ink} fontSize={18} fontFamily="var(--do)">
+      <text x={14} y={46} fill={b.ink} fontSize={value < 10_000 ? 18 : 15.5} fontFamily="var(--do)">
         {value.toLocaleString('ko-KR')}
       </text>
-      <text x={156} y={36} fill={b.ink} fontSize={15} fontFamily="var(--yeon)" textAnchor="end">
+      <text x={159} y={36} fill={b.ink} fontSize={15} fontFamily="var(--yeon)" textAnchor="end">
         먹자은행
       </text>
-      <text x={156} y={54} fill={b.ink} fontSize={14} fontFamily="var(--jua)" textAnchor="end">
+      <text x={159} y={54} fill={b.ink} fontSize={14} fontFamily="var(--jua)" textAnchor="end">
         {b.name}
       </text>
     </svg>
@@ -74,7 +74,3 @@ export const Cap = ({ className }: { className?: string }) => (
     </text>
   </svg>
 )
-
-/** 담요 끝단. 가로로 이어 붙이는 무늬다. */
-export const trim =
-  "url(\"data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='36' height='22'><rect width='36' height='22' fill='%23c9402d'/><rect width='36' height='2.500' fill='%23f2dfa9'/><rect y='19.500' width='36' height='2.500' fill='%23f2dfa9'/><path d='M18 4.500L30 11L18 17.500L6 11Z' fill='%23f2dfa9'/><path d='M18 7.600L24.300 11L18 14.400L11.700 11Z' fill='%231d4a3a'/><path d='M0 6.500L4 11L0 15.500ZM36 6.500L32 11L36 15.500Z' fill='%23efb11d'/></svg>\")"

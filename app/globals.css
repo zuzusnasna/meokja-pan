@@ -12,6 +12,8 @@
   --wool: #1d4a3a;
   --wool-dark: #143529;
   --cream: #fff4d6;
+  /* 담요 끝단. 가로로 이어 붙이는 무늬다 */
+  --trim: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='36' height='22'><rect width='36' height='22' fill='%23c9402d'/><rect width='36' height='2.500' fill='%23f2dfa9'/><rect y='19.500' width='36' height='2.500' fill='%23f2dfa9'/><path d='M18 4.500L30 11L18 17.500L6 11Z' fill='%23f2dfa9'/><path d='M18 7.600L24.300 11L18 14.400L11.700 11Z' fill='%231d4a3a'/><path d='M0 6.500L4 11L0 15.500ZM36 6.500L32 11L36 15.500Z' fill='%23efb11d'/></svg>");
   --body: 'IBM Plex Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
   --do: 'Do Hyeon', var(--body);
   --jua: 'Jua', var(--body);

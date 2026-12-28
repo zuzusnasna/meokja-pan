@@ -1,5 +1,3 @@
-import { trim } from './Things'
-
 /**
  * 판을 비스듬히 놓는 각도와 보는 거리. 판은 CSS 3D로, 주사위는 캔버스로 그리기 때문에
  * 두 그림이 같은 자리에 겹치도록 숫자를 여기 한 곳에서 정한다. 길이는 판 한 변이 1이다.
@@ -21,5 +19,4 @@ export const stageVars = {
   '--eye': `${EYE * 100}%`,
   '--pivot': PIVOT,
   '--tall': TALL,
-  '--trim': trim,
 } as Record<string, string | number>

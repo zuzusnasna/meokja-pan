@@ -4,7 +4,7 @@ import { useEffect, useRef, type ReactNode } from 'react'
 import { faceOf } from '@/lib/ais'
 import { LAYOUT, type Board } from '@/lib/board/deal'
 import { won } from '@/lib/format'
-import { MAX_STAMPS, partyFee, tollOf, type Game } from '@/lib/game/engine'
+import { MAX_STAMPS, partyFee, tollAt, tollOf, type Game } from '@/lib/game/engine'
 import { kakaoMap, naverMap, questionPage, shopPage } from '@/lib/links'
 import { CORNERS } from './Board'
 import styles from './CellDialog.module.css'
@@ -74,7 +74,6 @@ function ShopDeed({ board, index, game, models }: { board: Board; index: number;
   const shop = board.shops[index]!
   const plot = game?.plots[index]
   const owner = plot && game?.seats[plot.owner]
-  const half = Math.round((shop.price * 0.5) / 1000) * 1000
   return (
     <>
       <div className={styles.head}>
@@ -121,7 +120,7 @@ function ShopDeed({ board, index, game, models }: { board: Board; index: number;
           </tr>
           <tr>
             {Array.from({ length: MAX_STAMPS + 1 }, (_, n) => (
-              <td key={n}>{won(Math.round((half * (1 + n / 2)) / 1000) * 1000)}</td>
+              <td key={n}>{won(tollAt(shop, n))}</td>
             ))}
           </tr>
         </tbody>

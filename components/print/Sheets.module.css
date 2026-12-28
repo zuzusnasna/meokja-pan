@@ -1,0 +1,434 @@
+/* 모든 길이를 --mm로 적는다. 종이에서는 진짜 1mm이고 화면에서는 폭에 맞춰 줄어든다. */
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  max-width: 420px;
+  margin-top: 16px;
+}
+
+.bar button {
+  height: 54px;
+  color: var(--ink);
+  border: 2.5px solid var(--ink);
+  font: 400 20px/1 var(--jua);
+}
+
+.bar .go {
+  flex: 1;
+  color: #fff8e4;
+  background: var(--red);
+  box-shadow: 0 4px 0 var(--red-dark);
+  white-space: nowrap;
+}
+
+.redeal {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  padding: 0 14px;
+  background: #fff8e4;
+  box-shadow: 0 4px 0 #cbb98c;
+}
+
+.bar button:active {
+  box-shadow: none;
+  transform: translateY(4px);
+}
+
+.sheets {
+  --mm: calc(min(100vw - 28px, 794px) / 210);
+  display: grid;
+  gap: 26px;
+  justify-content: center;
+  margin-top: 30px;
+}
+
+.sheet {
+  display: flex;
+  flex-direction: column;
+  width: calc(var(--mm) * 210);
+  height: calc(var(--mm) * 297);
+  padding: calc(var(--mm) * 9) calc(var(--mm) * 10) calc(var(--mm) * 7);
+  overflow: hidden;
+  color: var(--ink);
+  background: #fff;
+  box-shadow: 8px 10px 0 rgb(10 28 21 / 0.45);
+  font: 400 calc(var(--mm) * 3.5) / 1.5 var(--body);
+  print-color-adjust: exact;
+  -webkit-print-color-adjust: exact;
+}
+
+.sheet header {
+  display: flex;
+  gap: calc(var(--mm) * 4);
+  align-items: baseline;
+  height: calc(var(--mm) * 9);
+}
+
+.sheet h2 {
+  flex: none;
+  font: 400 calc(var(--mm) * 5.6) / 1.2 var(--jua);
+}
+
+.sheet header p,
+.sheet footer {
+  color: var(--ink-soft);
+  font-size: calc(var(--mm) * 3.1);
+}
+
+.sheet footer {
+  display: flex;
+  justify-content: space-between;
+  margin-top: auto;
+}
+
+/* 1. 판 */
+.board {
+  --b: calc(var(--mm) * 190);
+  flex: none;
+}
+
+.center {
+  height: 100%;
+  padding-top: calc(var(--mm) * 9);
+  text-align: center;
+}
+
+.nick {
+  color: var(--red);
+  font: 400 calc(var(--mm) * 25) / 1 var(--yeon);
+  text-shadow: calc(var(--mm) * 0.8) calc(var(--mm) * 0.8) 0 #f3c84f;
+  white-space: nowrap;
+}
+
+.edition {
+  margin-top: calc(var(--mm) * 2);
+  font: 600 calc(var(--mm) * 5) / 1.3 var(--body);
+}
+
+.deck {
+  display: grid;
+  place-content: center;
+  width: calc(var(--mm) * 48);
+  height: calc(var(--mm) * 42);
+  margin: calc(var(--mm) * 9) auto 0;
+  color: var(--ink-soft);
+  border: calc(var(--mm) * 0.5) dashed #a98f5e;
+  font: 400 calc(var(--mm) * 4.4) / 1.4 var(--jua);
+}
+
+.rules {
+  display: grid;
+  grid-template-columns: 1fr calc(var(--mm) * 34);
+  gap: calc(var(--mm) * 7);
+  align-items: start;
+  margin-top: calc(var(--mm) * 5);
+}
+
+.how {
+  columns: 2;
+  column-gap: calc(var(--mm) * 6);
+  margin: 0;
+  padding-left: calc(var(--mm) * 5);
+  font-size: calc(var(--mm) * 3.4);
+  line-height: 1.5;
+}
+
+.how li {
+  margin-bottom: calc(var(--mm) * 1.3);
+  break-inside: avoid;
+}
+
+.how li::marker {
+  color: var(--red);
+  font-weight: 600;
+}
+
+.qr svg {
+  display: block;
+  width: 100%;
+  fill: var(--ink);
+  shape-rendering: crispEdges;
+}
+
+.qr p {
+  margin-top: calc(var(--mm) * 1);
+  font-size: calc(var(--mm) * 2.6);
+  line-height: 1.35;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+/* 2. 땅문서 */
+.deeds {
+  display: grid;
+  grid-template: repeat(4, calc(var(--mm) * 65.5)) / repeat(3, 1fr);
+  border: calc(var(--mm) * 0.25) dashed #9a8a6a;
+  border-width: calc(var(--mm) * 0.25) 0 0 calc(var(--mm) * 0.25);
+}
+
+.deed {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: calc(var(--mm) * 2.6);
+  border: dashed #9a8a6a;
+  border-width: 0 calc(var(--mm) * 0.25) calc(var(--mm) * 0.25) 0;
+}
+
+.street {
+  display: flex;
+  justify-content: space-between;
+  padding: calc(var(--mm) * 1) calc(var(--mm) * 2);
+  color: var(--on);
+  background: var(--c);
+  border: calc(var(--mm) * 0.5) solid var(--ink);
+  font: 600 calc(var(--mm) * 3.3) / 1.3 var(--body);
+}
+
+.name {
+  --w: calc(var(--mm) * 54);
+  --h: calc(var(--mm) * 17);
+  display: grid;
+  place-content: center;
+  height: calc(var(--mm) * 20);
+  background: var(--paper-light);
+  border: solid var(--ink);
+  border-width: 0 calc(var(--mm) * 0.5) calc(var(--mm) * 0.5);
+}
+
+.tolls {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  margin-top: calc(var(--mm) * 1.6);
+  text-align: center;
+}
+
+.tolls span {
+  display: grid;
+  justify-items: center;
+  align-content: space-between;
+  height: calc(var(--mm) * 10);
+  font-size: calc(var(--mm) * 2.9);
+  white-space: nowrap;
+}
+
+.tolls span + span {
+  border-left: calc(var(--mm) * 0.2) solid #cbb98c;
+}
+
+.tolls i {
+  width: calc(var(--mm) * 4.6);
+  height: calc(var(--mm) * 4.6);
+  border: calc(var(--mm) * 0.4) solid var(--red);
+  border-radius: 50%;
+}
+
+.tolls b {
+  font-weight: 600;
+  letter-spacing: -0.04em;
+}
+
+.callers {
+  display: flex;
+  gap: calc(var(--mm) * 1.5);
+  align-items: center;
+  margin-top: calc(var(--mm) * 1.4);
+  font-size: calc(var(--mm) * 2.7);
+  white-space: nowrap;
+}
+
+.callers svg {
+  width: calc(var(--mm) * 5.4);
+  height: calc(var(--mm) * 5.4);
+  margin: 0;
+}
+
+.quote {
+  display: -webkit-box;
+  overflow: hidden;
+  margin-top: calc(var(--mm) * 0.6);
+  font: 400 calc(var(--mm) * 3.9) / 1.26 var(--yeon);
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+
+/* 3. 한마디 카드와 각서 */
+.cards {
+  display: grid;
+  grid-template: repeat(3, calc(var(--mm) * 44)) / repeat(4, 1fr);
+  border: calc(var(--mm) * 0.25) dashed #9a8a6a;
+  border-width: calc(var(--mm) * 0.25) 0 0 calc(var(--mm) * 0.25);
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: calc(var(--mm) * 2.4) calc(var(--mm) * 3);
+  background: #fff7e0;
+  border: dashed #9a8a6a;
+  border-width: 0 calc(var(--mm) * 0.25) calc(var(--mm) * 0.25) 0;
+}
+
+.card i {
+  height: calc(var(--mm) * 5);
+  color: var(--red);
+  font: 400 calc(var(--mm) * 12) / 0.95 var(--do);
+}
+
+.card p {
+  display: -webkit-box;
+  overflow: hidden;
+  font: 400 calc(var(--mm) * 4.1) / 1.25 var(--yeon);
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 5;
+}
+
+.card b {
+  margin-top: auto;
+  color: var(--red);
+  font: 400 calc(var(--mm) * 4) / 1.15 var(--jua);
+}
+
+.pledge {
+  flex: 1;
+  margin: calc(var(--mm) * 8) 0 calc(var(--mm) * 4);
+  padding: calc(var(--mm) * 9) calc(var(--mm) * 14);
+  border: calc(var(--mm) * 0.8) solid var(--ink);
+  font:
+    400 calc(var(--mm) * 6.4) / 2 'Song Myung',
+    serif;
+}
+
+.pledge h3 {
+  margin-bottom: calc(var(--mm) * 4);
+  font:
+    400 calc(var(--mm) * 12) / 1.2 'Song Myung',
+    serif;
+  text-align: center;
+}
+
+.pledge u {
+  display: inline-block;
+  width: calc(var(--mm) * 30);
+  height: 1em;
+  border-bottom: calc(var(--mm) * 0.3) solid var(--ink);
+  text-decoration: none;
+}
+
+.pledge .long {
+  width: calc(var(--mm) * 46);
+}
+
+.pledge .short {
+  width: calc(var(--mm) * 11);
+}
+
+.pledge > div {
+  display: flex;
+  gap: calc(var(--mm) * 8);
+  align-items: flex-end;
+  justify-content: flex-end;
+  margin-top: calc(var(--mm) * 5);
+}
+
+.pledge span {
+  display: grid;
+  place-items: center;
+  width: calc(var(--mm) * 27);
+  height: calc(var(--mm) * 27);
+  color: var(--red);
+  border: calc(var(--mm) * 0.5) dashed var(--red);
+  border-radius: 50%;
+  font: 400 calc(var(--mm) * 5.4) / 1 var(--jua);
+}
+
+/* 4. 말과 주사위 */
+.pawns {
+  display: grid;
+  grid-template-columns: repeat(5, calc(var(--mm) * 30));
+  gap: calc(var(--mm) * 7) calc(var(--mm) * 10);
+  margin-top: calc(var(--mm) * 2);
+}
+
+.pawn {
+  border: calc(var(--mm) * 0.25) dashed #9a8a6a;
+  text-align: center;
+}
+
+.pawn svg {
+  width: calc(var(--mm) * 27);
+  height: calc(var(--mm) * 27);
+}
+
+.front,
+.behind {
+  display: grid;
+  place-items: center;
+  height: calc(var(--mm) * 31);
+}
+
+/* 접으면 뒤쪽이 되므로 거꾸로 그린다. */
+.behind {
+  border-bottom: calc(var(--mm) * 0.25) dotted var(--ink-soft);
+  transform: rotate(180deg);
+  border-width: calc(var(--mm) * 0.25) 0 0;
+  border-top: calc(var(--mm) * 0.25) dotted var(--ink-soft);
+}
+
+.pawn p {
+  height: calc(var(--mm) * 9);
+  background: var(--paper);
+  border-top: calc(var(--mm) * 0.25) dotted var(--ink-soft);
+  font: 400 calc(var(--mm) * 3.6) / calc(var(--mm) * 9) var(--jua);
+}
+
+.dice {
+  display: flex;
+  justify-content: space-between;
+  margin-top: calc(var(--mm) * 12);
+}
+
+.die {
+  width: calc(var(--mm) * 87);
+}
+
+/* 5. 돈 */
+.money {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+}
+
+.money svg {
+  display: block;
+  width: 100%;
+}
+
+@page {
+  size: A4;
+  margin: 0;
+}
+
+@media print {
+  .bar {
+    display: none;
+  }
+
+  .sheets {
+    --mm: 1mm;
+    display: block;
+    margin: 0;
+  }
+
+  .sheet {
+    box-shadow: none;
+    break-after: page;
+    break-inside: avoid;
+  }
+
+  .sheet:last-child {
+    break-after: auto;
+  }
+}

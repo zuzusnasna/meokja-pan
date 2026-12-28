@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import type { Menu } from '../board/pool.ts'
 import { weekText } from '../format.ts'
+import { boardPath, printPath } from '../links.ts'
 import { archive, regionOf } from './boards.ts'
 
 /** 동네마다 제목과 설명이 다르다. 설명에는 실제로 판에 오르는 가게 이름이 들어간다. */
@@ -18,6 +19,16 @@ export function regionMeta(slug: string, menu: Menu): Metadata {
       '카페으로',
       '카페로',
     )
-  const url = `/${slug}${menu === 'coffee' ? '/coffee' : ''}`
+  const url = boardPath(slug, menu)
+  return { title, description, alternates: { canonical: url }, openGraph: { title, description, url } }
+}
+
+export function printMeta(slug: string, menu: Menu): Metadata {
+  const region = regionOf(slug)
+  if (!region) return {}
+  const what = menu === 'bap' ? '맛집' : '카페'
+  const title = `${region.nick} ${what} 보드게임 인쇄판, A4 5장`
+  const description = `AI가 추천한 ${region.nick} ${what} 열두 곳으로 만든 종이 보드게임입니다. 판, 땅문서, 한마디 카드, 각서, 말, 주사위, 돈을 A4 다섯 장으로 뽑아 바로 놀 수 있습니다. 출처 GenRank.com.`
+  const url = printPath(slug, menu)
   return { title, description, alternates: { canonical: url }, openGraph: { title, description, url } }
 }

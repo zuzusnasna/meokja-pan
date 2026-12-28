@@ -1,7 +1,6 @@
-import { faceOf } from '@/lib/ais'
 import type { Menu } from '@/lib/board/pool'
 import type { Region } from '@/lib/regions'
-import { archive, poolsOf, regions } from '@/lib/server/boards'
+import { modelsInOrder as models, poolsOf, regions } from '@/lib/server/boards'
 import { DataStory } from './DataStory'
 import { Footer } from './Footer'
 import { HowTo } from './HowTo'
@@ -13,7 +12,6 @@ import { Table } from './Table'
 export async function BoardPage({ region, menu, home = false }: { region: Region; menu: Menu; home?: boolean }) {
   const { week, pools } = (await poolsOf(region.slug))!
   const shops = pools[menu]
-  const models = Object.keys(archive.models).sort((a, b) => ORDER.indexOf(faceOf(a).can) - ORDER.indexOf(faceOf(b).can))
   const links = regions.map(({ slug, nick, group }) => ({ slug, nick, group }))
   const what = menu === 'bap' ? '맛집' : '카페'
   return (
@@ -36,5 +34,3 @@ export async function BoardPage({ region, menu, home = false }: { region: Region
     </main>
   )
 }
-
-const ORDER = ['tuna', 'peach', 'fish', 'ham', 'corn', 'snail']

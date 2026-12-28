@@ -5,21 +5,6 @@ export const FOODS = ['mandu', 'pot', 'egg', 'chili', 'gimbap', 'bungeo'] as con
 export const CANS = ['corn', 'snail', 'tuna', 'peach', 'fish', 'ham'] as const
 export type FigureKind = (typeof FOODS)[number] | (typeof CANS)[number]
 
-export const FIGURE_NAMES: Record<FigureKind, string> = {
-  mandu: '만두',
-  pot: '뚝배기',
-  egg: '계란프라이',
-  chili: '고추',
-  gimbap: '김밥',
-  bungeo: '붕어빵',
-  corn: '옥수수 통조림',
-  snail: '골뱅이 통조림',
-  tuna: '참치 통조림',
-  peach: '황도 통조림',
-  fish: '꽁치 통조림',
-  ham: '햄 통조림',
-}
-
 const INK = '#2b1d14'
 const PAPER = '#fffaf0'
 const line = { stroke: INK, strokeWidth: 2.6, strokeLinejoin: 'round', strokeLinecap: 'round' } as const

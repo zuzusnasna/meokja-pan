@@ -1,4 +1,5 @@
 import { LAYOUT, rng, SHOP_CELLS, type Board } from '../board/deal.ts'
+import type { Shop } from '../board/pool.ts'
 
 /**
  * 먹자판 규칙. 화면을 모르는 순수 함수다.
@@ -118,10 +119,10 @@ export function hasSide(game: Game, shop: number): boolean {
   return owner >= 0 && game.plots.every((p, i) => sideOf(i) !== sideOf(shop) || p.owner === owner)
 }
 
-export function tollOf(game: Game, shop: number): number {
-  const base = game.board.shops[shop]!.price * TOLL_RATE
-  return thousand(base * (hasSide(game, shop) ? 2 : 1) * (1 + 0.5 * game.plots[shop]!.stamps))
-}
+/** 밥값. 단골 도장 하나마다 반씩 더 받고, 한 변을 다 가지면 두 배를 받는다. */
+export const tollAt = (shop: Shop, stamps: number, side = false) => thousand(shop.price * TOLL_RATE * (side ? 2 : 1) * (1 + 0.5 * stamps))
+
+export const tollOf = (game: Game, shop: number) => tollAt(game.board.shops[shop]!, game.plots[shop]!.stamps, hasSide(game, shop))
 
 export const ownedBy = (game: Game, seat: number) => game.plots.flatMap((p, i) => (p.owner === seat ? [i] : []))
 

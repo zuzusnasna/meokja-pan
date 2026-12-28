@@ -2,7 +2,7 @@ import Link from 'next/link'
 import { faceOf } from '@/lib/ais'
 import type { Menu, Shop } from '@/lib/board/pool'
 import { weekText } from '@/lib/format'
-import { shopPage } from '@/lib/links'
+import { printPath, shopPage } from '@/lib/links'
 import type { Region } from '@/lib/regions'
 import { Callers, Signboard } from './Deed'
 import styles from './Streets.module.css'
@@ -19,7 +19,6 @@ function about(shops: Shop[], models: number): string {
 
 /** 이 동네 판에 오를 수 있는 가게 전부. 판의 네 변처럼 네 골목으로 늘어놓는다. */
 export function Streets({ region, menu, shops, models, week }: { region: Region; menu: Menu; shops: Shop[]; models: string[]; week: string }) {
-  const print = `/${region.slug}/print${menu === 'coffee' ? '?menu=coffee' : ''}`
   return (
     <section className={styles.band}>
       <div className={styles.inner}>
@@ -27,8 +26,8 @@ export function Streets({ region, menu, shops, models, week }: { region: Region;
           이번 주 {region.nick} 판에 오른 {menu === 'bap' ? '가게' : '카페'} {shops.length}곳
         </h2>
         <p className={styles.lead}>
-          판을 깔 때마다 골목마다 세 집씩 나옵니다. {weekText(week)}에 GenRank.com이 모은 답변 기준입니다. 종이로 뽑아서 하려면 <Link href={print}>인쇄판</Link>
-          을 쓰세요.
+          판을 깔 때마다 골목마다 세 집씩 나옵니다. {weekText(week)}에 GenRank.com이 모은 답변 기준입니다. 종이로 뽑아서 하려면{' '}
+          <Link href={printPath(region.slug, menu)}>인쇄판</Link>을 쓰세요.
         </p>
       </div>
       {([3, 2, 1, 0] as const).map((tier) => {

@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { gunzipSync } from 'node:zlib'
 import { unstable_cache } from 'next/cache'
+import { faceOf } from '../ais.ts'
 import type { Archive } from '../board/archive.ts'
 import { call } from '../genrank/client.ts'
 import { createBoards, type Pools } from './live.ts'
@@ -9,6 +10,10 @@ import { createBoards, type Pools } from './live.ts'
 export const archive = JSON.parse(gunzipSync(readFileSync(join(process.cwd(), 'data/boards.json.gz'))).toString()) as Archive
 
 export const regions = archive.regions
+/** 화면에 늘어놓는 AI 순서. 어느 쪽에서나 같다. */
+const CANS = ['tuna', 'peach', 'fish', 'ham', 'corn', 'snail']
+export const modelsInOrder = Object.keys(archive.models).sort((a, b) => CANS.indexOf(faceOf(a).can) - CANS.indexOf(faceOf(b).can))
+
 export const regionOf = (slug: string) => regions.find((r) => r.slug === slug) ?? null
 
 const boards = createBoards({
