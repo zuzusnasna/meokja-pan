@@ -79,7 +79,9 @@
   font: 400 15px/1.2 var(--do);
   text-align: center;
   text-decoration: none;
-  word-break: break-all;
+  text-wrap: balance;
+  word-break: normal;
+  overflow-wrap: anywhere;
 }
 
 .table td a:hover {
