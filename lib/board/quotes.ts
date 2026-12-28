@@ -25,9 +25,14 @@ const DANGLING = /^(?:같은\s|이 역시|역시\s|둘 다|이 외|그 외|그�
 
 /** '○○은'으로 시작하는데 ○○이 음식이나 공간이 아니면 다른 가게 이야기일 수 있다. */
 const SUBJECT = /^([^\s]{2,12})(?:은|는)\s/
-const VERB_STEM = /(?:기|리|르|하|되|나|지|비|있|없|찾|주|내|먹|맞|받|에|서|로|라면|이면)$/
+const VERB_STEM = /(?:기|리|르|하|되|나|지|비|있|없|찾|주|내|먹|맞|받|에|에서|으로|라면|이면)$/
 const FOOD_OR_ROOM =
   /(?:이곳|여기|집|곳|메뉴|국물|육수|고기|살|갈비|국수|면|면발|밥|찌개|탕|전골|볶음|구이|초밥|스시|회|카츠|가스|피자|파스타|스테이크|버거|빵|케이크|디저트|커피|라떼|원두|차|음식|요리|반찬|분위기|공간|매장|실내|내부|인테리어|좌석|자리|맛|소스|양념|장|짬뽕|탕수육|만두|떡볶이|냉면|우동|라멘|소바|정식|코스|세트|한상|상차림|식사|점심|저녁|건물|외관|정원|층|가게|식당|카페|재료|김치|족발|보쌈|수제비|순대|곱창|막창|닭|치킨|오리|장어|해물|조개|굴|게|새우|빙수|크림|티|음료|주스|에이드|와인|타르트|쿠키|스콘|도넛|크로플|브런치|샐러드|샌드위치|토스트|두부|나물|제육|불고기|육회|전|부침|튀김|치즈|식감|육즙|향|풍미|날|층고|창|뷰|전망)$/
+
+/** 음식 이름처럼 보여도 서술어가 가게를 말하면 주어는 다른 가게다. '태능칼국수는 … 닭칼국수 맛집입니다' */
+const HERE = /^(?:이곳|여기|매장|가게|식당|카페|공간|건물|실내|내부|분위기|인테리어)$/
+const SAYS_SHOP =
+  /(?:맛집|전문점|노포|식당|가게|명소|주점|카페|[는은인] 곳|\s집)(?:입니다|이에요|예요|이다|이며|으로)|[을를]\s(?:판매|제공|선보|내놓|취급|운영|파는)/
 
 /** '특징:', '대표 메뉴.', '연남동 —' 같은 머리말. */
 const LABEL = /^(?:[가-힣A-Za-z·/&\s]{1,12}\s*[:：.]|[^:：]{1,20}[:：]|[가-힣\s]{1,10}\s[—–-])\s+/
@@ -105,7 +110,10 @@ function rate(raw: string, others: string[]): Quote | null {
   if (/^[\d~,.\s/|]/.test(short) && !/^\d+(?:년|시간|대째|가지)/.test(short)) return null
   if (/\s\/\s/.test(short)) return null
   const subject = SUBJECT.exec(short)?.[1]
-  if (subject && !VERB_STEM.test(subject) && !FOOD_OR_ROOM.test(subject)) return null
+  if (subject && !VERB_STEM.test(subject)) {
+    if (!FOOD_OR_ROOM.test(subject)) return null
+    if (!HERE.test(subject) && SAYS_SHOP.test(short.slice(subject.length))) return null
+  }
   const prices = short.match(/\d{1,3}(?:,\d{3})+\s?원|\d+(?:만|천)\s?\d*(?:천)?\s?원/g)?.length ?? 0
   if (prices > 1) return null
 

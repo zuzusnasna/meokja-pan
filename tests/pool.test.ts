@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { buildPool, POOL_SIZE, priceOf } from '@/lib/board/pool'
+import { buildPool, callersIn, POOL_SIZE, priceOf } from '@/lib/board/pool'
 import type { ApiResult } from '@/lib/genrank/types'
 
 const AIS = ['naver', 'gpt', 'claude', 'google', 'gemini', 'tab']
@@ -104,6 +104,39 @@ describe('buildPool: 판에 올릴 후보', () => {
       'bap',
     )
     expect(pool.map((s) => s.sign)).toEqual(['달밤국수'])
+  })
+
+  it('식당보다 카페로 더 자주 불린 집은 밥판에 올리지 않는다', () => {
+    const both = [
+      result('places-dining', [
+        ['볕드는마당', { gpt: 1 }, good],
+        ['달밤국수', { gpt: 3 }, good],
+      ]),
+      result('places-cafes', [
+        ['볕드는마당', { gpt: 2, claude: 1 }, good],
+        ['달밤국수', { claude: 1 }, good],
+      ]),
+    ]
+    expect(buildPool(mapo, both, 'bap').map((s) => s.sign)).toEqual(['달밤국수'])
+    expect(callersIn(mapo, both, 'bap')).toHaveLength(1)
+  })
+
+  it('최근 4주 사이에 모델 버전이 바뀌어도 한 AI로 센다', () => {
+    const r = result('places-dining', [['달밤국수', { gpt: 1 }, good]], {
+      models: [
+        { model_id: 'openai/gpt-7', name: 'GPT-7' },
+        { model_id: 'anthropic/claude-9', name: 'Claude 9' },
+      ],
+    })
+    const entity_id = r.entities[0]!.id
+    r.cells_4w.cells = [
+      { model_id: 'openai/gpt-6', entity_id, trials: 3, mentions: 2 },
+      { model_id: 'openai/gpt-7', entity_id, trials: 1, mentions: 1 },
+      { model_id: 'anthropic/claude-9', entity_id, trials: 1, mentions: 1 },
+    ]
+    const [shop] = buildPool(mapo, [r], 'bap')
+    expect(shop!.ais.sort()).toEqual(['anthropic/claude-9', 'openai/gpt-7'])
+    expect(shop).toMatchObject({ times: 4, price: 44_000 })
   })
 
   it('소개 문장이 없어도 여러 AI가 부른 집은 판에 오른다', () => {

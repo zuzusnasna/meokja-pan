@@ -1,3 +1,4 @@
+import { currentIds } from '../ais.ts'
 import type { ApiResult } from '../genrank/types.ts'
 import { isShop, shopKey, signName } from './names.ts'
 import { bestQuote } from './quotes.ts'
@@ -48,8 +49,8 @@ const LEAVES: Record<Menu, Record<string, string>> = {
 }
 
 /** 식당 질문의 답에 섞여 나온 카페는 밥판에 올리지 않는다. */
-const NOT_A_MEAL = /카페|커피|베이커리|제과|디저트|티하우스|찻집|coffee|cafe|café|bakery|roaster/i
-const SAID_NOT_A_MEAL = /(?:카페|커피|디저트|베이커리|쿠키|케이크|빵|마카롱)\s?(?:가게|전문점|맛집|집|숍|카페)?(?:입니다|예요|이에요|이다|로,|으로)/
+const NOT_A_MEAL = /카페|커피|베이커리|제과|제빵소|베이글|디저트|티하우스|찻집|coffee|cafe|café|bakery|roaster/i
+const SAID_NOT_A_MEAL = /(?:카페|커피|디저트|베이커리|쿠키|케이크|빵|마카롱|찻)\s?(?:가게|전문점|맛집|집|숍|카페)?(?:입니다|예요|이에요|이다|로[,\s]|으로)/
 
 /** 등급마다 넉넉히 담아 두고 판을 깔 때마다 등급별로 세 집씩 뽑는다. */
 export const POOL_SIZE: Record<Menu, number> = { bap: 20, coffee: 16 }
@@ -74,6 +75,7 @@ interface Draft {
 
 function collect(place: Place, results: ApiResult[], menu: Menu): Draft[] {
   const drafts = new Map<string, Draft>()
+  const idOf = currentIds(results.flatMap((r) => r.models.map((m) => m.model_id)))
   for (const r of results) {
     const kind = LEAVES[menu][leafOf(r.question.slug)]
     if (!kind) continue
@@ -89,7 +91,7 @@ function collect(place: Place, results: ApiResult[], menu: Menu): Draft[] {
       const s = d.spellings.get(e.name) ?? { name: e.name, slug: e.slug, times: 0 }
       s.times += c.mentions
       d.spellings.set(e.name, s)
-      d.ais.add(c.model_id)
+      d.ais.add(idOf(c.model_id))
       d.times += c.mentions
       d.kinds.set(kind, (d.kinds.get(kind) ?? 0) + c.mentions)
     }
@@ -104,15 +106,23 @@ function collect(place: Place, results: ApiResult[], menu: Menu): Draft[] {
         seen.add(d.key)
         d.thisWeek++
         const q = bestQuote(a.response_text, e.name, names)
-        if (q) d.quotes.push({ ai: a.model_id, text: q.text, q: r.question.slug, score: q.score })
+        if (q) d.quotes.push({ ai: idOf(a.model_id), text: q.text, q: r.question.slug, score: q.score })
       }
     }
   }
   return [...drafts.values()]
 }
 
+/** 식당 질문보다 카페 질문에서 더 자주 불린 집은 카페로 보고 밥판에서 뺀다. */
+function candidates(place: Place, results: ApiResult[], menu: Menu): Draft[] {
+  const found = collect(place, results, menu)
+  if (menu === 'coffee') return found
+  const asCafe = new Map(collect(place, results, 'coffee').map((d) => [d.key, d.times]))
+  return found.filter((d) => d.times > (asCafe.get(d.key) ?? 0) && !d.quotes.some((q) => SAID_NOT_A_MEAL.test(q.text)))
+}
+
 /** 답변에 나온 가게마다 부른 AI. 판에 오르지 않은 집까지 모두 담는다. */
-export const callersIn = (place: Place, results: ApiResult[], menu: Menu) => collect(place, results, menu).map((d) => d.ais)
+export const callersIn = (place: Place, results: ApiResult[], menu: Menu) => candidates(place, results, menu).map((d) => d.ais)
 
 function finish(d: Draft, place: Place): Shop & { score: number } {
   const spelling = [...d.spellings.values()].sort((a, b) => b.times - a.times || a.name.length - b.name.length)[0]!
@@ -140,8 +150,7 @@ function finish(d: Draft, place: Place): Shop & { score: number } {
 export function buildPool(place: Place, results: ApiResult[], menu: Menu): Shop[] {
   const taken: string[] = []
   const overlaps = (key: string) => taken.some((t) => t.startsWith(key) || key.startsWith(t) || t.endsWith(key) || key.endsWith(t))
-  const all = collect(place, results, menu)
-    .filter((d) => menu === 'coffee' || !d.quotes.some((q) => SAID_NOT_A_MEAL.test(q.text)))
+  const all = candidates(place, results, menu)
     .map((d) => ({ key: d.key, shop: finish(d, place) }))
     .sort((a, b) => b.shop.price - a.shop.price || b.shop.score - a.shop.score || (a.key < b.key ? -1 : 1))
     .filter(({ key }) => (overlaps(key) ? false : (taken.push(key), true)))

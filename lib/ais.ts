@@ -14,6 +14,15 @@ const FACES: [RegExp, AiFace][] = [
   [/google/i, { name: '구글 AI 개요', short: '구글 AI', can: 'ham' }],
 ]
 
+/** 같은 회사의 같은 AI면 버전이 달라도 같은 값. 모르는 모델은 저마다 다른 AI로 본다. */
+const familyOf = (modelId: string) => FACES.find(([re]) => re.test(modelId))?.[1].can ?? modelId
+
+/** 최근 4주 사이에 모델 버전이 바뀌어도 한 AI로 세도록, 옛 아이디를 지금 쓰는 아이디로 바꾼다. */
+export function currentIds(models: string[]): (modelId: string) => string {
+  const now = new Map(models.map((m) => [familyOf(m), m]))
+  return (id) => now.get(familyOf(id)) ?? id
+}
+
 /** 새 모델이 들어와도 이름은 나오도록 모르는 모델은 아이디 뒷부분을 쓴다. */
 export function faceOf(modelId: string): AiFace {
   const known = FACES.find(([re]) => re.test(modelId))
