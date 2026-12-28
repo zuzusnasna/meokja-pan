@@ -1,13 +1,19 @@
 import { expect, test } from '@playwright/test'
-import { fixDice, playUntil, savedGame } from './player'
+import { fixDice, hurry, playUntil, savedGame } from './player'
 
 test('둘이서 한 판을 끝까지 두고 각서에 지장을 찍는다', async ({ page }) => {
+  await hurry(page)
   await fixDice(page, 7)
   await page.goto('/')
   await page.getByText('둘', { exact: true }).click()
   await page.getByLabel('1번째 사람 이름').fill('민수')
   await page.getByLabel('2번째 사람 이름').fill('지영')
+  const guests = page.locator('form li').filter({ hasNot: page.locator('input') })
+  await expect(guests).toHaveCount(2)
+  const ais = await guests.allInnerTexts()
   await page.getByRole('button', { name: '판 벌이기' }).click()
+  const seats = page.locator('[data-phase] ol > li b')
+  expect((await seats.allInnerTexts()).slice(2), '빈자리에 보인 AI가 그대로 앉는다').toEqual(ais)
   await playUntil(page, '[data-go=pick]')
 
   const result = page.getByRole('dialog', { name: '결과' })
@@ -23,8 +29,12 @@ test('둘이서 한 판을 끝까지 두고 각서에 지장을 찍는다', asyn
   await thumb.click()
   await expect(thumb, '짧게 누르면 찍히지 않는다').toBeVisible()
   await thumb.click({ delay: 900 })
-  await expect(page.getByRole('link', { name: '네이버 지도로 가기' })).toHaveAttribute('href', /^https:\/\/map\.naver\.com\/p\/search\//)
-  await expect(page.getByRole('link', { name: '카카오맵' })).toHaveAttribute('href', /^https:\/\/map\.kakao\.com\/link\/search\//)
+  const maps = { '네이버 지도로 가기': 'https://map.naver.com/p/search/', 카카오맵: 'https://map.kakao.com/link/search/' }
+  for (const [name, start] of Object.entries(maps)) {
+    const href = decodeURIComponent((await page.getByRole('link', { name }).getAttribute('href'))!)
+    expect(href.startsWith(start)).toBe(true)
+    expect(href, '이름이 같은 다른 동네 집이 나오지 않게 동네와 함께 찾는다').toContain('마포')
+  }
   await expect(page.getByRole('heading', { name: '쏜 기록장' })).toBeVisible()
   expect(await savedGame(page), '끝난 판은 다시 열리지 않는다').toBeNull()
 
@@ -37,6 +47,7 @@ test('둘이서 한 판을 끝까지 두고 각서에 지장을 찍는다', asyn
 })
 
 test('새로고침해도 두던 판이 그대로다', async ({ page }) => {
+  await hurry(page)
   await fixDice(page, 3)
   await page.goto('/seoul-seongdong')
   await page.locator('[data-go=start]').click()
@@ -49,7 +60,30 @@ test('새로고침해도 두던 판이 그대로다', async ({ page }) => {
   await expect(page.getByText(`${before!.game.round}/8라운드`)).toBeVisible()
 })
 
+test('오래 비워 둔 판도 이어서 둔다', async ({ page }) => {
+  await hurry(page)
+  await fixDice(page, 3)
+  await page.goto('/busan')
+  await page.locator('[data-go=start]').click()
+  await playUntil(page, 'text=2/8라운드')
+  await playUntil(page, '[data-go=roll]')
+  // 다섯 시간 전에 두던 판으로 바꾼다
+  await page.evaluate(() => {
+    const key = 'meokja-pan:1:game'
+    const game = JSON.parse(localStorage.getItem(key)!)
+    localStorage.setItem(key, JSON.stringify({ ...game, at: game.at - 5 * 3600_000 }))
+  })
+  const before = await savedGame(page)
+  await page.goto('/')
+  await page.getByRole('link', { name: '부산 판 이어서 하기' }).click()
+  await expect(page.locator('[data-phase=play]')).toBeVisible()
+  await expect(page).toHaveURL('/busan')
+  await expect(page.getByText(`${before!.game.round}/8라운드`)).toBeVisible()
+  for (const [i, p] of before!.game.players.entries()) await expect(page.locator(`[data-piece="${i}"]`)).toHaveAttribute('data-at', String(p.at))
+})
+
 test('버튼을 두 번 빨리 눌러도 주사위는 한 번만 구른다', async ({ page }) => {
+  await hurry(page)
   await fixDice(page, 5)
   const roll = async (times: 1 | 2) => {
     await page.goto('/')
@@ -96,4 +130,22 @@ test('자판만으로 판을 벌이고 주사위를 굴린다', async ({ page })
   await page.locator('[data-go=roll]').focus()
   await page.keyboard.press('Enter')
   await expect(page.locator('[data-go=roll]')).toBeHidden()
+})
+
+test.describe('움직임을 켜 둔 화면', () => {
+  test.use({ contextOptions: { reducedMotion: 'no-preference' } })
+
+  test('말이 가는 도중에 접고 새로 벌여도 새 판의 말은 출발에 있다', async ({ page }) => {
+    await fixDice(page, 7)
+    await page.goto('/')
+    await page.locator('[data-go=start]').click()
+    await page.locator('[data-go=roll]').click()
+    const piece = page.locator('[data-piece="0"]')
+    await expect(piece).not.toHaveAttribute('data-at', '0')
+    await page.getByRole('button', { name: '판 접기' }).click()
+    await page.getByRole('button', { name: '접는다' }).click()
+    await page.locator('[data-go=start]').click()
+    await page.waitForTimeout(1500)
+    await expect(piece).toHaveAttribute('data-at', '0')
+  })
 })

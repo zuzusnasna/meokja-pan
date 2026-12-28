@@ -70,13 +70,17 @@ const READ: Partial<Record<Event['type'], number>> = {
 export function useGame(onSettle: (game: Game) => void) {
   const [view, setView] = useState<View | null>(null)
   const [fast, setFast] = useState(false)
-  const live = useRef({ run: 0, wake: null as (() => void) | null, pace: 1, ai: false, busy: false, game: null as Game | null })
+  const live = useRef({ run: 0, wake: null as (() => void) | null, motion: 1, reading: 1, ai: false, busy: false, game: null as Game | null })
   const settle = useRef(onSettle)
 
   useEffect(() => void (settle.current = onSettle), [onSettle])
   useEffect(() => {
     const calm = window.matchMedia('(prefers-reduced-motion: reduce)')
-    const read = () => void (live.current.pace = calm.matches ? 0.12 : fast ? 0.42 : 1)
+    const read = () => {
+      live.current.reading = fast ? 0.42 : 1
+      // 동작 줄이기를 켠 사람에게는 움직임만 줄이고 읽을 시간은 그대로 둔다.
+      live.current.motion = calm.matches ? 0.12 : live.current.reading
+    }
     read()
     calm.addEventListener('change', read)
     return () => calm.removeEventListener('change', read)
@@ -89,11 +93,11 @@ export function useGame(onSettle: (game: Game) => void) {
     }
   }, [])
 
-  /** 지금 장면을 넘기는 빠르기. AI 차례는 조금 빨리 넘긴다. */
-  const beat = () => live.current.pace * (live.current.ai ? 0.8 : 1)
+  /** 장면을 넘기는 빠르기. AI 차례는 조금 빨리 넘긴다. */
+  const beat = (kind: 'motion' | 'reading') => live.current[kind] * (live.current.ai ? 0.8 : 1)
 
   /** ms만큼 쉰다. 화면을 누르면 바로 깨고, null이면 누를 때까지 기다린다. */
-  const rest = (ms: number | null) =>
+  const rest = (ms: number | null, kind: 'motion' | 'reading' = 'reading') =>
     new Promise<void>((ok) => {
       const l = live.current
       const done = () => {
@@ -101,20 +105,23 @@ export function useGame(onSettle: (game: Game) => void) {
         l.wake = null
         ok()
       }
-      const timer = ms === null ? undefined : setTimeout(done, ms * beat())
+      const timer = ms === null ? undefined : setTimeout(done, ms * beat(kind))
       l.wake = done
     })
 
   const patch = (p: Partial<View>) => setView((v) => v && { ...v, ...p })
 
-  const show = useCallback(async ({ event: e, game }: Frame, before: Game) => {
+  /** 한 장면을 보여 준다. 그 사이 판을 접거나 새로 폈으면(mine이 옛 번호면) 화면을 더 건드리지 않는다. */
+  const show = useCallback(async ({ event: e, game }: Frame, before: Game, mine: number) => {
+    const gone = () => live.current.run !== mine
     const change = game.players.map((p, i) => p.cash - before.players[i]!.cash)
     const line = lineOf(e, game)
     switch (e.type) {
       case 'dice':
-        sound('dice', beat())
-        setView((v) => v && { ...v, game: { ...v.game, dice: e.dice }, throws: v.throws + 1, rolling: true, pace: beat(), focus: null, seal: null })
-        await rest(DICE_MS)
+        sound('dice', beat('motion'))
+        setView((v) => v && { ...v, game: { ...v.game, dice: e.dice }, throws: v.throws + 1, rolling: true, pace: beat('motion'), focus: null, seal: null })
+        await rest(DICE_MS, 'motion')
+        if (gone()) return
         patch({ line, rolling: false })
         return rest(320)
       case 'move': {
@@ -122,9 +129,10 @@ export function useGame(onSettle: (game: Game) => void) {
         for (const [i, cell] of e.path.entries()) {
           setView((v) => v && { ...v, at: v.at.map((c, s) => (s === e.seat ? cell : c)) })
           sound('hop', i)
-          await rest(step)
+          await rest(step, 'motion')
+          if (gone()) return
         }
-        return rest(180)
+        return rest(180, 'motion')
       }
       case 'ride':
         patch({ at: game.players.map((p) => p.at), game, line })
@@ -135,7 +143,7 @@ export function useGame(onSettle: (game: Game) => void) {
         patch({ card: { shop: e.shop, wait }, line })
         sound('card')
         await rest(wait ? null : READ.card!)
-        return patch({ card: null })
+        return gone() ? undefined : patch({ card: null })
       }
       case 'offer':
         return patch({ game, focus: e.shop, seal: null, line })
@@ -186,7 +194,7 @@ export function useGame(onSettle: (game: Game) => void) {
       while (next) {
         l.ai = g.seats[g.turn]!.kind === 'ai'
         for (const frame of play(g, next)) {
-          await show(frame, g)
+          await show(frame, g, mine)
           if (l.run !== mine) return
           g = frame.game
         }

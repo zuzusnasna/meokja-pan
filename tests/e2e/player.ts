@@ -9,6 +9,13 @@ export const fixDice = (page: Page, seed: number) =>
     }) as typeof crypto.getRandomValues
   }, seed)
 
+/** 읽을 시간을 다 기다리지 않도록 화면의 타이머를 빨리 돌린다. 지장을 누르고 있는 시간(650ms)은 그대로 둔다. */
+export const hurry = (page: Page) =>
+  page.addInitScript(() => {
+    const wait = window.setTimeout
+    window.setTimeout = ((run: () => void, ms = 0) => wait(run, ms === 650 ? ms : ms / 8)) as typeof window.setTimeout
+  })
+
 /** 굴리고, 사고, 카드를 넘기며 until이 보일 때까지 둔다. 택시를 타면 출발로 간다. 결말의 버튼은 누르지 않는다. */
 export async function playUntil(page: Page, until: string) {
   await expect(async () => {

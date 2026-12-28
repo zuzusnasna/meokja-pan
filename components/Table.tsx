@@ -5,6 +5,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { deal as dealBoard, LAYOUT } from '@/lib/board/deal'
 import type { Menu, Shop } from '@/lib/board/pool'
 import { weekText } from '@/lib/format'
+import { pickOpponents } from '@/lib/game/ai'
 import { tollOf, verdict } from '@/lib/game/engine'
 import { boardSeed, HUMANS, seatTable } from '@/lib/game/table'
 import { setMuted, sound } from '@/lib/sound'
@@ -59,7 +60,8 @@ export function Table({ headline, region, regions, menu, week: firstWeek, shops:
   })
 
   useEffect(() => {
-    const n = Number(new URLSearchParams(location.search).get('deal'))
+    const asked = new URLSearchParams(location.search)
+    const n = Number(asked.get('deal'))
     if (Number.isInteger(n) && n > 1 && n < 1000) setDeal(n)
     setNames(load('names') ?? ['', '', '', ''])
     setCount(load('count') ?? 1)
@@ -69,13 +71,16 @@ export function Table({ headline, region, regions, menu, week: firstWeek, shops:
     setFast(load('fast') ?? false)
     const before = load('game')
     if (!before) return
-    if (before.region === region.slug && before.menu === menu && Date.now() - before.at < COME_BACK) {
+    if (before.region === region.slug && before.menu === menu && (asked.has('resume') || Date.now() - before.at < COME_BACK)) {
       played.current = { week: before.week, deal: before.deal }
+      if (asked.has('resume')) history.replaceState(null, '', location.pathname)
       start(before.game)
     } else setOther(before)
   }, [region.slug, menu, start, setFast])
 
-  const dealt = useMemo(() => dealBoard(pool.shops, boardSeed(region.slug, pool.week, menu, deal)), [pool.shops, pool.week, region.slug, menu, deal])
+  const seed = boardSeed(region.slug, pool.week, menu, deal)
+  const dealt = useMemo(() => dealBoard(pool.shops, seed), [pool.shops, seed])
+  const rivals = useMemo(() => pickOpponents(dealt, 4 - count, seed), [dealt, count, seed])
   const board = view?.game.board ?? dealt
   const over = view !== null && view.game.stage.name === 'over' && !view.busy
   const phase = view === null ? 'setup' : over ? 'over' : 'play'
@@ -96,7 +101,7 @@ export function Table({ headline, region, regions, menu, week: firstWeek, shops:
     setOther(null)
     played.current = { week: pool.week, deal }
     sound('unfold')
-    start(seatTable(dealt, names, count, crypto.getRandomValues(new Uint32Array(1))[0]!))
+    start(seatTable(dealt, names, count, rivals, crypto.getRandomValues(new Uint32Array(1))[0]!))
     window.scrollTo({ top: 0 })
   }
   const redeal = (n: number) => {
@@ -186,7 +191,17 @@ export function Table({ headline, region, regions, menu, week: firstWeek, shops:
 
         <div className={styles.side}>
           {view === null ? (
-            <Setup board={dealt} names={names} count={count} deal={deal} other={other} onNames={setNames} onCount={setCount} onDeal={redeal} onStart={begin} />
+            <Setup
+              rivals={rivals}
+              names={names}
+              count={count}
+              deal={deal}
+              other={other}
+              onNames={setNames}
+              onCount={setCount}
+              onDeal={redeal}
+              onStart={begin}
+            />
           ) : (
             <Panel
               view={view}
@@ -215,7 +230,7 @@ export function Table({ headline, region, regions, menu, week: firstWeek, shops:
       </div>
 
       {view?.card && <SayCard shop={board.shops[view.card.shop]!} wait={view.card.wait} onClose={skip} />}
-      {open !== null && <CellDialog cell={open} board={board} game={view?.game ?? null} models={models} onClose={() => setOpen(null)} />}
+      {open !== null && <CellDialog cell={open} nick={region.nick} board={board} game={view?.game ?? null} models={models} onClose={() => setOpen(null)} />}
       {leaving && (
         <div className={styles.veil} role="dialog" aria-modal="true" aria-label="판 접기">
           <div className={styles.ask}>

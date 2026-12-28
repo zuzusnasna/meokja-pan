@@ -39,6 +39,7 @@ export default function Finale({ game, verdict, region, menu, week, onAgain }: P
   const [treats, setTreats] = useState<Treat[]>([])
   const [sharing, setSharing] = useState<'idle' | 'busy' | 'failed'>('idle')
   const box = useRef<HTMLDivElement>(null)
+  const drawn = useRef<Promise<File> | null>(null)
   const ranking = useMemo(() => rankingOf(game), [game])
 
   useEffect(() => {
@@ -66,21 +67,35 @@ export default function Finale({ game, verdict, region, menu, week, onAgain }: P
     save('treats', next)
     save('game', null)
     setTreats(next)
+    draw().catch(() => {})
+  }
+
+  /** 각서 그림은 지장을 찍는 순간 그려 둔다. 누른 뒤에 그리면 늦어서 보내기 창이 막힐 수 있다. */
+  const draw = () => {
+    if (!shop || !pledge) return Promise.reject(new Error('고른 집이 없습니다'))
+    drawn.current ??= pledgeImage({ shop, pledge, date: today(), nick: region.nick, week, winner: top.piece as FigureKind })
+      .then((blob) => new File([blob], `먹자판-각서-${pledge.signer}.png`, { type: 'image/png' }))
+      .catch((e) => {
+        drawn.current = null
+        throw e
+      })
+    return drawn.current
   }
 
   const share = async () => {
-    if (!shop || !pledge) return
+    if (!shop) return
     setSharing('busy')
     try {
-      const blob = await pledgeImage({ shop, pledge, date: today(), nick: region.nick, week, winner: top.piece as FigureKind })
-      const file = new File([blob], `먹자판-각서-${pledge.signer}.png`, { type: 'image/png' })
-      if (navigator.canShare?.({ files: [file] })) {
-        await navigator.share({ files: [file], text: `${region.nick} 먹자판 각서. ${shop.name}` }).catch((e: Error) => {
-          if (e.name !== 'AbortError') throw e
-        })
-      } else {
+      const file = await draw()
+      const sent =
+        navigator.canShare?.({ files: [file] }) === true &&
+        (await navigator.share({ files: [file], text: `${region.nick} 먹자판 각서. ${shop.name}` }).then(
+          () => true,
+          (e: Error) => e.name === 'AbortError',
+        ))
+      if (!sent) {
         const a = document.createElement('a')
-        a.href = URL.createObjectURL(blob)
+        a.href = URL.createObjectURL(file)
         a.download = file.name
         a.click()
         setTimeout(() => URL.revokeObjectURL(a.href), 10_000)
@@ -162,10 +177,10 @@ export default function Finale({ game, verdict, region, menu, week, onAgain }: P
           ) : (
             <div className={styles.after}>
               <div className={styles.go}>
-                <a href={naverMap(shop.name)} target="_blank" rel="noreferrer">
+                <a href={naverMap(region.nick, shop.name)} target="_blank" rel="noreferrer">
                   네이버 지도로 가기
                 </a>
-                <a href={kakaoMap(shop.name)} target="_blank" rel="noreferrer">
+                <a href={kakaoMap(region.nick, shop.name)} target="_blank" rel="noreferrer">
                   카카오맵
                 </a>
               </div>

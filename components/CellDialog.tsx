@@ -23,6 +23,8 @@ const ASKED: Record<string, string> = {
 
 interface Props {
   cell: number
+  /** 동네 이름. 지도에서 찾을 때 붙인다 */
+  nick: string
   board: Board
   game: Game | null
   models: string[]
@@ -30,7 +32,7 @@ interface Props {
 }
 
 /** 칸을 누르면 열리는 땅문서. 근거 문장과 GenRank.com 원문으로 가는 길이 여기 있다. */
-export function CellDialog({ cell, board, game, models, onClose }: Props) {
+export function CellDialog({ cell, nick, board, game, models, onClose }: Props) {
   const box = useRef<HTMLDialogElement>(null)
   useEffect(() => box.current?.showModal(), [])
   const c = LAYOUT[cell]!
@@ -42,7 +44,7 @@ export function CellDialog({ cell, board, game, models, onClose }: Props) {
           <Close />
         </button>
         {c.kind === 'shop' ? (
-          <ShopDeed board={board} index={c.shop} game={game} models={models} />
+          <ShopDeed nick={nick} board={board} index={c.shop} game={game} models={models} />
         ) : (
           <Rule title={c.kind === 'card' ? '한마디' : CORNERS[c.corner].name}>{ruleOf(cell, board)}</Rule>
         )}
@@ -70,7 +72,7 @@ function ruleOf(cell: number, board: Board): string {
   }[c.corner]
 }
 
-function ShopDeed({ board, index, game, models }: { board: Board; index: number; game: Game | null; models: string[] }) {
+function ShopDeed({ nick, board, index, game, models }: Omit<Props, 'cell' | 'onClose'> & { index: number }) {
   const shop = board.shops[index]!
   const plot = game?.plots[index]
   const owner = plot && game?.seats[plot.owner]
@@ -131,10 +133,10 @@ function ShopDeed({ board, index, game, models }: { board: Board; index: number;
         <a href={shopPage(shop.slug)} target="_blank" rel="noreferrer">
           GenRank.com에서 이 가게 보기
         </a>
-        <a href={naverMap(shop.name)} target="_blank" rel="noreferrer">
+        <a href={naverMap(nick, shop.name)} target="_blank" rel="noreferrer">
           네이버 지도
         </a>
-        <a href={kakaoMap(shop.name)} target="_blank" rel="noreferrer">
+        <a href={kakaoMap(nick, shop.name)} target="_blank" rel="noreferrer">
           카카오맵
         </a>
       </p>

@@ -1,19 +1,18 @@
-import type { Board } from '@/lib/board/deal'
 import { faceOf } from '@/lib/ais'
-import { pickOpponents } from '@/lib/game/ai'
 import { HUMANS, NAME_MAX } from '@/lib/game/table'
-import { boardPath } from '@/lib/links'
+import { resumePath } from '@/lib/links'
 import type { SavedGame } from '@/lib/store'
 import { Figure } from './Figure'
 import { Again } from './icons'
 import styles from './Setup.module.css'
 
 interface Props {
-  board: Board
+  /** 빈자리에 앉을 AI */
+  rivals: string[]
   names: string[]
   count: number
   deal: number
-  /** 다른 동네에서 두다 만 판 */
+  /** 전에 두다 만 판 */
   other: SavedGame | null
   onNames: (names: string[]) => void
   onCount: (count: number) => void
@@ -23,8 +22,7 @@ interface Props {
 
 const COUNTS = ['혼자', '둘', '셋', '넷']
 
-export function Setup({ board, names, count, deal, other, onNames, onCount, onDeal, onStart }: Props) {
-  const rivals = pickOpponents(board, 4 - count, 0)
+export function Setup({ rivals, names, count, deal, other, onNames, onCount, onDeal, onStart }: Props) {
   return (
     <form
       className={styles.setup}
@@ -77,7 +75,7 @@ export function Setup({ board, names, count, deal, other, onNames, onCount, onDe
       {count < 4 && <p className={styles.note}>빈자리에는 AI가 앉습니다. AI는 자기가 추천한 집에만 돈을 겁니다.</p>}
       {other && (
         <p className={styles.note}>
-          <a href={boardPath(other.region, other.menu)}>{other.nick}에서 두던 판</a>이 남아 있습니다. 여기서 새로 벌이면 사라집니다.
+          전에 두던 판이 있습니다. <a href={resumePath(other.region, other.menu)}>{other.nick} 판 이어서 하기</a>. 여기서 새로 벌이면 사라집니다.
         </p>
       )}
       <noscript>

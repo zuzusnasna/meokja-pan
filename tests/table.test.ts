@@ -27,15 +27,19 @@ describe('자리 앉히기', () => {
   it('늘 네 자리이고 사람이 먼저, 남는 자리는 AI다', () => {
     const board = deal(pool, 3)
     for (const count of [1, 2, 3, 4]) {
-      const { seats } = seatTable(board, [], count, 77)
+      const { seats } = seatTable(board, [], count, AIS.slice(0, 4 - count), 77)
       expect(seats.map((s) => s.kind)).toEqual([...Array(count).fill('human'), ...Array(4 - count).fill('ai')])
       expect(new Set(seats.map((s) => s.piece)).size).toBe(4)
+      expect(
+        seats.flatMap((s) => s.ai ?? []),
+        '미리 보여 준 AI가 그 순서로 앉는다',
+      ).toEqual(AIS.slice(0, 4 - count))
     }
   })
 
   it('사람 순서는 판마다 섞인다', () => {
     const board = deal(pool, 3)
-    const first = new Set(Array.from({ length: 40 }, (_, seed) => seatTable(board, ['가', '나', '다', '라'], 4, seed * 101).seats[0]!.name))
+    const first = new Set(Array.from({ length: 40 }, (_, seed) => seatTable(board, ['가', '나', '다', '라'], 4, [], seed * 101).seats[0]!.name))
     expect(first).toEqual(new Set(['가', '나', '다', '라']))
   })
 
