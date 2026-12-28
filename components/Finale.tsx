@@ -48,6 +48,14 @@ export default function Finale({ game, verdict, region, menu, week, onAgain }: P
     document.documentElement.style.overflow = 'hidden'
     return () => void (document.documentElement.style.overflow = '')
   }, [])
+  // 각서가 펼쳐진 뒤에 글꼴이 도착하면 글줄과 지장 자리가 밀린다. 1등이 고르는 동안 미리 받아 둔다
+  useEffect(() => {
+    const words = verdict.choices.map((i) => {
+      const { sign } = game.board.shops[i]!
+      return sign + Object.values(pledgeOf(game, verdict, sign, region.nick, menu)).join('')
+    })
+    document.fonts.load('22px "Song Myung"', `각서서약인${today()}${words.join('')}`).catch(() => {})
+  }, [game, verdict, region.nick, menu])
   useEffect(() => {
     box.current?.scrollTo({ top: 0 })
     box.current?.focus()

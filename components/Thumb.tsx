@@ -1,6 +1,6 @@
 'use client'
 
-import { useMemo, useRef, useState } from 'react'
+import { useMemo, useRef, useState, type PointerEvent } from 'react'
 import { fingerprint } from '@/lib/fingerprint'
 import styles from './Thumb.module.css'
 
@@ -11,8 +11,10 @@ export function Thumb({ name, done, onDone }: { name: string; done: boolean; onD
   const lines = useMemo(() => fingerprint(name), [name])
   const [holding, setHolding] = useState(false)
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined)
-  const press = () => {
+  const press = (e: PointerEvent<HTMLButtonElement>) => {
     if (done) return
+    // 누르는 사이에 자리가 밀리거나 손이 조금 벗어나도 뗄 때까지는 누른 것으로 친다
+    e.currentTarget.setPointerCapture(e.pointerId)
     setHolding(true)
     timer.current = setTimeout(() => {
       setHolding(false)
@@ -33,7 +35,6 @@ export function Thumb({ name, done, onDone }: { name: string; done: boolean; onD
       disabled={done}
       onPointerDown={press}
       onPointerUp={lift}
-      onPointerLeave={lift}
       onPointerCancel={lift}
       onContextMenu={(e) => e.preventDefault()}
       onClick={(e) => e.detail === 0 && !done && onDone()}

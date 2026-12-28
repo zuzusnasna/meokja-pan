@@ -1,4 +1,11 @@
+import { readFileSync } from 'node:fs'
+import { gunzipSync } from 'node:zlib'
 import { expect, type Page } from '@playwright/test'
+import type { Archive } from '@/lib/board/archive'
+import { deal } from '@/lib/board/deal'
+import { aiAction, pickOpponents } from '@/lib/game/ai'
+import { play, type Action, type Game } from '@/lib/game/engine'
+import { seatTable } from '@/lib/game/table'
 
 /** 같은 주사위가 나오게 난수를 정해 둔다. */
 export const fixDice = (page: Page, seed: number) =>
@@ -48,4 +55,14 @@ export async function slowPhone(page: Page, path: string) {
   await page.goto(path, { waitUntil: 'commit' })
   await expect(page.getByRole('button', { name: '판 벌이기' })).toBeVisible()
   return release
+}
+
+/** 민수와 지영이 AI 둘과 끝까지 둔 마포 판. 결말만 볼 때 두던 판 자리에 넣는다. */
+export function finishedGame() {
+  const { week, pools } = JSON.parse(gunzipSync(readFileSync('data/boards.json.gz')).toString()) as Archive
+  const board = deal(pools['seoul-mapo']!.bap, 1)
+  const human = ({ stage }: Game): Action => (stage.name === 'offer' ? { type: 'buy' } : stage.name === 'taxi' ? { type: 'ride', to: 0 } : { type: 'roll' })
+  let game = seatTable(board, ['민수', '지영'], 2, pickOpponents(board, 2, 1), 1)
+  while (game.stage.name !== 'over') game = play(game, game.seats[game.turn]!.kind === 'ai' ? aiAction(game) : human(game)).at(-1)!.game
+  return { region: 'seoul-mapo', nick: '마포', menu: 'bap', week, deal: 1, game, at: Date.now() }
 }
