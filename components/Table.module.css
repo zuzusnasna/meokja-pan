@@ -242,6 +242,14 @@
   }
 }
 
+/* 화면이 낮으면 잔과 병뚜껑이 출처를 가린다. */
+@media (max-height: 789px) {
+  .glass,
+  .cap {
+    display: none;
+  }
+}
+
 .veil {
   position: fixed;
   z-index: 60;
