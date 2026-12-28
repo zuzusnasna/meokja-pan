@@ -41,7 +41,7 @@ test.skip(({ isMobile }) => !isMobile, '휴대폰에서만 잰다')
 for (const { name, width, height } of SCREENS)
   test(`${name} ${width}×${height}: 첫 화면에서 바로 누르고, 옆으로 밀리지 않고, 작은 글자와 단추가 없다`, async ({ page }) => {
     await page.setViewportSize({ width, height })
-    for (const path of ['/', '/busan/coffee', '/busan/ask', SHOP, '/news', '/rules']) {
+    for (const path of ['/', '/busan/coffee', '/busan/ask', '/busan/match', SHOP, '/league', '/news', '/rules']) {
       await page.goto(path)
       expect.soft(await measure(page), path).toEqual({ wide: 0, tiny: [], short: [] })
     }

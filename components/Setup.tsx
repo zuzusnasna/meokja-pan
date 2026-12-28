@@ -1,8 +1,9 @@
 import type { ReactNode, RefObject } from 'react'
 import { faceOf } from '@/lib/ais'
+import { josa } from '@/lib/format'
 import { HUMANS, NAME_MAX } from '@/lib/game/table'
 import { Figure } from './Figure'
-import { Again } from './icons'
+import { Again, Down } from './icons'
 import styles from './Setup.module.css'
 
 interface Props {
@@ -14,6 +15,8 @@ interface Props {
   deal: number
   /** 전에 두다 만 판이나 지난번에 둔 동네로 가는 길 */
   back: { href: string; text: string; unfinished: boolean } | null
+  /** 오늘의 AI 대국에서 1등한 AI와 쏘는 AI */
+  match: { winner: string; payer: string }
   onName: (seat: number, name: string) => void
   onCount: (count: number) => void
   onDeal: (deal: number) => void
@@ -25,7 +28,7 @@ interface Props {
 const COUNTS = ['혼자', '둘', '셋', '넷']
 
 /** 첫 화면의 단추들. 아무것도 고르지 않고 주사위만 눌러도 시작된다. */
-export function Setup({ ref, rivals, names, count, deal, back, onName, onCount, onDeal, onStart, children }: Props) {
+export function Setup({ ref, rivals, names, count, deal, back, match, onName, onCount, onDeal, onStart, children }: Props) {
   return (
     <form
       ref={ref}
@@ -61,6 +64,13 @@ export function Setup({ ref, rivals, names, count, deal, back, onName, onCount, 
           다른 가게로
         </button>
       </div>
+      <a className={styles.match} href="#match">
+        <Figure kind={faceOf(match.winner).can} />
+        <Figure kind={faceOf(match.payer).can} className={styles.fallen} />
+        <span>오늘의 AI 대국, </span>
+        <b>{josa(faceOf(match.payer).short, '이/가')} 쏩니다</b>
+        <Down />
+      </a>
       {children}
       <ul className={styles.seats} aria-label="앉을 자리">
         {HUMANS.map((h, i) => {

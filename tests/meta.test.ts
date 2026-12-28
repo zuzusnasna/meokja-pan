@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import sitemap from '@/app/sitemap'
-import { askPath, shopPath } from '@/lib/links'
-import { archive, regions } from '@/lib/server/boards'
-import { askMeta, printMeta, regionMeta, shopMeta } from '@/lib/server/meta'
+import { askPath, matchPath, shopPath } from '@/lib/links'
+import { matchOf } from '@/lib/game/match'
+import { archive, modelsInOrder, regions } from '@/lib/server/boards'
+import { askMeta, matchMeta, printMeta, regionMeta, shopMeta } from '@/lib/server/meta'
 import { askSchema, boardSchema, shopSchema, siteSchema } from '@/lib/server/schema'
 
 const shops = regions.flatMap((region) =>
@@ -10,12 +11,14 @@ const shops = regions.flatMap((region) =>
     archive.pools[region.slug]![menu].map((shop) => ({ region, menu, shop, path: shopPath(region.slug, shop.slug) })),
   ),
 )
-const pages = regions.flatMap((r) => (['bap', 'coffee'] as const).flatMap((m) => [regionMeta(r.slug, m), askMeta(r.slug, m), printMeta(r.slug, m)]))
+const pages = regions.flatMap((r) =>
+  (['bap', 'coffee'] as const).flatMap((m) => [regionMeta(r.slug, m), askMeta(r.slug, m), matchMeta(r.slug, m, '2026-12-28'), printMeta(r.slug, m)]),
+)
 
 describe('쪽마다 다른 제목과 설명', () => {
   it('제목, 설명, 대표 주소가 겹치는 쪽이 없다', () => {
     for (const list of [pages.map((p) => p.title), pages.map((p) => p.description), pages.map((p) => p.alternates?.canonical)])
-      expect(new Set<unknown>(list).size).toBe(regions.length * 6)
+      expect(new Set<unknown>(list).size).toBe(regions.length * 8)
   })
 
   it('설명마다 출처를 밝히고 조사를 틀리지 않는다', () => {
@@ -54,15 +57,33 @@ describe('쪽마다 다른 제목과 설명', () => {
     expect(askMeta('busan', 'coffee')).toMatchObject({ title: '“부산 카페 추천해 줘”에 AI 여섯 곳이 한 답', alternates: { canonical: '/busan/coffee/ask' } })
   })
 
-  it('없는 동네는 빈 값을 낸다', () => expect([regionMeta('nowhere', 'bap'), askMeta('nowhere', 'bap'), printMeta('nowhere', 'bap')]).toEqual([{}, {}, {}]))
+  it('대국마다 그날 쏘는 AI와 갈 집이 든 제목과 설명이 있다', () => {
+    const where = { region: 'busan', day: '2026-12-28', menu: 'coffee' } as const
+    const { game, winner, payer, shop } = matchOf(archive.pools['busan']!.coffee, modelsInOrder, where)
+    const meta = matchMeta('busan', 'coffee', '2026-12-28')
+    expect(meta.title).toMatch(new RegExp(`^12월 28일 부산 커피판 AI 대국, ${game.seats[payer]!.name}[이가] 쏩니다$`))
+    expect(meta.description).toContain(`1등 ${game.seats[winner]!.name}`)
+    expect(meta.description).toContain(game.board.shops[shop]!.sign)
+    expect(meta.alternates?.canonical).toBe('/busan/coffee/match')
+    expect(JSON.stringify(meta.openGraph?.images)).toContain('/busan/coffee/match/2026-12-28.png')
+  })
+
+  it('없는 동네는 빈 값을 낸다', () =>
+    expect([regionMeta('nowhere', 'bap'), askMeta('nowhere', 'bap'), printMeta('nowhere', 'bap'), matchMeta('nowhere', 'bap', '2026-12-28')]).toEqual([
+      {},
+      {},
+      {},
+      {},
+    ]))
 })
 
 describe('검색 엔진에 알리는 주소', () => {
   it('사이트맵에 모든 쪽이 한 번씩 들어간다', () => {
     const urls = sitemap().map((x) => new URL(x.url).pathname)
     expect(new Set(urls).size).toBe(urls.length)
-    expect(urls).toEqual(expect.arrayContaining(['/', '/news', '/rules', '/docs', ...pages.map((p) => p.alternates!.canonical as string)]))
+    expect(urls).toEqual(expect.arrayContaining(['/', '/league', '/news', '/rules', '/docs', ...pages.map((p) => p.alternates!.canonical as string)]))
     expect(urls, '질문마다 주소가 있다').toEqual(expect.arrayContaining(regions.flatMap((r) => [askPath(r.slug, 'bap'), askPath(r.slug, 'coffee')])))
+    expect(urls, '대국마다 주소가 있다').toEqual(expect.arrayContaining(regions.flatMap((r) => [matchPath(r.slug, 'bap'), matchPath(r.slug, 'coffee')])))
     expect(urls, '판에 오른 가게마다 주소가 있다').toEqual(expect.arrayContaining(shops.map((s) => s.path)))
   })
 

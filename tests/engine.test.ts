@@ -181,6 +181,10 @@ describe('끝', () => {
     const g = own(at(start({}, people(1)), 0, 14, 1_000), 1, 11)
     expect(run(g, roll(2, 3)).g.stage.name).toBe('over')
   })
+  it('처음부터 사람이 없는 판은 끝까지 이어진다', () => {
+    const { g } = run(start({}, people(0)), roll(1, 3), { type: 'pass' })
+    expect(g).toMatchObject({ turn: 1, stage: { name: 'roll' } })
+  })
   it('끝난 판에서는 아무것도 하지 않는다', () => {
     const g = { ...start(), stage: { name: 'over' as const, ranking: [0, 1, 2, 3] } }
     expect(play(g, { type: 'roll' })).toEqual([])

@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import type { Menu } from '@/lib/board/pool'
 import { weekText } from '@/lib/format'
-import { GENRANK, printPath } from '@/lib/links'
+import { GENRANK, LEAGUE, printPath } from '@/lib/links'
 import { REPO } from '@/lib/site'
 import styles from './Footer.module.css'
 
@@ -10,6 +10,7 @@ export function Footer({ week, region, menu = 'bap' }: { week: string; region?: 
     <footer className={styles.footer}>
       <nav aria-label="바닥글">
         <Link href="/">먹자판 처음으로</Link>
+        <Link href={LEAGUE}>AI 밥값 리그</Link>
         <Link href="/news">이번 주 소식</Link>
         <Link href="/rules">규칙과 땅값</Link>
         {region && <Link href={printPath(region, menu)}>종이로 뽑기</Link>}

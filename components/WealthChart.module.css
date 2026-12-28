@@ -1,0 +1,118 @@
+.figure {
+  margin: 0;
+}
+
+.figure > svg {
+  display: block;
+  width: 100%;
+  overflow: visible;
+}
+
+.figure text {
+  fill: var(--ink-soft);
+  font: 400 14px/1 var(--body);
+}
+
+.grid {
+  stroke: #dcc792;
+  stroke-width: 1;
+}
+
+.line path {
+  fill: none;
+  stroke: #a88b5c;
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+
+.line circle {
+  fill: #a88b5c;
+  stroke: var(--paper-light);
+  stroke-width: 1.5;
+}
+
+.line.payer path {
+  stroke: var(--ink);
+  stroke-width: 3;
+}
+
+.line.payer circle {
+  fill: var(--ink);
+}
+
+.line.winner path {
+  stroke: var(--red);
+  stroke-width: 3.5;
+}
+
+.line.winner circle {
+  fill: var(--red);
+}
+
+.name text {
+  fill: var(--ink-soft);
+  font: 400 15px/1 var(--jua);
+  letter-spacing: -0.03em;
+}
+
+.name.payer text {
+  fill: var(--ink);
+}
+
+.name.winner text {
+  fill: var(--red);
+}
+
+.lead {
+  stroke: #cdb684;
+  stroke-width: 1;
+}
+
+.figure figcaption {
+  margin-top: 4px;
+  color: var(--ink-soft);
+  font-size: 13px;
+}
+
+.figure details {
+  margin-top: 2px;
+}
+
+.figure summary {
+  width: fit-content;
+  font: 400 16px/44px var(--jua);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+
+.figure table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+  letter-spacing: -0.03em;
+}
+
+.figure th,
+.figure td {
+  padding: 5px 2px;
+  border-bottom: 1px solid #cdb684;
+  font-weight: 400;
+  text-align: right;
+}
+
+.figure tbody th,
+.figure th:first-child {
+  text-align: left;
+}
+
+.figure tbody th {
+  font-family: var(--jua);
+  white-space: nowrap;
+}
+
+.figure details p {
+  margin-top: 4px;
+  color: var(--ink-soft);
+  font-size: 13px;
+}

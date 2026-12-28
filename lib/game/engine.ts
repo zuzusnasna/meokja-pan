@@ -145,7 +145,7 @@ export function rankingOf(game: Game): number[] {
 
 export interface Verdict {
   winner: number
-  /** 사람 가운데 가장 뒤처진 자리 */
+  /** 사람 가운데 가장 뒤처진 자리. AI끼리 둔 판이면 꼴찌 AI */
   payer: number
   /** 1등이 고를 수 있는 가게. 비싼 집부터 */
   choices: number[]
@@ -184,8 +184,9 @@ export function play(before: Game, action: Action): Frame[] {
   const nextTurn = () => {
     g.again = 0
     const alive = g.players.filter((p) => !p.out).length
-    const humansIn = g.seats.some((s, i) => s.kind === 'human' && !g.players[i]!.out)
-    if (alive <= 1 || !humansIn) return finish()
+    const humans = g.seats.flatMap((s, i) => (s.kind === 'human' ? [g.players[i]!] : []))
+    // 사람이 모두 파산하면 끝난다. 처음부터 AI끼리 두는 판은 끝까지 둔다
+    if (alive <= 1 || (humans.length > 0 && humans.every((p) => p.out))) return finish()
     for (;;) {
       g.turn = (g.turn + 1) % g.seats.length
       if (g.turn === 0 && ++g.round > ROUNDS) {

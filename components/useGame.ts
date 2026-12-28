@@ -41,6 +41,9 @@ const first = (game: Game): View => ({
   busy: false,
 })
 
+/** AI끼리 둔 대국을 다시 볼 때의 빠르기. 말은 빨리 움직이고, 읽을 것은 조금 더 오래 둔다 */
+const WATCH = { motion: 0.18, reading: 0.24 }
+
 /** 읽을 시간(ms). 사람 차례에 벌어진 일은 조금 더 오래 보여 준다. */
 const READ: Partial<Record<Event['type'], number>> = {
   turn: 260,
@@ -70,7 +73,7 @@ const READ: Partial<Record<Event['type'], number>> = {
 export function useGame(onSettle: (game: Game) => void) {
   const [view, setView] = useState<View | null>(null)
   const [fast, setFast] = useState(false)
-  const live = useRef({ run: 0, wake: null as (() => void) | null, motion: 1, reading: 1, ai: false, busy: false, game: null as Game | null })
+  const live = useRef({ run: 0, wake: null as (() => void) | null, motion: 1, reading: 1, ai: false, busy: false, watch: false, game: null as Game | null })
   const settle = useRef(onSettle)
 
   useEffect(() => void (settle.current = onSettle), [onSettle])
@@ -93,8 +96,8 @@ export function useGame(onSettle: (game: Game) => void) {
     }
   }, [])
 
-  /** 장면을 넘기는 빠르기. AI 차례는 조금 빨리 넘긴다. */
-  const beat = (kind: 'motion' | 'reading') => live.current[kind] * (live.current.ai ? 0.8 : 1)
+  /** 장면을 넘기는 빠르기. AI 차례는 조금 빨리, AI끼리 둔 대국은 한 판을 1분 남짓에 넘긴다. */
+  const beat = (kind: 'motion' | 'reading') => live.current[kind] * (live.current.watch ? WATCH[kind] : live.current.ai ? 0.8 : 1)
 
   /** ms만큼 쉰다. 화면을 누르면 바로 깨고, null이면 누를 때까지 기다린다. */
   const rest = (ms: number | null, kind: 'motion' | 'reading' = 'reading') =>
@@ -110,6 +113,8 @@ export function useGame(onSettle: (game: Game) => void) {
     })
 
   const patch = (p: Partial<View>) => setView((v) => v && { ...v, ...p })
+  /** 두던 판을 적어 둔다. 다시 보는 대국은 언제든 처음부터 볼 수 있으니 적지 않는다. */
+  const keep = (game: Game) => live.current.watch || settle.current(game)
 
   /** 한 장면을 보여 준다. 그 사이 판을 접거나 새로 폈으면(mine이 옛 번호면) 화면을 더 건드리지 않는다. */
   const show = useCallback(async ({ event: e, game }: Frame, before: Game, mine: number) => {
@@ -139,6 +144,11 @@ export function useGame(onSettle: (game: Game) => void) {
         sound('taxi')
         return rest(700)
       case 'card': {
+        // 빨리 넘기는 대국에서는 카드를 펼치지 않고 어디로 가는지만 적는다
+        if (live.current.watch) {
+          patch({ line })
+          return rest(READ.passed!)
+        }
         const wait = game.seats[e.seat]!.kind === 'human'
         patch({ card: { shop: e.shop, wait }, line })
         sound('card')
@@ -201,7 +211,7 @@ export function useGame(onSettle: (game: Game) => void) {
         const ai: boolean = g.stage.name !== 'over' && g.seats[g.turn]!.kind === 'ai'
         if (ai) {
           // AI 차례가 도는 사이에 창을 닫아도 방금 한 일은 남는다
-          settle.current(g)
+          keep(g)
           await rest(g.stage.name === 'offer' ? 700 : 420)
         }
         if (l.run !== mine) return
@@ -210,7 +220,7 @@ export function useGame(onSettle: (game: Game) => void) {
       l.busy = false
       l.game = g
       patch({ busy: false, game: g })
-      settle.current(g)
+      keep(g)
     },
     [show],
   )
@@ -219,13 +229,14 @@ export function useGame(onSettle: (game: Game) => void) {
     view,
     fast,
     setFast,
-    /** 새 판을 펴거나 두던 판을 잇는다. AI 차례에서 멈췄던 판이면 이어서 둔다. */
+    /** 새 판을 펴거나 두던 판을 잇는다. AI 차례에서 멈췄던 판이면 이어서 둔다. watch면 AI끼리 둔 대국을 빨리 보여 준다. */
     start: useCallback(
-      (game: Game) => {
+      (game: Game, watch = false) => {
         const l = live.current
         l.run++
         l.wake?.()
         l.busy = false
+        l.watch = watch
         l.game = game
         setView(first(game))
         if (game.stage.name !== 'over' && game.seats[game.turn]!.kind === 'ai') void run(game, aiAction(game))

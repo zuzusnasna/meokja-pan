@@ -1,5 +1,6 @@
 import type { Menu } from './board/pool.ts'
 import type { Game } from './game/engine.ts'
+import type { Guess } from './guess.ts'
 import type { Visit } from './visits.ts'
 
 /** 이 브라우저에만 남는 것들. 저장이 막혀 있어도 게임은 된다. */
@@ -42,6 +43,8 @@ export interface Shelf {
   last: { region: string; nick: string; menu: Menu }
   treats: Treat[]
   visits: Visit[]
+  /** 내일 대국에서 쏠 것 같은 AI를 찍은 것 */
+  guesses: Guess[]
 }
 
 /** 저장 모양이 바뀌면 숫자를 올린다. 예전 모양은 읽지 않는다. */

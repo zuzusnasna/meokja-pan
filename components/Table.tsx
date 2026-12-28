@@ -2,11 +2,14 @@
 
 import dynamic from 'next/dynamic'
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { flushSync } from 'react-dom'
 import { deal as dealBoard, LAYOUT } from '@/lib/board/deal'
 import type { Menu, Shop } from '@/lib/board/pool'
 import { dayText, todayKst } from '@/lib/day'
+import { josa } from '@/lib/format'
 import { pickOpponents } from '@/lib/game/ai'
-import { tollOf, verdict } from '@/lib/game/engine'
+import { tollOf, verdict, type Seat } from '@/lib/game/engine'
+import { matchOf, matchTable } from '@/lib/game/match'
 import { boardSeed, dealWith, HUMANS, seatTable } from '@/lib/game/table'
 import { boardPath, resumePath, shopOf } from '@/lib/links'
 import { setMuted, sound } from '@/lib/sound'
@@ -19,6 +22,7 @@ import type { FigureKind } from './Figure'
 import { Guide, openGuide } from './Guide'
 import { Logo, MenuSwitch, RegionPicker, type RegionLink } from './Header'
 import { Close, Fast, Help, SoundOff, SoundOn } from './icons'
+import { MatchDay } from './MatchDay'
 import { Panel } from './Panel'
 import { Pieces, type PieceView } from './Pieces'
 import { SayCard } from './SayCard'
@@ -73,6 +77,7 @@ export function Table({ headline, region, home, regions, menu, week: firstWeek, 
   const [muted, mute] = useState(false)
   const [open, setOpen] = useState<number | null>(null)
   const [leaving, setLeaving] = useState(false)
+  const [watching, setWatching] = useState(false)
   const [other, setOther] = useState<SavedGame | null>(null)
   const played = useRef({ week: firstWeek, day: firstDay, deal: 1 })
   const form = useRef<HTMLFormElement>(null)
@@ -98,18 +103,25 @@ export function Table({ headline, region, home, regions, menu, week: firstWeek, 
     mute(quiet)
     setMuted(quiet)
     setFast(load('fast') ?? false)
+    if (query.has('watch')) {
+      history.replaceState(null, '', location.pathname)
+      setWatching(true)
+      start(matchTable(firstShops, models, { region: region.slug, day: todayKst(), menu }), true)
+    }
     const before = load('game')
     if (!before) return
-    if (before.region === region.slug && before.menu === menu && (query.has('resume') || Date.now() - before.at < COME_BACK)) {
+    if (!query.has('watch') && before.region === region.slug && before.menu === menu && (query.has('resume') || Date.now() - before.at < COME_BACK)) {
       played.current = { week: before.week, day: before.day ?? before.week, deal: before.deal }
       if (query.has('resume')) history.replaceState(null, '', location.pathname)
       start(before.game)
     } else setOther(before)
-  }, [region.slug, menu, firstShops, start, setFast])
+  }, [region.slug, menu, firstShops, models, start, setFast])
 
   const seed = boardSeed(region.slug, day, menu, deal)
   const dealt = useMemo(() => dealBoard(pool.shops, seed), [pool.shops, seed])
   const rivals = useMemo(() => pickOpponents(dealt, 4 - count, seed), [dealt, count, seed])
+  const match = useMemo(() => matchOf(pool.shops, models, { region: region.slug, day, menu }), [pool.shops, models, region.slug, day, menu])
+  const [champion, loser] = [match.winner, match.payer].map((s) => match.opening.seats[s]!) as [Seat, Seat]
   const board = view?.game.board ?? dealt
   const over = view !== null && view.game.stage.name === 'over' && !view.busy
   const phase = view === null ? 'setup' : over ? 'over' : 'play'
@@ -131,10 +143,8 @@ export function Table({ headline, region, home, regions, menu, week: firstWeek, 
     ? view.game.seats.map((s, i) => ({ kind: s.piece as FigureKind, at: view.at[i]!, out: view.game.players[i]!.out > 0 }))
     : HUMANS.slice(0, count).map((h) => ({ kind: h.piece, at: 0, out: false }))
 
-  const begin = (form: FormData) => {
-    const { count, names: called } = asked(form)
-    const names = keepNames((name, i) => called[i] ?? name)
-    keepCount(count)
+  const begin = (count: number, names: string[]) => {
+    setWatching(false)
     setOther(null)
     put('last', { region: region.slug, nick: region.nick, menu })
     played.current = { week: pool.week, day, deal }
@@ -143,6 +153,27 @@ export function Table({ headline, region, home, regions, menu, week: firstWeek, 
     // 주사위를 눌러 시작했으니 첫 주사위도 바로 굴린다
     act({ type: 'roll' })
     window.scrollTo({ top: 0 })
+  }
+  const submit = (form: FormData) => {
+    const { count, names: called } = asked(form)
+    keepCount(count)
+    begin(
+      count,
+      keepNames((name, i) => called[i] ?? name),
+    )
+  }
+  /** AI끼리 둔 오늘의 판을 처음부터 다시 본다 */
+  const watch = () => {
+    setWatching(true)
+    sound('unfold')
+    start(match.opening, true)
+    window.scrollTo({ top: 0 })
+  }
+  /** 다시 보던 대국을 덮는다. 두던 판이 있으면 그대로 남는다. */
+  const leave = () => {
+    setWatching(false)
+    setOpen(null)
+    stop()
   }
   const keepCount = (n: number) => {
     setCount(n)
@@ -205,7 +236,7 @@ export function Table({ headline, region, home, regions, menu, week: firstWeek, 
             <button type="button" onClick={toggleSound} aria-pressed={!muted} aria-label="소리">
               {muted ? <SoundOff /> : <SoundOn />}
             </button>
-            <button type="button" onClick={() => setLeaving(true)} aria-label="판 접기">
+            <button type="button" onClick={() => (watching ? leave() : setLeaving(true))} aria-label="판 접기">
               <Close />
             </button>
           </div>
@@ -237,7 +268,7 @@ export function Table({ headline, region, home, regions, menu, week: firstWeek, 
               <div className={styles.center}>
                 <p className={styles.nick}>{region.nick}</p>
                 <p className={styles.edition}>
-                  {editionOf(menu, view ? played.current.deal : deal)}
+                  {watching ? 'AI 대국' : editionOf(menu, view ? played.current.deal : deal)}
                   {view ? !over && <b> · {view.game.round}/8라운드</b> : ` · ${dayText(day)}`}
                 </p>
                 {!view && <p className={styles.about}>주사위를 누르면 시작합니다</p>}
@@ -261,16 +292,38 @@ export function Table({ headline, region, home, regions, menu, week: firstWeek, 
               onName={(i, name) => keepNames((n, j) => (j === i ? name : n))}
               onCount={keepCount}
               onDeal={redeal}
-              onStart={begin}
+              onStart={submit}
+              match={{ winner: champion.ai!, payer: loser.ai! }}
             >
               {source}
             </Setup>
           ) : (
             <>
               <Panel
-                view={view}
+                view={
+                  over && watching
+                    ? { ...view, focus: match.shop, line: { text: `${champion.name} 1등, ${josa(loser.name, '이/가')} 쏩니다`, tone: 'plain' } }
+                    : view
+                }
                 models={models}
                 human={human}
+                watch={
+                  watching &&
+                  (over ? (
+                    <>
+                      <button type="button" data-go="again" onClick={() => begin(count, names)}>
+                        나도 굴리기
+                      </button>
+                      <button type="button" onClick={() => (flushSync(leave), document.getElementById('match')!.scrollIntoView())}>
+                        각서 보기
+                      </button>
+                    </>
+                  ) : (
+                    <button type="button" onClick={() => start(match.game, true)}>
+                      결과 바로 보기
+                    </button>
+                  ))
+                }
                 onAct={act}
                 onSkip={skip}
                 onOpen={(shop) => setOpen(LAYOUT.findIndex((c) => c.kind === 'shop' && c.shop === shop))}
@@ -282,17 +335,32 @@ export function Table({ headline, region, home, regions, menu, week: firstWeek, 
         </div>
 
         {view === null && (
-          <div className={styles.more}>
-            {knows && (
-              <button type="button" className={styles.how} onClick={() => openGuide(guide)}>
-                노는 법
-              </button>
-            )}
-            <Steps shop={firstShops[firstShops.length - 2]!} onMore={() => openGuide(guide)} className={knows ? styles.known : ''} />
-            <Diary region={region} shops={pool.shops} />
-          </div>
+          <>
+            <div className={styles.more}>
+              {knows && (
+                <button type="button" className={styles.how} onClick={() => openGuide(guide)}>
+                  노는 법
+                </button>
+              )}
+              <Steps shop={firstShops[firstShops.length - 2]!} onMore={() => openGuide(guide)} className={knows ? styles.known : ''} />
+            </div>
+            <MatchDay
+              region={region}
+              menu={menu}
+              week={pool.week}
+              day={day}
+              shops={pool.shops}
+              models={models}
+              match={match}
+              settled={pool.state !== 'checking'}
+              onWatch={watch}
+            />
+            <div className={styles.diary}>
+              <Diary region={region} shops={pool.shops} />
+            </div>
+            {fine}
+          </>
         )}
-        {view === null && fine}
       </div>
 
       {view?.card && <SayCard shop={board.shops[view.card.shop]!} wait={view.card.wait} onClose={skip} />}
@@ -313,7 +381,7 @@ export function Table({ headline, region, home, regions, menu, week: firstWeek, 
           </div>
         </div>
       )}
-      {over && <Finale game={view.game} verdict={verdict(view.game)} region={region} menu={menu} week={played.current.week} onAgain={fold} />}
+      {over && !watching && <Finale game={view.game} verdict={verdict(view.game)} region={region} menu={menu} week={played.current.week} onAgain={fold} />}
     </section>
   )
 }

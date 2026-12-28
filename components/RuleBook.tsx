@@ -1,11 +1,11 @@
 import Link from 'next/link'
 import { faceOf } from '@/lib/ais'
 import type { Corner } from '@/lib/board/deal'
-import { josa, weekText, won } from '@/lib/format'
+import { josa, native, weekText, won } from '@/lib/format'
 import { MAX_STAMPS, ROUNDS, tollAt } from '@/lib/game/engine'
-import { boardPath, GENRANK, shopPage } from '@/lib/links'
+import { boardPath, GENRANK, LEAGUE, matchPath, shopPage } from '@/lib/links'
 import type { Trouble } from '@/lib/notice'
-import { archive, modelsInOrder, regionOf } from '@/lib/server/boards'
+import { archive, modelsInOrder, regionOf, regions } from '@/lib/server/boards'
 import { HOME_REGION } from '@/lib/site'
 import { CORNERS, CornerArt } from './Board'
 import { priceSum, Signboard } from './Deed'
@@ -127,6 +127,19 @@ export function RuleBook() {
             지나칩니다. 놀이를 하는 동안 AI를 새로 부르지는 않고, 측정해 둔 답변으로 정합니다.
           </p>
           <p>AI가 1등을 하면 가진 집 가운데 가장 비싼 집으로 갑니다. 밥값은 사람 가운데 꼴찌가 냅니다.</p>
+        </section>
+
+        <section>
+          <h2>오늘의 AI 대국</h2>
+          <p>
+            날마다 0시에 AI {josa(native(modelsInOrder.length), '이/가')} 사람보다 먼저 오늘의 판을 한 번 둡니다. 규칙은 같습니다. 저마다 자기가 답변에서 부른
+            집에만 돈을 겁니다. 1등이 갈 집을 고르고, 꼴찌는 밥값을 내겠다는 각서에 깡통 뚜껑을 찍습니다. 같은 날 같은 동네면 누가 열어도 같은 결과입니다.
+          </p>
+          <p>
+            내일 쏠 AI를 하나 찍어 두면 다음 날 맞았는지 알려 줍니다. 차례마다 굴린 눈과 재산은 <Link href={matchPath(HOME_REGION, 'bap')}>기보</Link>에, 동네{' '}
+            {regions.length}곳의 결과는 <Link href={LEAGUE}>AI 밥값 리그</Link>에 있습니다. 주사위는 먹자판이 굴립니다. AI가 직접 두는 것이 아니고, 이긴 AI의
+            추천이 더 맛있다는 뜻도 아닙니다.
+          </p>
         </section>
 
         <section>

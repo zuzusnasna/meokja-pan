@@ -60,6 +60,41 @@
   background: #ffd766;
 }
 
+/* AI 여섯이 두는 대국에서는 통조림을 위에 놓고 한 줄에 여섯을 앉힌다 */
+.six {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.six li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 2px 0 3px;
+}
+
+.six span {
+  letter-spacing: -0.05em;
+}
+
+.six svg {
+  position: static;
+  width: 34px;
+  height: 34px;
+}
+
+.six b {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+}
+
+.six em {
+  left: 50%;
+  translate: -50% 0;
+}
+
 .players .out {
   opacity: 0.45;
 }
@@ -234,6 +269,25 @@
 .no:active {
   box-shadow: none;
   transform: translateY(4px);
+}
+
+/* 대국을 다시 볼 때의 단추 */
+.watch {
+  display: contents;
+}
+
+.watch button {
+  flex: 1;
+  background: #fff8e4;
+  box-shadow: 0 4px 0 #cbb98c;
+  font: 400 20px/1 var(--jua);
+}
+
+.watch button[data-go] {
+  color: #fff8e4;
+  background: var(--red);
+  box-shadow: 0 4px 0 var(--red-dark);
+  font-size: 22px;
 }
 
 .buttons .skip {

@@ -6,6 +6,25 @@ export const boardPath = (region: string, menu: Menu) => `/${region}${menu === '
 /** 두던 판을 바로 이어서 여는 주소 */
 export const resumePath = (region: string, menu: Menu) => `${boardPath(region, menu)}?resume=1`
 
+/** 오늘의 AI 대국을 판 위에서 처음부터 다시 보는 주소 */
+export const watchPath = (region: string, menu: Menu) => `${boardPath(region, menu)}?watch`
+
+/** 오늘의 AI 대국 기보 */
+export const matchPath = (region: string, menu: Menu) => `${boardPath(region, menu)}/match`
+
+/** 전국 대국 결과와 AI 순위 */
+export const LEAGUE = '/league'
+
+/** 날마다 바뀌는 쪽의 공유 그림. 주소에 날짜가 있어 어제 나눈 그림과 섞이지 않는다 */
+export const dayImage = (path: string, day: string) => `${path}/${day}.png`
+
+/** 그림 주소에서 날짜를 되찾는다. 달력에 없는 날이면 null */
+export function dayOfImage(file: string): string | null {
+  const day = /^(\d{4}-\d{2}-\d{2})\.png$/.exec(file)?.[1]
+  const date = new Date(`${day}T00:00:00Z`)
+  return day && !Number.isNaN(date.getTime()) && date.toISOString().startsWith(day) ? day : null
+}
+
 /** 이 판을 깐 질문과 AI마다 한 답 */
 export const askPath = (region: string, menu: Menu) => `${boardPath(region, menu)}/ask`
 

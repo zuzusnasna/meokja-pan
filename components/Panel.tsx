@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { josa, won } from '@/lib/format'
 import { ownedBy, tollOf, type Action } from '@/lib/game/engine'
 import { DeedCard, tierStyle } from './Deed'
@@ -10,12 +11,14 @@ interface Props {
   models: string[]
   /** 지금 사람이 무언가 할 차례인지 */
   human: boolean
+  /** AI끼리 둔 대국을 다시 볼 때 아래에 놓는 단추 */
+  watch?: ReactNode
   onAct: (action: Action) => void
   onSkip: () => void
   onOpen: (shop: number) => void
 }
 
-export function Panel({ view, models, human, onAct, onSkip, onOpen }: Props) {
+export function Panel({ view, models, human, watch, onAct, onSkip, onOpen }: Props) {
   const { game, focus, line, change } = view
   const { stage } = game
   const me = game.seats[game.turn]!
@@ -23,10 +26,13 @@ export function Panel({ view, models, human, onAct, onSkip, onOpen }: Props) {
   const owned = focus !== null && game.plots[focus]!.owner >= 0
   const offer = human && stage.name === 'offer' ? game.board.shops[stage.shop]! : null
   const mine = me.kind === 'human' ? ownedBy(game, game.turn) : []
+  const crowded = game.seats.length > 4
+  // 여섯이 앉으면 칸이 좁아 '13만 7천원'을 '13만7천'으로 줄인다
+  const cash = (n: number) => (crowded ? won(n).replace(/ |원/g, '') : won(n))
 
   return (
     <div className={styles.panel}>
-      <ol className={styles.players} aria-label="참가자와 남은 돈">
+      <ol className={`${styles.players} ${crowded ? styles.six : ''}`} aria-label="참가자와 남은 돈">
         {game.seats.map((s, i) => {
           const p = game.players[i]!
           const homes = ownedBy(game, i).length
@@ -38,12 +44,12 @@ export function Panel({ view, models, human, onAct, onSkip, onOpen }: Props) {
             >
               <Figure kind={s.piece as FigureKind} />
               <b>{s.name}</b>
-              <span>{p.out ? '파산' : won(p.cash)}</span>
+              <span>{p.out ? '파산' : cash(p.cash)}</span>
               <small>{p.out ? '' : p.resting ? '줄 서는 중' : homes > 0 ? `가게 ${homes}` : '\u00a0'}</small>
               {change[i] !== 0 && (
                 <em key={`${view.throws}-${change[i]}-${p.cash}`} className={change[i]! > 0 ? styles.up : styles.down}>
                   {change[i]! > 0 ? '+' : ''}
-                  {won(change[i]!)}
+                  {cash(change[i]!)}
                 </em>
               )}
             </li>
@@ -91,7 +97,9 @@ export function Panel({ view, models, human, onAct, onSkip, onOpen }: Props) {
       </div>
 
       <div className={styles.buttons}>
-        {offer ? (
+        {watch ? (
+          <div className={styles.watch}>{watch}</div>
+        ) : offer ? (
           <>
             <button type="button" className={styles.go} data-go="buy" onClick={() => onAct({ type: 'buy' })}>
               {won(offer.price)}에 산다

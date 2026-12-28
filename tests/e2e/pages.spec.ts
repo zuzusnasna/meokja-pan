@@ -2,7 +2,10 @@ import { expect, test } from '@playwright/test'
 import { hurdles } from './axe'
 
 const SHOP = `/seoul-mapo/${encodeURIComponent('마포옥')}`
-const PAGES = ['/', '/seoul-mapo/coffee', '/seoul-mapo/ask', SHOP, '/seoul-mapo/nowhere', '/news', '/rules', '/docs', '/seoul-mapo/print', '/nowhere']
+const PAGES = [
+  ...['/', '/seoul-mapo/coffee', '/seoul-mapo/ask', '/seoul-mapo/match', SHOP, '/seoul-mapo/print'],
+  ...['/league', '/news', '/rules', '/docs', '/seoul-mapo/nowhere', '/nowhere'],
+]
 
 for (const path of PAGES)
   test(`${decodeURIComponent(path)}: 오류 없이 열리고 옆으로 넘치지 않는다`, async ({ page }) => {
@@ -78,9 +81,25 @@ test('판이 있는 쪽과 다른 쪽을 오가도 스크립트 오류가 나지
   expect(errors).toEqual([])
 })
 
-test('소식의 머리기사는 네 번 물은 결과이고, 가장 많이 나온 집마다 근거를 단다', async ({ page }) => {
+test('동네 쪽에서 같은 회사의 두 AI가 같은 집을 댄 횟수를 네모로 세어 본다', async ({ page }) => {
+  for (const [path, what] of [
+    ['/seoul-mapo', '맛집'],
+    ['/busan/coffee', '카페'],
+  ] as const) {
+    await page.goto(path)
+    const part = page.getByRole('region', { name: /번 물었더니/ })
+    await expect(part.getByRole('heading', { name: new RegExp(`^네이버의 두 AI가 같은 ${what}[을를] 먼저 댄 건 \\d+번 가운데 \\d+번$`) })).toBeVisible()
+    await expect(part.getByRole('img', { name: /^네이버 AI 브리핑과 네이버 AI 탭, \d+번 가운데 \d+번 같음$/ })).toBeVisible()
+    await expect(part.getByRole('img', { name: /^제미나이와 구글 AI 개요, \d+번 가운데 \d+번 같음$/ })).toBeVisible()
+  }
+})
+
+test('소식의 머리기사는 같은 회사의 두 AI가 얼마나 다른지이고, 가장 많이 나온 집마다 근거를 단다', async ({ page }) => {
   await page.goto('/news')
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText(/^같은 AI에게 네 번 물었더니, 네 번 다 같은 밥집을 댄 경우는 \d+%$/)
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(/^네이버의 두 AI에게 똑같이 물었더니, 같은 밥집을 먼저 댄 건 \d+번 가운데 \d+번$/)
+  const pairs = page.getByRole('table', { name: 'AI 둘이 맨 먼저 댄 밥집이 같았던 비율' })
+  await expect(pairs.locator('td').filter({ hasText: '%' }), 'AI 여섯이면 짝은 열다섯이다').toHaveCount(15)
+  await expect(page.getByRole('heading', { name: /^같은 AI에게 네 번 물었더니, 네 번 다 같은 밥집을 댄 경우는 \d+%$/ })).toBeVisible()
   const heard = page.locator('section').filter({ has: page.getByRole('heading', { name: /번 물어 가장 많이 나온 밥집/ }) })
   await expect(heard.getByRole('listitem')).toHaveCount(5)
   await expect(heard.getByRole('link', { name: '근거 보기' })).toHaveCount(5)
@@ -106,11 +125,19 @@ test('API 명세 쪽에서 동네를 골라 바로 불러 본다', async ({ page
 })
 
 test('공유 그림이 실제로 열린다', async ({ page, request }) => {
-  for (const path of ['/', '/news', '/busan', '/busan/coffee', '/busan/print', '/busan/ask', '/busan/coffee/ask', '/rules', SHOP]) {
+  const region = ['', '/coffee', '/print', '/ask', '/coffee/ask', '/match', '/coffee/match'].map((path) => `/busan${path}`)
+  for (const path of ['/', '/league', '/news', '/rules', SHOP, ...region]) {
     await page.goto(path)
     const url = await page.locator('meta[property="og:image"]').first().getAttribute('content')
     const res = await request.get(new URL(url!).pathname)
     expect(res.status(), path).toBe(200)
     expect(res.headers()['content-type'], path).toBe('image/png')
   }
+})
+
+test('대국 그림의 주소에는 날짜가 있어 어제 나눈 그림과 섞이지 않는다', async ({ page }) => {
+  await page.goto('/busan/match')
+  const day = (await page.getByRole('heading', { level: 1 }).innerText()).match(/(\d+)월 (\d+)일/)!
+  const url = await page.locator('meta[property="og:image"]').getAttribute('content')
+  expect(url).toContain(`-${day[1]!.padStart(2, '0')}-${day[2]!.padStart(2, '0')}`)
 })

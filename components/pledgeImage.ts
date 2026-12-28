@@ -2,7 +2,6 @@ import { createElement } from 'react'
 import { signFace, signLines } from '@/lib/board/sign'
 import type { Shop } from '@/lib/board/pool'
 import { weekText } from '@/lib/format'
-import { fingerprint } from '@/lib/fingerprint'
 import type { Pledge } from '@/lib/game/pledge'
 import { INK, RED, STREET } from '@/lib/palette'
 import { Figure, type FigureKind } from './Figure'
@@ -10,10 +9,14 @@ import { Figure, type FigureKind } from './Figure'
 interface Info {
   shop: Shop
   pledge: Pledge
+  /** 서약인 옆에 찍는 도장. 사람은 지문, AI는 깡통 뚜껑이다 */
+  seal: string[]
   date: string
   nick: string
   week: string
   winner: FigureKind
+  /** 도장 아래에 적는 한 줄 */
+  note?: string
 }
 
 const W = 1080
@@ -43,7 +46,7 @@ async function figureImage(kind: FigureKind): Promise<HTMLImageElement> {
 }
 
 /** 보내기 좋은 각서 그림을 그린다. */
-export async function pledgeImage({ shop, pledge, date, nick, week, winner }: Info): Promise<Blob> {
+export async function pledgeImage({ shop, pledge, seal, date, nick, week, winner, note = '' }: Info): Promise<Blob> {
   const body = `${pledge.before}${shop.sign}${pledge.after}`
   const face = signFace(shop.sign)
   const [champion] = await Promise.all([
@@ -51,7 +54,7 @@ export async function pledgeImage({ shop, pledge, date, nick, week, winner }: In
     document.fonts.load(`40px ${FONT.song}`, `각서서약인${body}${pledge.signer}${date}`),
     document.fonts.load(`40px ${FONT.yeon}`, `먹자판${shop.quotes[0]?.text ?? ''}`),
     document.fonts.load(`40px ${FONT.jua}`, `${nick}1등이 고르고, 꼴찌가 쏩니다`),
-    document.fonts.load(`600 40px ${FONT.plex}`, `출처: GenRank.com ${weekText(week)} 측정${shop.sign}`),
+    document.fonts.load(`600 40px ${FONT.plex}`, `출처: GenRank.com ${weekText(week)} 측정${shop.sign}${note}`),
     document.fonts.load(`40px ${FONT[face]}`, shop.sign),
   ])
 
@@ -158,9 +161,14 @@ export async function pledgeImage({ shop, pledge, date, nick, week, winner }: In
   ctx.strokeStyle = RED
   ctx.lineWidth = 2.7
   ctx.lineCap = 'round'
-  for (const d of fingerprint(pledge.signer)) ctx.stroke(new Path2D(d))
+  for (const d of seal) ctx.stroke(new Path2D(d))
   ctx.restore()
   ctx.drawImage(champion, W - 196, 1160, 150, 150)
+  if (note) {
+    ctx.fillStyle = '#6b5238'
+    ctx.font = `600 27px ${FONT.plex}`
+    ctx.fillText(note, 125, 1175)
+  }
 
   ctx.fillStyle = '#f2dfa9'
   ctx.font = `600 30px ${FONT.plex}`

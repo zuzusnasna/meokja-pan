@@ -1,8 +1,10 @@
 import type { Metadata } from 'next'
 import type { Menu, Shop } from '../board/pool.ts'
 import { faceOf } from '../ais.ts'
+import { dayText } from '../day.ts'
 import { josa, native, weekText } from '../format.ts'
-import { askPath, boardPath, printPath, shopPath } from '../links.ts'
+import { matchOf } from '../game/match.ts'
+import { askPath, boardPath, dayImage, matchPath, printPath, shopPath } from '../links.ts'
 import type { Region } from '../regions.ts'
 import { archive, modelsInOrder, regionOf } from './boards.ts'
 
@@ -61,6 +63,21 @@ export function askMeta(slug: string, menu: Menu): Metadata {
     title: `“${region.nick} ${WHAT[menu]} 추천해 줘”에 AI ${native(modelsInOrder.length)} 곳이 한 답`,
     description: `맨 먼저 댄 집이 ${picks}입니다. AI마다 네 주 동안 부른 집과 한 말을 답변 원문과 함께 나란히 봅니다. ${weekText(archive.week)} 측정, 출처 GenRank.com.`,
     url: askPath(slug, menu),
+  })
+}
+
+/** 그날의 대국. 누가 쏘고 어디로 가는지가 제목과 설명이 된다. */
+export function matchMeta(slug: string, menu: Menu, day: string): Metadata {
+  const region = regionOf(slug)
+  if (!region) return {}
+  const { game, winner, payer, shop } = matchOf(archive.pools[slug]![menu], modelsInOrder, { region: slug, day, menu })
+  const [top, last] = [game.seats[winner]!.name, game.seats[payer]!.name]
+  const board = `${region.nick} ${menu === 'bap' ? '밥판' : '커피판'}`
+  return pageMeta({
+    title: `${dayText(day)} ${board} AI 대국, ${josa(last, '이/가')} 쏩니다`,
+    description: `AI ${josa(native(modelsInOrder.length), '이/가')} 저마다 자기가 추천한 집에만 돈을 걸고 둔 ${board}입니다. 1등 ${josa(top, '이/가')} ${josa(game.board.shops[shop]!.sign, '을/를')} 고르고 꼴찌 ${josa(last, '이/가')} ${menu === 'bap' ? '밥값' : '커피값'}을 냅니다. 차례마다 굴린 주사위와 재산을 기보로 봅니다. ${weekText(archive.week)} 측정, 출처 GenRank.com.`,
+    url: matchPath(slug, menu),
+    image: dayImage(matchPath(slug, menu), day),
   })
 }
 

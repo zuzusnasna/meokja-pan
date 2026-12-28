@@ -12,3 +12,6 @@ export function dayText(day: string): string {
   const [, m, d] = day.split('-').map(Number)
   return `${m}월 ${d}일`
 }
+
+/** '2026-12-31' → '2027-01-01' */
+export const nextDay = (day: string) => new Date(Date.parse(`${day}T00:00:00Z`) + DAY).toISOString().slice(0, 10)

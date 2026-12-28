@@ -30,7 +30,8 @@ test('누르는 사이에 글꼴이 늦게 와서 자리가 밀려도 지장이 
     await held
     await route.continue()
   })
-  await page.goto('/seoul-mapo')
+  // 붙잡아 둔 글꼴을 기다리느라 쪽을 여는 일이 끝나지 않으므로, 글이 오면 바로 이어 간다
+  await page.goto('/seoul-mapo', { waitUntil: 'domcontentloaded' })
   await page.locator('[data-go=pick]').first().click()
   await page.locator('[data-go=thumb]').hover()
   await page.mouse.down()

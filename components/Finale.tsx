@@ -4,6 +4,7 @@ import '@fontsource/song-myung/400.css'
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import { faceOf } from '@/lib/ais'
 import type { Menu } from '@/lib/board/pool'
+import { fingerprint } from '@/lib/fingerprint'
 import { josa, weekText, won } from '@/lib/format'
 import { assetsOf, rankingOf, type Game, type Verdict } from '@/lib/game/engine'
 import { pledgeOf } from '@/lib/game/pledge'
@@ -16,6 +17,7 @@ import styles from './Finale.module.css'
 import { Ledger } from './Ledger'
 import { pledgeImage } from './pledgeImage'
 import { Thumb } from './Thumb'
+import { useSend } from './useSend'
 import { put } from './useShelf'
 
 interface Props {
@@ -38,9 +40,7 @@ export default function Finale({ game, verdict, region, menu, week, onAgain }: P
   const [picked, pick] = useState<number | null>(null)
   const [sealed, seal] = useState(false)
   const [treats, setTreats] = useState<Treat[]>([])
-  const [sharing, setSharing] = useState<'idle' | 'busy' | 'failed'>('idle')
   const box = useRef<HTMLDivElement>(null)
-  const drawn = useRef<Promise<File> | null>(null)
   const ranking = useMemo(() => rankingOf(game), [game])
 
   useEffect(() => {
@@ -67,6 +67,16 @@ export default function Finale({ game, verdict, region, menu, week, onAgain }: P
   const shop = picked === null ? null : game.board.shops[picked]!
   const pledge = shop && pledgeOf(game, verdict, shop.sign, region.nick, menu)
 
+  // 각서 그림은 지장을 찍는 순간 그려 둔다. 누른 뒤에 그리면 늦어서 보내기 창이 막힐 수 있다.
+  const { state, draw, send } = useSend(
+    () =>
+      shop && pledge
+        ? pledgeImage({ shop, pledge, seal: fingerprint(pledge.signer), date: today(), nick: region.nick, week, winner: top.piece as FigureKind })
+        : Promise.reject(new Error('고른 집이 없습니다')),
+    `먹자판-각서-${pledge?.signer}.png`,
+    `${region.nick} 먹자판 각서. ${shop?.name}`,
+  )
+
   const stamp = () => {
     if (!shop || !pledge || sealed) return
     seal(true)
@@ -79,42 +89,6 @@ export default function Finale({ game, verdict, region, menu, week, onAgain }: P
     put('game', null)
     setTreats(next)
     draw().catch(() => {})
-  }
-
-  /** 각서 그림은 지장을 찍는 순간 그려 둔다. 누른 뒤에 그리면 늦어서 보내기 창이 막힐 수 있다. */
-  const draw = () => {
-    if (!shop || !pledge) return Promise.reject(new Error('고른 집이 없습니다'))
-    drawn.current ??= pledgeImage({ shop, pledge, date: today(), nick: region.nick, week, winner: top.piece as FigureKind })
-      .then((blob) => new File([blob], `먹자판-각서-${pledge.signer}.png`, { type: 'image/png' }))
-      .catch((e) => {
-        drawn.current = null
-        throw e
-      })
-    return drawn.current
-  }
-
-  const share = async () => {
-    if (!shop) return
-    setSharing('busy')
-    try {
-      const file = await draw()
-      const sent =
-        navigator.canShare?.({ files: [file] }) === true &&
-        (await navigator.share({ files: [file], text: `${region.nick} 먹자판 각서. ${shop.name}` }).then(
-          () => true,
-          (e: Error) => e.name === 'AbortError',
-        ))
-      if (!sent) {
-        const a = document.createElement('a')
-        a.href = URL.createObjectURL(file)
-        a.download = file.name
-        a.click()
-        setTimeout(() => URL.revokeObjectURL(a.href), 10_000)
-      }
-      setSharing('idle')
-    } catch {
-      setSharing('failed')
-    }
   }
 
   return (
@@ -196,14 +170,14 @@ export default function Finale({ game, verdict, region, menu, week, onAgain }: P
                 </a>
               </div>
               <div className={styles.more}>
-                <button type="button" onClick={share} disabled={sharing === 'busy'}>
-                  {sharing === 'busy' ? '그리는 중' : '각서 보내기'}
+                <button type="button" onClick={send} disabled={state === 'busy'}>
+                  {state === 'busy' ? '그리는 중' : '각서 보내기'}
                 </button>
                 <button type="button" data-go="again" onClick={onAgain}>
                   한 판 더
                 </button>
               </div>
-              {sharing === 'failed' && <p role="alert">그림을 만들지 못했습니다. 화면을 캡처해 보내 주세요.</p>}
+              {state === 'failed' && <p role="alert">그림을 만들지 못했습니다. 화면을 캡처해 보내 주세요.</p>}
 
               <section className={styles.why}>
                 <Signboard shop={shop} />

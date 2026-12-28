@@ -182,6 +182,54 @@
   transform: translateY(4px);
 }
 
+/* 오늘의 AI 대국 결과 한 줄. 누르면 아래 대국으로 간다. 이긴 통조림은 서 있고 쏘는 통조림은 넘어져 있다 */
+.match {
+  display: flex;
+  align-items: center;
+  height: 46px;
+  margin-bottom: 9px;
+  padding-right: 10px;
+  color: var(--cream);
+  background: var(--wool);
+  border: 2.5px solid var(--ink);
+  font: 400 17px/1.1 var(--jua);
+  letter-spacing: -0.03em;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.match svg {
+  flex: none;
+  width: 42px;
+  height: 42px;
+  margin: -6px 0 0 2px;
+  overflow: visible;
+}
+
+.match .fallen {
+  width: 36px;
+  height: 36px;
+  margin: 8px 10px 0 0;
+  transform: rotate(84deg);
+}
+
+.match b {
+  margin-left: 0.25em;
+  color: #ffd766;
+  font-weight: 400;
+}
+
+.match svg:last-child {
+  width: 22px;
+  height: 22px;
+  margin: 0 0 0 auto;
+}
+
+.match:hover b {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
 /* 가장 작은 휴대폰에서 띠가 붙어도 굴리는 단추가 첫 화면에 들어오게 한다 */
 @media (max-height: 600px) {
   .back {

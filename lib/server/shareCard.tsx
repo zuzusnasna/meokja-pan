@@ -1,17 +1,24 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { ImageResponse } from 'next/og'
-import type { CSSProperties } from 'react'
+import type { CSSProperties, ReactElement } from 'react'
 import { Figure, type FigureKind } from '../../components/Figure.tsx'
+import { Stack, stackHeight, unitOf } from '../../components/Money.tsx'
 import type { Menu, Shop } from '../board/pool.ts'
 import { signFace, signLines } from '../board/sign.ts'
 import { faceOf } from '../ais.ts'
-import { native, percent, weekText, won } from '../format.ts'
+import { dayText } from '../day.ts'
+import { josa, native, weekText, won } from '../format.ts'
+import { assetsOf } from '../game/engine.ts'
+import { topPayers } from '../game/league.ts'
+import { matchOf } from '../game/match.ts'
 import { CREAM, INK, RED, STREET, WOOL } from '../palette.ts'
 import type { Region } from '../regions.ts'
 import { HOME_REGION } from '../site.ts'
+import { squares, squaresBox } from '../squares.ts'
 import { strokesOf, TALLY } from '../tally.ts'
 import { archive, modelsInOrder, regionOf } from './boards.ts'
+import { seasonOf } from './league.ts'
 import { kindOf } from './meta.ts'
 import { storiesOf } from './stories.ts'
 
@@ -92,11 +99,13 @@ function SignCell({ shop }: { shop: Shop }) {
 }
 
 /** 그림 그리는 도구는 svg 안의 컴포넌트를 모르므로 말 그림을 미리 글자로 바꿔 넘긴다. */
-async function pictures() {
+async function drawings() {
   const { renderToStaticMarkup } = await import('react-dom/server')
-  return (kind: FigureKind) =>
-    `data:image/svg+xml;base64,${Buffer.from(renderToStaticMarkup(<Figure kind={kind} />).replace('<svg', '<svg xmlns="http://www.w3.org/2000/svg"')).toString('base64')}`
+  const drawing = (svg: ReactElement) =>
+    `data:image/svg+xml;base64,${Buffer.from(renderToStaticMarkup(svg).replace('<svg', '<svg xmlns="http://www.w3.org/2000/svg"')).toString('base64')}`
+  return { drawing, can: (kind: FigureKind) => drawing(<Figure kind={kind} />) }
 }
+const pictures = async () => (await drawings()).can
 
 /** 단체방에 주소를 붙이면 뜨는 그림. 그 동네 판에 오른 간판 여섯 개를 보여 준다. */
 export async function shareCard(slug: string, menu: Menu) {
@@ -289,33 +298,156 @@ export async function askCard(slug: string, menu: Menu) {
   )
 }
 
-/** 먹자신문의 1면 머리기사를 옮긴 그림 */
-export function newsCard() {
-  const { sway } = storiesOf(archive)
+/** 날마다 바뀌는 그림. 주소에 날짜가 있어도 한 시간 넘게 붙들고 있지 않게 한다 */
+const daily = { 'cache-control': 'public, max-age=3600, s-maxage=3600' }
+
+/** 대국 쪽의 그림. 통조림 여섯이 번 만큼 쌓은 돈다발 위에 서고, 쏘는 AI는 넘어져 있다. */
+export async function matchCard(slug: string, menu: Menu, day: string) {
+  const { can, drawing } = await drawings()
+  const region = regionOf(slug) ?? regionOf(HOME_REGION)!
+  const { game, ranking, winner, payer, shop } = matchOf(archive.pools[region.slug]![menu], modelsInOrder, { region: region.slug, day, menu })
+  const worth = (s: number) => (game.players[s]!.out ? 0 : assetsOf(game, s))
+  const unit = unitOf(worth(winner))
+  const name = (s: number) => game.seats[s]!.name
+  const goal = game.board.shops[shop]!.sign
+  // 1등의 돈다발이 그림 높이에 맞게 전체를 줄인다
+  const wide = Math.min(92, (64 * 230) / stackHeight(Math.round(worth(winner) / unit)))
   return new ImageResponse(
-    <div style={{ ...column, width: '100%', height: '100%', padding: '40px 60px', color: INK, background: '#f1e8d2', fontFamily: 'jua' }}>
-      <div style={{ ...row, alignItems: 'flex-end', justifyContent: 'space-between', paddingBottom: 14, borderBottom: `6px solid ${INK}` }}>
-        <div style={{ color: RED, fontFamily: 'yeon', fontSize: 92, lineHeight: 1 }}>먹자신문</div>
+    <div style={{ ...row, position: 'relative', width: '100%', height: '100%', color: CREAM, background: WOOL, fontFamily: 'jua' }}>
+      <Trim style={{ top: 0 }} />
+      <Trim style={{ bottom: 0 }} />
+      <div style={{ ...column, position: 'absolute', left: 240, top: 66, letterSpacing: '-0.03em' }}>
+        <div style={{ fontSize: 42, lineHeight: 1.3 }}>{`${dayText(day)} ${region.nick} ${menu === 'bap' ? '밥판' : '커피판'} AI 대국`}</div>
+        <div style={{ color: '#ffd766', fontSize: 104, lineHeight: 1.14 }}>{`${josa(name(payer), '이/가')} 쏩니다`}</div>
+      </div>
+      <div style={{ ...row, position: 'absolute', left: 40, right: 40, bottom: 78, height: 420, alignItems: 'flex-end' }}>
+        {ranking.map((s) => {
+          const n = Math.round(worth(s) / unit)
+          const size = s === winner ? 128 : 108
+          return (
+            <div key={s} style={{ ...column, width: 1120 / 6, alignItems: 'center' }}>
+              <img
+                src={can(game.seats[s]!.piece as FigureKind)}
+                width={size}
+                height={size}
+                alt=""
+                style={{ marginBottom: s === payer ? -22 : -16, ...(s === payer && { transform: 'rotate(84deg)' }) }}
+              />
+              {n > 0 && <img src={drawing(<Stack n={n} name={name(s)} gold={s === winner} />)} width={wide} height={(wide / 64) * stackHeight(n)} alt="" />}
+              <div style={{ marginTop: 10, color: s === winner ? '#ffd766' : s === payer ? '#ffb9a6' : CREAM, fontSize: 27, lineHeight: 1.2 }}>
+                {`${name(s)}`}
+              </div>
+              <div style={{ fontFamily: 'do', fontSize: 26, lineHeight: 1.2 }}>{n > 0 ? `${Math.round(worth(s) / 10_000)}만원` : '파산'}</div>
+            </div>
+          )
+        })}
+      </div>
+      <div
+        style={{
+          ...row,
+          position: 'absolute',
+          left: 60,
+          right: 60,
+          bottom: 38,
+          justifyContent: 'space-between',
+          color: '#d5e2d0',
+          fontFamily: 'do',
+          fontSize: 27,
+        }}
+      >
+        <div>{`1등 ${josa(name(winner), '이/가')} 고른 집 ${goal}`}</div>
+        <div>먹자판. 출처: GenRank.com</div>
+      </div>
+    </div>,
+    { ...shareSize, fonts: fonts(), headers: daily },
+  )
+}
+
+/** 전국 리그의 그림. AI마다 몇 번 이기고 몇 번 쐈는지 막대로 견준다. */
+export async function leagueCard() {
+  const { can } = await drawings()
+  const { days, results, table } = seasonOf()
+  const most = Math.max(...table.flatMap((t) => [t.wins, t.pays]))
+  return new ImageResponse(
+    <div style={{ ...row, position: 'relative', width: '100%', height: '100%', color: INK, background: '#fbf2d9', fontFamily: 'jua' }}>
+      <Trim style={{ top: 0 }} />
+      <Trim style={{ bottom: 0 }} />
+      <div style={{ ...column, position: 'absolute', left: 60, top: 54, letterSpacing: '-0.03em' }}>
+        <div style={{ color: '#6b4f36', fontSize: 34, lineHeight: 1.35 }}>
+          {`AI 밥값 리그, 동네 ${results.length / days.length}곳에서 ${days.length}일 동안 ${results.length}판`}
+        </div>
+        <div style={{ ...row, fontSize: 66, lineHeight: 1.2 }}>
+          <div style={{ marginRight: 16, color: RED }}>{josa(topPayers(table), '이/가')}</div>
+          <div>가장 많이 쐈습니다</div>
+        </div>
+      </div>
+      <div style={{ ...column, position: 'absolute', left: 60, top: 206, width: 1080 }}>
+        {table.map((t) => (
+          <div key={t.ai} style={{ ...row, alignItems: 'center', height: 56, fontSize: 28 }}>
+            <img src={can(faceOf(t.ai).can)} width={52} height={52} alt="" />
+            <div style={{ width: 178, marginLeft: 10 }}>{faceOf(t.ai).short}</div>
+            {[
+              { n: t.wins, text: `1등 ${t.wins}번`, color: RED },
+              { n: t.pays, text: `쏨 ${t.pays}번`, color: INK },
+            ].map(({ n, text, color }) => (
+              <div key={text} style={{ ...row, width: 420, alignItems: 'center' }}>
+                <div style={{ width: (n / most) * 270, height: 24, background: color }} />
+                <div style={{ marginLeft: 12, color }}>{text}</div>
+              </div>
+            ))}
+          </div>
+        ))}
+      </div>
+      <div style={{ position: 'absolute', left: 60, bottom: 42, color: '#6b4f36', fontFamily: 'do', fontSize: 26 }}>
+        {`먹자판. 출처: GenRank.com, ${weekText(archive.week)} 측정`}
+      </div>
+    </div>,
+    { ...shareSize, fonts: fonts(), headers: daily },
+  )
+}
+
+/** 먹자신문의 1면 머리기사를 옮긴 그림. 물은 횟수만큼 네모를 놓고, 같은 집을 댄 때만 붉게 칠한다. */
+export async function newsCard() {
+  const { can, drawing } = await drawings()
+  const { kin } = storiesOf(archive, modelsInOrder)
+  const [apart] = kin
+  return new ImageResponse(
+    <div style={{ ...column, width: '100%', height: '100%', padding: '38px 60px', color: INK, background: '#f1e8d2', fontFamily: 'jua' }}>
+      <div style={{ ...row, alignItems: 'flex-end', justifyContent: 'space-between', paddingBottom: 12, borderBottom: `6px solid ${INK}` }}>
+        <div style={{ color: RED, fontFamily: 'yeon', fontSize: 80, lineHeight: 1 }}>먹자신문</div>
         <div style={{ ...column, alignItems: 'flex-end', fontSize: 25, lineHeight: 1.35 }}>
           <div>{`${weekText(archive.week)} 측정`}</div>
           <div>출처: GenRank.com</div>
         </div>
       </div>
-      <div style={{ ...column, marginTop: 24, fontSize: 62, lineHeight: 1.18, letterSpacing: '-0.02em' }}>
-        <div>같은 AI에게 네 번 물었더니,</div>
-        <div>{`네 번 다 같은 밥집은 ${percent(sway.kept, sway.asked)}`}</div>
-      </div>
-      <div style={{ ...column, marginTop: 20 }}>
-        <div style={{ marginBottom: 6, color: '#6b4f36', fontFamily: 'do', fontSize: 25 }}>네 번 다 같은 밥집을 맨 먼저 댄 동네</div>
-        {modelsInOrder.map((m) => {
-          const { asked, kept } = sway.by[m] ?? { asked: 0, kept: 0 }
+      {apart && (
+        <div style={{ ...column, marginTop: 20, fontSize: 58, lineHeight: 1.2, letterSpacing: '-0.02em' }}>
+          <div>{`${faceOf(apart.a).maker}의 두 AI가 같은 밥집을 먼저 댄 건`}</div>
+          <div style={{ color: RED }}>{`${apart.asked}번 가운데 ${apart.same}번`}</div>
+        </div>
+      )}
+      <div style={{ ...row, marginTop: 24, justifyContent: 'space-between' }}>
+        {kin.slice(0, 2).map(({ a, b, asked, same }) => {
+          const { width, height } = squaresBox(asked)
           return (
-            <div key={m} style={{ ...row, alignItems: 'center', height: 42, fontSize: 25 }}>
-              <div style={{ width: 180 }}>{faceOf(m).short}</div>
-              <div style={{ ...row, width: 640, height: 25, background: '#ddcfab' }}>
-                <div style={{ width: asked === 0 ? 0 : (kept / asked) * 640, height: 25, background: RED }} />
+            <div key={a + b} style={{ ...column, width: 516 }}>
+              <div style={{ ...row, alignItems: 'center', height: 84, fontSize: 27 }}>
+                <img src={can(faceOf(a).can)} width={84} height={84} alt="" />
+                <img src={can(faceOf(b).can)} width={84} height={84} alt="" style={{ marginLeft: -16, marginRight: 12 }} />
+                <div>{`${josa(faceOf(a).short, '과/와')} ${faceOf(b).short}, ${same}번`}</div>
               </div>
-              <div style={{ marginLeft: 14 }}>{`${asked}곳 중 ${kept}곳`}</div>
+              <img
+                src={drawing(
+                  <svg viewBox={`0 0 ${width} ${height}`} width={width} height={height}>
+                    <path d={squares(0, same)} fill={RED} stroke={RED} />
+                    <path d={squares(same, asked)} fill="#fffaf0" stroke="#b89a63" strokeWidth={1.2} />
+                  </svg>,
+                )}
+                width={516}
+                height={(516 / width) * height}
+                alt=""
+                style={{ marginTop: 8 }}
+              />
             </div>
           )
         })}
