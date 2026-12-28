@@ -1,0 +1,32 @@
+.footer {
+  padding: 30px 18px calc(52px + env(safe-area-inset-bottom));
+  color: #d5e2d0;
+  background: var(--trim) 50% 100% / 36px 22px repeat-x;
+  font-size: 14px;
+}
+
+.footer > * {
+  max-width: 1144px;
+  margin: 0 auto;
+}
+
+.footer nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 20px;
+  margin-bottom: 14px;
+}
+
+.footer nav a {
+  color: var(--cream);
+  font: 400 18px/44px var(--jua);
+  text-decoration: none;
+}
+
+.footer nav a:hover {
+  text-decoration: underline;
+}
+
+.footer p + p {
+  margin-top: 6px;
+}
