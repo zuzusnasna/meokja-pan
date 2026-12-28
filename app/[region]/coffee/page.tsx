@@ -3,7 +3,7 @@ import { BoardPage } from '@/components/BoardPage'
 import { regionMeta } from '@/lib/server/meta'
 import { regionOf, regions } from '@/lib/server/boards'
 
-export const revalidate = 21600
+export const revalidate = 3600
 export const dynamicParams = false
 export const generateStaticParams = () => regions.map((r) => ({ region: r.slug }))
 

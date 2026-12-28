@@ -1,0 +1,103 @@
+.steps {
+  width: min(100%, 560px);
+  padding: 12px 10px 4px;
+  color: var(--ink);
+  background: var(--yellow);
+  border-bottom: 3px solid var(--ink);
+}
+
+.steps ol {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.steps li {
+  display: grid;
+  grid-template-rows: 76px auto;
+  justify-items: center;
+}
+
+.steps li > :first-child {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 76px;
+}
+
+.steps b {
+  font: 400 16.5px/1.3 var(--jua);
+  white-space: nowrap;
+}
+
+.steps button {
+  display: block;
+  margin: 0 auto;
+  padding: 0 16px;
+  background: none;
+  border: 0;
+  font: 400 16px/44px var(--jua);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.die svg {
+  width: 74px;
+  height: 74px;
+}
+
+.sign > div {
+  flex: none;
+  align-self: center;
+  margin: -20px;
+  transform: scale(0.7);
+}
+
+.slip > div {
+  flex: none;
+  margin: -30px;
+  transform: scale(0.56) rotate(-3deg);
+}
+
+/* 넓은 화면에서는 판 폭에 맞춘 띠가 된다 */
+@media (min-width: 900px) {
+  .steps {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 18px 16px 8px;
+    border: 3px solid var(--ink);
+    box-shadow: 7px 9px 0 rgb(10 28 21 / 0.45);
+  }
+
+  .steps li {
+    grid-template-rows: 124px auto;
+  }
+
+  .steps li > :first-child {
+    height: 124px;
+  }
+
+  .steps b {
+    font-size: 21px;
+  }
+
+  .steps button {
+    font-size: 18px;
+  }
+
+  .die svg {
+    width: 118px;
+    height: 118px;
+  }
+
+  .sign > div {
+    transform: scale(1.06);
+  }
+
+  .slip > div {
+    transform: scale(0.9) rotate(-3deg);
+  }
+}

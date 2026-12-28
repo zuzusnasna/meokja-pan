@@ -3,7 +3,7 @@ import { BoardPage } from '@/components/BoardPage'
 import { regionOf } from '@/lib/server/boards'
 import { HOME_REGION } from '@/lib/site'
 
-export const revalidate = 21600
+export const revalidate = 3600
 
 export const metadata: Metadata = {
   alternates: { canonical: '/' },

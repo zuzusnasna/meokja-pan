@@ -11,11 +11,11 @@ test('스크립트가 켜지기 전에 고른 인원과 적은 이름이 그대�
   await expect(page.getByRole('radio', { name: '둘' })).toBeChecked()
 })
 
-test('스크립트가 켜지기 전에 누른 판 벌이기도 고른 인원으로 시작한다', async ({ page }) => {
+test('스크립트가 켜지기 전에 누른 주사위도 고른 인원으로 시작한다', async ({ page }) => {
   const wake = await slowPhone(page, '/seoul-mapo')
   await page.getByText('둘', { exact: true }).click()
   await page.getByLabel('1번째 사람 이름').fill('민수')
-  await page.getByRole('button', { name: '판 벌이기' }).click()
+  await page.getByRole('button', { name: '주사위 굴리기' }).click()
   wake()
   await expect(page.locator('[data-phase]')).toHaveAttribute('data-phase', 'play')
   // 앉는 순서는 섞는다. 두 사람과 AI 둘이 앉았는지만 본다

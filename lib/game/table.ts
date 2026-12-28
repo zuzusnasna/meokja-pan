@@ -1,5 +1,6 @@
 import { faceOf } from '../ais.ts'
-import { hash, rng, type Board } from '../board/deal.ts'
+import { deal, hash, rng, type Board } from '../board/deal.ts'
+import type { Shop } from '../board/pool.ts'
 import { newGame, type Game, type Seat } from './engine.ts'
 
 /** 사람 자리의 말과 이름. 이름을 비워 두면 말 이름으로 부른다. */
@@ -12,8 +13,14 @@ export const HUMANS = [
 
 export const NAME_MAX = 6
 
-/** 같은 동네, 같은 주, 같은 판 번호면 누구에게나 같은 판이 깔린다. */
-export const boardSeed = (region: string, week: string, menu: string, deal: number) => hash(`${region}:${week}:${menu}:${deal}`)
+/** 같은 동네, 같은 날, 같은 판 번호면 누구에게나 같은 판이 깔린다. */
+export const boardSeed = (region: string, day: string, menu: string, deal: number) => hash(`${region}:${day}:${menu}:${deal}`)
+
+/** 고른 가게가 나오는 가장 앞 번호의 판 */
+export function dealWith(shops: Shop[], slug: string, seedOf: (deal: number) => number): number {
+  if (shops.some((s) => s.slug === slug)) for (let n = 1; n < 100; n++) if (deal(shops, seedOf(n)).shops.some((s) => s.slug === slug)) return n
+  return 1
+}
 
 /** 빈 이름은 말 이름으로 채우고, 같은 이름이 둘이면 뒤에 번호를 붙인다. */
 export function fillNames(names: string[], count: number): string[] {

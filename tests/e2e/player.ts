@@ -53,7 +53,7 @@ export async function slowPhone(page: Page, path: string) {
     await route.continue()
   })
   await page.goto(path, { waitUntil: 'commit' })
-  await expect(page.getByRole('button', { name: '판 벌이기' })).toBeVisible()
+  await expect(page.getByRole('button', { name: '주사위 굴리기' })).toBeVisible()
   return release
 }
 

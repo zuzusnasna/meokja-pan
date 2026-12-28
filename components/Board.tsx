@@ -74,7 +74,12 @@ export function Board({ shops, salary, marks = [], lit = null, choosing = false,
           const c = CORNERS[cell.corner]
           const hint = cell.corner === 'start' ? `${c.hint} ${won(salary)}` : c.hint
           return (
-            <button key={i} {...common} className={`${styles.cell} ${styles.corner} ${state}`} aria-label={`${c.name}, ${hint}`}>
+            <button
+              key={i}
+              {...common}
+              className={`${styles.cell} ${styles.corner} ${cell.corner === 'start' ? styles.start : ''} ${state}`}
+              aria-label={`${c.name}, ${hint}`}
+            >
               <CornerArt kind={cell.corner} />
               <b>{c.name}</b>
               <small>{hint}</small>

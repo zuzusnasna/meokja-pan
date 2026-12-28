@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test'
+import { hurdles, onFelt } from './axe'
 import { fixDice, hurry, playUntil, savedGame } from './player'
 
 test('둘이서 한 판을 끝까지 두고 각서에 지장을 찍는다', async ({ page }) => {
@@ -11,7 +12,7 @@ test('둘이서 한 판을 끝까지 두고 각서에 지장을 찍는다', asyn
   const guests = page.locator('form li:visible').filter({ hasNot: page.locator('input') })
   await expect(guests).toHaveCount(2)
   const ais = await guests.allInnerTexts()
-  await page.getByRole('button', { name: '판 벌이기' }).click()
+  await page.getByRole('button', { name: '주사위 굴리기' }).click()
   const seats = page.getByRole('list', { name: '참가자와 남은 돈' }).locator('b')
   expect((await seats.allInnerTexts()).slice(2), '빈자리에 보인 AI가 그대로 앉는다').toEqual(ais)
   await playUntil(page, '[data-go=pick]')
@@ -46,11 +47,22 @@ test('둘이서 한 판을 끝까지 두고 각서에 지장을 찍는다', asyn
   await expect(page.getByLabel('1번째 사람 이름')).toHaveValue('민수')
 })
 
+test('두는 화면과 땅문서에서도 글씨가 읽히고 단추마다 이름이 있다', async ({ page }) => {
+  await fixDice(page, 3)
+  await page.goto('/seoul-seongdong')
+  await page.locator('[data-go=start]').click()
+  await expect(page.locator('[data-go=buy]')).toBeVisible()
+  expect(await hurdles(page), '두는 화면').toEqual([])
+  expect(await onFelt(page.getByRole('link', { name: '출처: GenRank.com' }).first()), '담요 위의 출처').toBeGreaterThan(4.5)
+  await page.getByRole('button', { name: '땅문서 자세히' }).click()
+  await expect(page.getByRole('dialog')).toBeVisible()
+  expect(await hurdles(page), '땅문서').toEqual([])
+})
+
 test('AI 차례에 새로고침해도 방금 산 집이 남는다', async ({ page }) => {
   await fixDice(page, 3)
   await page.goto('/seoul-seongdong')
   await page.locator('[data-go=start]').click()
-  await page.locator('[data-go=roll]').click()
   await page.locator('[data-go=buy]').click()
   const players = page.getByRole('list', { name: '참가자와 남은 돈' }).getByRole('listitem')
   await expect(players.nth(1), 'AI 차례로 넘어간다').toHaveAttribute('aria-current', 'true')
@@ -87,7 +99,9 @@ test('오래 비워 둔 판도 이어서 둔다', async ({ page }) => {
   })
   const before = await savedGame(page)
   await page.goto('/')
-  await page.getByRole('link', { name: '부산 판 이어서 하기' }).click()
+  const resume = page.getByRole('link', { name: '부산 판 이어서 하기' })
+  await expect(resume, '스크롤하지 않아도 보인다').toBeInViewport({ ratio: 1 })
+  await resume.click()
   await expect(page.locator('[data-phase=play]')).toBeVisible()
   await expect(page).toHaveURL('/busan')
   await expect(page.getByText(`${before!.game.round}/8라운드`)).toBeVisible()
@@ -101,8 +115,7 @@ test('버튼을 두 번 빨리 눌러도 주사위는 한 번만 구른다', asy
     await page.goto('/')
     await page.evaluate(() => localStorage.removeItem('meokja-pan:1:game'))
     await page.reload()
-    await page.locator('[data-go=start]').click()
-    await page.locator('[data-go=roll]').click({ clickCount: times })
+    await page.locator('[data-go=start]').click({ clickCount: times })
     await expect(page.locator('[data-go]:visible').first()).toBeVisible({ timeout: 20_000 })
     return page.locator('[data-phase]').innerText()
   }
@@ -135,29 +148,34 @@ test('땅문서에서 근거로 가는 링크를 연다', async ({ page }) => {
   await expect(deed).toBeHidden()
 })
 
-test('자판만으로 판을 벌이고 주사위를 굴린다', async ({ page }) => {
+test('자판만으로 첫 주사위를 굴린다', async ({ page }) => {
   await page.goto('/')
   await page.locator('[data-go=start]').focus()
   await page.keyboard.press('Enter')
-  await page.locator('[data-go=roll]').focus()
-  await page.keyboard.press('Enter')
-  await expect(page.locator('[data-go=roll]')).toBeHidden()
+  await expect(page.locator('[data-phase=play]')).toBeVisible()
+  await expect(page.locator('[data-piece="0"]'), '첫 차례의 말이 출발을 떠났다').not.toHaveAttribute('data-at', '0')
+})
+
+test('판 가운데의 주사위를 눌러도 시작된다', async ({ page }) => {
+  await page.goto('/')
+  // 글자 위에 덮인 투명한 단추가 누른 것을 받는다
+  await page.getByText('주사위를 누르면 시작합니다').click({ force: true })
+  await expect(page.locator('[data-phase=play]')).toBeVisible()
+  await expect(page.locator('[data-piece="0"]')).not.toHaveAttribute('data-at', '0')
 })
 
 test.describe('움직임을 켜 둔 화면', () => {
   test.use({ contextOptions: { reducedMotion: 'no-preference' } })
 
-  test('말이 가는 도중에 접고 새로 벌여도 새 판의 말은 출발에 있다', async ({ page }) => {
+  test('말이 가는 도중에 접으면 새 판의 말은 출발에 있다', async ({ page }) => {
     await fixDice(page, 7)
     await page.goto('/')
     await page.locator('[data-go=start]').click()
-    await page.locator('[data-go=roll]').click()
     const piece = page.locator('[data-piece="0"]')
     await expect(piece).not.toHaveAttribute('data-at', '0')
     await page.getByRole('button', { name: '판 접기' }).click()
     await page.getByRole('button', { name: '접는다' }).click()
-    await page.locator('[data-go=start]').click()
     await page.waitForTimeout(1500)
-    await expect(piece).toHaveAttribute('data-at', '0')
+    await expect(piece, '접은 판의 움직임이 새 판에 남지 않는다').toHaveAttribute('data-at', '0')
   })
 })
