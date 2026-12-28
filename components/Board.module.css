@@ -130,6 +130,15 @@
   font: 400 calc(var(--k) * 18) / 1.1 var(--jua);
 }
 
+/* 말이 서 있어도 이름이 보이게 아래에 적는다 */
+.start small {
+  order: -1;
+}
+
+.start b {
+  order: 1;
+}
+
 .corner small {
   font: 600 calc(var(--k) * 9) / 1.3 var(--body);
 }

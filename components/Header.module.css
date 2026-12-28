@@ -26,9 +26,14 @@
   font-size: 30px !important;
 }
 
-@media (max-width: 380px) {
+/* 좁은 휴대폰에서도 이름과 동네, 차림이 한 줄에 놓인다 */
+@media (max-width: 480px) {
   .logo {
-    font-size: 46px;
+    font-size: 38px;
+  }
+
+  .logo::before {
+    -webkit-text-stroke-width: 7px;
   }
 }
 
@@ -48,9 +53,10 @@
 }
 
 .picker select {
-  height: 100%;
-  width: clamp(100px, 32vw, 124px);
-  padding: 0 32px 0 12px;
+  height: 44px;
+  margin: -2.5px 0;
+  width: clamp(92px, 30vw, 124px);
+  padding: 0 30px 0 11px;
   appearance: none;
   background: none;
   border: 0;
@@ -82,4 +88,33 @@
 
 .menu a[aria-current] {
   background: #ffd766;
+}
+
+@media (max-width: 340px) {
+  .logo {
+    font-size: 32px;
+  }
+}
+
+/* 동네를 바꾸는 동안과 바꾸지 못할 때 */
+.going {
+  position: fixed;
+  z-index: 70;
+  left: 50%;
+  bottom: max(22px, env(safe-area-inset-bottom));
+  padding: 12px 20px;
+  color: #fff8e4;
+  background: var(--red);
+  border: 2.5px solid var(--ink);
+  font: 400 18px/1.3 var(--jua);
+  white-space: nowrap;
+  transform: translateX(-50%);
+  animation: up 0.2s ease-out;
+}
+
+@keyframes up {
+  0% {
+    transform: translate(-50%, 24px);
+    opacity: 0;
+  }
 }

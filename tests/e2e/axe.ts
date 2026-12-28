@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
-import type { Page } from '@playwright/test'
+import type { Locator, Page } from '@playwright/test'
 
 const AXE = readFileSync(createRequire(import.meta.url).resolve('axe-core/axe.min.js'), 'utf8')
 
@@ -22,3 +22,17 @@ export async function hurdles(page: Page) {
     return `${v.id} (${v.impact}) ${where.join(' | ')}`
   })
 }
+
+/** 글씨와 담요의 밝기 차이. 담요에는 무늬가 깔려 있어 axe가 재지 못하므로 담요 색과 직접 견준다. */
+export const onFelt = (text: Locator) =>
+  text.evaluate((e) => {
+    const light = (color: string) => {
+      const paint = document.createElement('canvas').getContext('2d')!
+      paint.fillStyle = color
+      paint.fillRect(0, 0, 1, 1)
+      const [r, g, b] = [...paint.getImageData(0, 0, 1, 1).data].map((v) => (v / 255 <= 0.04045 ? v / 255 / 12.92 : ((v / 255 + 0.055) / 1.055) ** 2.4))
+      return 0.2126 * r! + 0.7152 * g! + 0.0722 * b!
+    }
+    const [low, high] = [light(getComputedStyle(e).color), light(getComputedStyle(document.documentElement).getPropertyValue('--wool'))].sort((a, b) => a - b)
+    return (high! + 0.05) / (low! + 0.05)
+  })

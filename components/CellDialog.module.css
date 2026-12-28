@@ -83,7 +83,7 @@
   padding: 0 6px;
   color: #fff;
   background: var(--red);
-  font-size: 12.5px;
+  font-size: 13px;
 }
 
 .sum {
@@ -92,34 +92,14 @@
   line-height: 1.5;
 }
 
-.quotes {
+.tally {
   margin: 14px 0 12px;
-  padding: 0;
-  list-style: none;
 }
 
-.quotes li {
-  display: flex;
-  gap: 10px;
-  padding: 10px 0;
-  border-top: 1.5px dashed #bfa877;
-}
-
-.quotes li > svg {
-  flex: none;
-  width: 44px;
-  height: 44px;
-}
-
-.quotes p {
-  font: 400 20px/1.35 var(--yeon);
-}
-
-.quotes a {
+.page {
   display: inline-block;
-  padding: 5px 0;
-  color: var(--ink-soft);
-  font-size: 13px;
+  padding: 4px 0;
+  font-size: 14px;
 }
 
 .tolls {
@@ -150,7 +130,7 @@
 .small {
   margin-top: 6px;
   color: var(--ink-soft);
-  font-size: 12.5px;
+  font-size: 13px;
   line-height: 1.55;
 }
 

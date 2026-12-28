@@ -295,6 +295,11 @@
   font-size: 13.5px;
 }
 
+.next {
+  font: 400 17px/1.4 var(--jua);
+  text-align: center;
+}
+
 .source {
   color: #d5e2d0;
   font-size: 13px;
