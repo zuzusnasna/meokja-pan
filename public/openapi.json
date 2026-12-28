@@ -1,0 +1,363 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "먹자판 API",
+    "version": "1.0.0",
+    "summary": "동네 판에 오를 가게를 돌려주는 API",
+    "description": "동네를 고르면 그 동네 판에 오를 수 있는 가게를 돌려줍니다. 먹자판 화면이 판을 깔 때 부르는 API이고, 읽기만 합니다. 키는 필요 없습니다.\n\n가게 이름, 그 집을 부른 AI, 소개 문장은 [GenRank.com](https://www.genrank.com/ko-kr)이 매주 AI 여섯 곳에 같은 질문을 하고 모은 답변에서 뽑습니다. 땅값(`price`)과 골목(`tier`)은 게임용으로 매긴 값이라 맛이나 품질 순위가 아닙니다. 답변 원문이 필요하면 [GenRank.com API](https://www.genrank.com/api/v2/docs)를 쓰세요.\n\n### 서버가 부르는 GenRank.com API\n\n| 경로 | 언제 | 무엇을 |\n| --- | --- | --- |\n| `GET /api/v2/runs?scope=regional&weeks=1` | 3시간에 한 번 | 가장 최근에 끝난 측정 주 |\n| `GET /api/v2/questions/results?slugs=…` | 동네마다 한 주에 한 번 | AI 여섯 곳의 답변과 가게 이름 |\n| `GET /api/v2/regions` | 매주 저장할 판을 만들 때 | 동네 이름 |\n\nGenRank.com API 키는 서버에만 둡니다. GenRank.com이 느리거나 멈추거나 호출 한도에 닿으면 저장해 둔 판으로 답하고 `live`를 `false`로 보냅니다.",
+    "license": {
+      "name": "MIT",
+      "identifier": "MIT"
+    }
+  },
+  "externalDocs": {
+    "description": "소스 코드",
+    "url": "https://github.com/zuzusnasna/meokja-pan"
+  },
+  "servers": [
+    {
+      "url": "/",
+      "description": "이 사이트"
+    }
+  ],
+  "security": [],
+  "tags": [
+    {
+      "name": "판",
+      "description": "동네와 차림마다 판이 하나씩 있습니다."
+    }
+  ],
+  "paths": {
+    "/api/board/{region}": {
+      "get": {
+        "tags": [
+          "판"
+        ],
+        "operationId": "getBoard",
+        "summary": "동네 판에 오를 수 있는 가게",
+        "description": "밥판은 20곳, 커피판은 16곳까지 땅값이 싼 집부터 돌려줍니다. 화면은 이 가운데 골목마다 세 집씩 열두 집을 뽑아 판을 깝니다.",
+        "parameters": [
+          {
+            "name": "region",
+            "in": "path",
+            "required": true,
+            "description": "동네. 시도 순서로 늘어놓았습니다.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "gangneung",
+                "wonju",
+                "chuncheon",
+                "gg-gwangmyeong",
+                "gg-guri",
+                "gg-gimpo",
+                "gg-namyangju",
+                "gg-dongtan",
+                "gg-bucheon",
+                "gg-bundang",
+                "gg-gunpo",
+                "gg-suwon",
+                "gg-siheung",
+                "gg-ansan",
+                "gg-yongin",
+                "gg-uijeongbu",
+                "gg-ilsan",
+                "gg-paju",
+                "gg-anyang",
+                "gg-pyeongtaek",
+                "gg-hanam",
+                "gimhae",
+                "yangsan",
+                "jinju",
+                "changwon",
+                "gumi",
+                "pohang",
+                "gwangju",
+                "gwangju-sangmu",
+                "daegu",
+                "daegu-suseong",
+                "daejeon",
+                "daejeon-dunsan",
+                "busan",
+                "busan-seomyeon",
+                "busan-haeundae",
+                "seoul-geumcheon",
+                "seoul-gangnam",
+                "seoul-gangdong",
+                "seoul-gangseo",
+                "seoul-gwangjin",
+                "seoul-guro",
+                "seoul-nowon",
+                "seoul-dobong",
+                "seoul-mapo",
+                "seoul-yangcheon",
+                "seoul-dongjak",
+                "seoul-seocho",
+                "seoul-seongbuk",
+                "seoul-seongdong",
+                "seoul-songpa",
+                "seoul-gangbuk",
+                "seoul-gwanak",
+                "seoul-seodaemun",
+                "seoul-yeongdeungpo",
+                "seoul-yongsan",
+                "seoul-eunpyeong",
+                "seoul-jung",
+                "seoul-jongno",
+                "seoul-jungnang",
+                "seoul-dongdaemun",
+                "sejong",
+                "ulsan",
+                "incheon-bupyeong",
+                "incheon-songdo",
+                "incheon",
+                "mokpo",
+                "suncheon",
+                "yeosu",
+                "iksan",
+                "jeonju",
+                "jeju",
+                "asan",
+                "cheonan",
+                "cheongju"
+              ]
+            },
+            "example": "seoul-mapo"
+          },
+          {
+            "name": "menu",
+            "in": "query",
+            "description": "차림. `bap`은 밥판, `coffee`는 커피판입니다. 다른 값은 `bap`으로 봅니다.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "bap",
+                "coffee"
+              ],
+              "default": "bap"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "판에 오를 수 있는 가게",
+            "headers": {
+              "Cache-Control": {
+                "description": "최신으로 확인된 판은 30분, 저장해 둔 판은 2분 동안 CDN에 남습니다.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Board"
+                },
+                "example": {
+                  "week": "2026-12-27",
+                  "shops": [
+                    {
+                      "slug": "마포옥-seoul-mapo",
+                      "name": "마포옥",
+                      "sign": "마포옥",
+                      "kind": "한식",
+                      "ais": [
+                        "anthropic/claude-haiku-5.5",
+                        "google/gemini-3.5-flash-lite",
+                        "openai/gpt-6-luna",
+                        "serpapi/naver-ai-overview"
+                      ],
+                      "times": 14,
+                      "price": 94000,
+                      "tier": 3,
+                      "fresh": false,
+                      "quotes": [
+                        {
+                          "ai": "openai/gpt-6-luna",
+                          "text": "맑고 진한 소고기 국물의 설렁탕을 맛보고 싶을 때 추천해요.",
+                          "q": "places-dining-korean--seoul-mapo"
+                        },
+                        {
+                          "ai": "google/gemini-3.5-flash-lite",
+                          "text": "진하고 묵직한 국물의 설렁탕과 양지탕이 대표 메뉴이며…",
+                          "q": "places-dining--seoul-mapo"
+                        },
+                        {
+                          "ai": "serpapi/naver-ai-overview",
+                          "text": "8년 연속 미쉐린 가이드 등재, 차돌탕, 양지탕 등 설렁탕 전문점",
+                          "q": "places-dining--seoul-mapo"
+                        }
+                      ]
+                    }
+                  ],
+                  "live": true
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "없는 동네",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": "없는 동네입니다"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Board": {
+        "type": "object",
+        "required": [
+          "week",
+          "shops",
+          "live"
+        ],
+        "properties": {
+          "week": {
+            "type": "string",
+            "format": "date",
+            "description": "측정한 주의 일요일"
+          },
+          "shops": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Shop"
+            },
+            "description": "땅값이 싼 집부터"
+          },
+          "live": {
+            "type": "boolean",
+            "description": "가장 최근 측정으로 만든 판인지 GenRank.com API에서 확인했으면 `true`, 저장해 둔 판이면 `false`"
+          }
+        }
+      },
+      "Shop": {
+        "type": "object",
+        "required": [
+          "slug",
+          "name",
+          "sign",
+          "kind",
+          "ais",
+          "times",
+          "price",
+          "tier",
+          "fresh",
+          "quotes"
+        ],
+        "properties": {
+          "slug": {
+            "type": "string",
+            "description": "GenRank.com 항목 주소. `https://www.genrank.com/ko-kr/e/{slug}`에서 원문을 볼 수 있습니다."
+          },
+          "name": {
+            "type": "string",
+            "description": "AI가 부른 이름"
+          },
+          "sign": {
+            "type": "string",
+            "description": "간판에 적는 짧은 이름"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "식당",
+              "한식",
+              "양식",
+              "중식",
+              "일식",
+              "카페"
+            ],
+            "description": "가장 많이 불린 질문의 갈래"
+          },
+          "ais": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "uniqueItems": true,
+            "description": "최근 4주 안에 이 집을 부른 AI"
+          },
+          "times": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "최근 4주 동안 불린 횟수"
+          },
+          "price": {
+            "type": "integer",
+            "minimum": 21000,
+            "multipleOf": 1000,
+            "description": "땅값(원). 부른 AI 수 × 20,000 + 불린 횟수 × 1,000"
+          },
+          "tier": {
+            "type": "integer",
+            "enum": [
+              0,
+              1,
+              2,
+              3
+            ],
+            "description": "골목. 0 노랑, 1 초록, 2 파랑, 3 빨강 순으로 비쌉니다."
+          },
+          "fresh": {
+            "type": "boolean",
+            "description": "이번 주에 처음 이름이 나온 집"
+          },
+          "quotes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Quote"
+            },
+            "maxItems": 3,
+            "description": "AI가 답변에서 이 집을 소개한 문장"
+          }
+        }
+      },
+      "Quote": {
+        "type": "object",
+        "required": [
+          "ai",
+          "text",
+          "q"
+        ],
+        "properties": {
+          "ai": {
+            "type": "string",
+            "description": "말한 AI"
+          },
+          "text": {
+            "type": "string",
+            "description": "답변에서 그대로 옮긴 문장"
+          },
+          "q": {
+            "type": "string",
+            "description": "GenRank.com 질문 주소. `https://www.genrank.com/ko-kr/q/{q}`에서 답변 전체를 볼 수 있습니다."
+          }
+        }
+      },
+      "Error": {
+        "type": "object",
+        "required": [
+          "error"
+        ],
+        "properties": {
+          "error": {
+            "type": "string",
+            "description": "까닭"
+          }
+        }
+      }
+    }
+  }
+}

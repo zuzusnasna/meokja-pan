@@ -6,7 +6,7 @@
   "license": "MIT",
   "type": "module",
   "engines": {
-    "node": ">=20.9"
+    "node": ">=22.18"
   },
   "scripts": {
     "dev": "next dev",
@@ -16,7 +16,7 @@
     "test": "vitest run",
     "e2e": "playwright test",
     "snapshot": "node scripts/snapshot.ts",
-    "format": "prettier --write \"{app,components,lib,scripts,tests}/**/*.{ts,tsx,css}\""
+    "format": "prettier --write \"{app,components,lib,scripts,tests,types}/**/*.{ts,tsx,css}\""
   },
   "dependencies": {
     "@fontsource/do-hyeon": "^6.0.0",
@@ -27,6 +27,7 @@
     "next": "^16.5.3",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
+    "swagger-ui-dist": "^5.36.0",
     "uqr": "^0.1.3"
   },
   "devDependencies": {
@@ -34,10 +35,14 @@
     "@types/node": "^26.6.12",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
+    "ajv": "^8.21.0",
     "axe-core": "^4.14.1",
     "prettier": "^3.10.2",
     "typescript": "^7.1.2",
     "vitest": "^5.1.2"
+  },
+  "scarfSettings": {
+    "enabled": false
   },
   "prettier": {
     "semi": false,

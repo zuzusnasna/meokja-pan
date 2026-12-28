@@ -107,4 +107,9 @@ writeFileSync(FILE, packed)
 const { places, same, apart } = spreadOf(Object.values(archive.firsts).map((f) => f.bap))
 console.log(`맨 먼저 부른 밥집이 모두 같은 동네 ${same}곳, 모두 다른 동네 ${apart}곳 (${places}곳 중)`)
 
+// API 명세에 적힌 동네 목록도 새 판에 맞춘다.
+const SPEC = 'public/openapi.json'
+const spec = JSON.parse(readFileSync(SPEC, 'utf8'))
+spec.paths['/api/board/{region}'].get.parameters[0].schema.enum = archive.regions.map((r) => r.slug)
+writeFileSync(SPEC, `${JSON.stringify(spec, null, 2)}\n`)
 console.log(`${week} 주 · 동네 ${archive.regions.length}곳 · ${(packed.length / 1024).toFixed(0)}KB`)

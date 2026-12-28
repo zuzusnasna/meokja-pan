@@ -1,0 +1,153 @@
+.wait {
+  padding: 0 20px;
+  font-size: 16px;
+}
+
+/* Swagger UI의 색, 글꼴, 간격을 이 사이트에 맞춘다. 하나뿐인 서버와 묶음 이름, 비어 있는 Links 칸은 숨긴다 */
+.box :global(.swagger-ui),
+.box :global(.swagger-ui) :global(:is(.info .title, .info p, .info li, .info table, .opblock-summary-description, .btn, select, label, th, td, h4, h5)) {
+  color: var(--ink);
+  font-family: var(--body);
+}
+
+.box
+  :global(.swagger-ui)
+  :global(:is(.scheme-container, .opblock-tag, .try-out, .response-col_links, .response-control-media-type__accept-message, .info__license)) {
+  display: none;
+}
+
+.box :global(.swagger-ui) :global(.info) {
+  margin: 0 0 20px;
+}
+
+.box :global(.swagger-ui) :global(.info .title small) {
+  top: -8px;
+  padding: 3px 8px;
+  background: var(--ink);
+  border-radius: 0;
+}
+
+.box :global(.swagger-ui) :global(.info .title small + small) {
+  background: var(--green);
+}
+
+.box :global(.swagger-ui) :global(:is(.info a, .info .title a, .info__extdocs a)) {
+  color: #245a96;
+  font-size: 16px;
+}
+
+.box :global(.swagger-ui) :global(:is(.info p, .info li, .info table td, .opblock-description-wrapper p, .parameters-col_description p, .renderedMarkdown p)) {
+  color: var(--ink);
+  font-size: 16px;
+  line-height: 1.65;
+}
+
+.box :global(.swagger-ui) :global(:is(.info code, .markdown code, .renderedMarkdown code)) {
+  color: var(--red-dark);
+  background: var(--paper-light);
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+.box :global(.swagger-ui) :global(.opblock.opblock-get) {
+  background: #f4f7fb;
+  border-color: var(--blue);
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.box :global(.swagger-ui) :global(:is(.opblock.opblock-get .opblock-summary-method, .btn.execute)) {
+  color: #fff;
+  background: var(--blue);
+  border-color: var(--blue);
+  border-radius: 0;
+}
+
+.box :global(.swagger-ui) :global(.opblock .tab-header .tab-item.active h4 span::after) {
+  background: var(--blue);
+}
+
+.box :global(.swagger-ui) :global(:is(select, .btn)) {
+  min-height: 44px;
+  font-size: 16px;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.box
+  :global(.swagger-ui)
+  :global(
+    :is(
+      .parameter__type,
+      .parameter__in,
+      .response-col_status,
+      .tab li,
+      .prop-type,
+      .prop-format,
+      table thead tr :is(td, th),
+      .response-control-media-type__title,
+      .opblock-summary-description,
+      .model,
+      .request-url pre
+    )
+  ) {
+  font-size: 14px;
+}
+
+.box :global(.swagger-ui) :global(.parameters-col_name) {
+  min-width: 112px;
+  overflow-wrap: normal;
+}
+
+.box :global(.swagger-ui) :global(.parameter__name.required)::after {
+  top: 0;
+  color: #a8281a;
+  font-size: 13px;
+}
+
+.box :global(.swagger-ui) :global(.headers :is(th, td)) {
+  padding-right: 10px;
+  overflow-wrap: normal;
+}
+
+.box :global(.swagger-ui) :global(.parameter__in) {
+  color: var(--ink-soft);
+}
+
+/* 검은 바탕에서 읽히지 않던 숫자 색 */
+.box :global(.swagger-ui) :global(.microlight span[style*='211, 99, 99']) {
+  color: #ffa294 !important;
+}
+
+.box :global(.swagger-ui) :global(.highlight-code > .microlight) {
+  max-height: none;
+  font-size: 13px;
+}
+
+@media (max-width: 640px) {
+  .box :global(.swagger-ui) :global(.wrapper) {
+    padding: 0 14px;
+  }
+
+  .box :global(.swagger-ui) :global(:is(.opblock .opblock-section-header, .table-container, .responses-inner, .execute-wrapper, .opblock-description-wrapper)) {
+    padding-inline: 10px;
+  }
+
+  /* 응답은 코드 아래로 내려 폭을 다 쓴다 */
+  .box :global(.swagger-ui) :global(.responses-table > tbody > .response) {
+    display: grid;
+  }
+
+  .box :global(.swagger-ui) :global(.responses-table > thead) {
+    display: none;
+  }
+
+  .box :global(.swagger-ui) :global(.response-col_status) {
+    padding-bottom: 0;
+    font-weight: 600;
+  }
+
+  .box :global(.swagger-ui) :global(.responses-table .response-col_description) {
+    width: 100%;
+  }
+}

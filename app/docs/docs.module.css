@@ -1,0 +1,27 @@
+.page {
+  background: var(--trim) 50% 0 / 36px 22px repeat-x;
+}
+
+.top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 34px 14px 12px;
+}
+
+.top > a:last-child {
+  color: var(--cream);
+  font: 400 18px/44px var(--jua);
+}
+
+.paper {
+  max-width: 1040px;
+  min-height: 60vh;
+  margin: 0 auto 40px;
+  padding: 26px clamp(0px, 2vw, 20px) 30px;
+  background: #fff;
+  border: 3px solid var(--ink);
+  box-shadow: 8px 10px 0 rgb(10 28 21 / 0.45);
+}

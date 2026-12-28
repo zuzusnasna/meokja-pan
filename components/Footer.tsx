@@ -13,6 +13,7 @@ export function Footer({ week, region, menu = 'bap' }: { week: string; region?: 
         <Link href="/news">이번 주 소식</Link>
         <Link href="/rules">규칙과 땅값</Link>
         {region && <Link href={printPath(region, menu)}>종이로 뽑기</Link>}
+        <Link href="/docs">API 명세</Link>
         <a href={REPO} target="_blank" rel="noreferrer">
           소스 코드
         </a>

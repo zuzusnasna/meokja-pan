@@ -3,7 +3,7 @@ import { createRequire } from 'node:module'
 import { expect, test } from '@playwright/test'
 
 const AXE = readFileSync(createRequire(import.meta.url).resolve('axe-core/axe.min.js'), 'utf8')
-const PAGES = ['/', '/seoul-mapo/coffee', '/news', '/rules', '/seoul-mapo/print', '/nowhere']
+const PAGES = ['/', '/seoul-mapo/coffee', '/news', '/rules', '/docs', '/seoul-mapo/print', '/nowhere']
 
 interface Found {
   id: string
@@ -64,6 +64,17 @@ test('인쇄판은 다섯 장이고 판 번호를 따라간다', async ({ page }
   await expect(page.locator('[data-sheet]')).toHaveCount(5)
   await page.goto('/seoul-mapo/print?deal=2')
   await expect.poll(() => page.locator('[data-sheet]').first().innerText()).not.toBe(first)
+})
+
+test('API 명세 쪽에서 동네를 골라 바로 불러 본다', async ({ page }) => {
+  await page.goto('/docs')
+  await page.locator('tr[data-param-name="region"] select').selectOption('busan')
+  await page.locator('tr[data-param-name="menu"] select').selectOption('coffee')
+  await page.getByRole('button', { name: 'Execute' }).click()
+  await expect(page.locator('.request-url')).toContainText('/api/board/busan?menu=coffee')
+  const answer = page.locator('.live-responses-table')
+  await expect(answer).toContainText('200')
+  await expect(answer).toContainText('"shops"')
 })
 
 test('공유 그림이 실제로 열린다', async ({ page, request }) => {
