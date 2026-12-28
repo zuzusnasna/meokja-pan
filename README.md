@@ -4,7 +4,7 @@
 
 **바로 하기: [meokja-pan.vercel.app](https://meokja-pan.vercel.app)** · [시연 영상](https://youtu.be/lrW1Z3COzRs)
 
-![마포 판에서 민수가 주사위를 굴려 아홉 칸 앞의 을밀대에 서고, 제미나이가 한 소개 문장을 읽은 뒤 4만 4천원에 사는 화면](docs/images/play.webp)
+![휴대폰으로 연 마포 판. "몇이서 먹나요?"에서 둘을 고르고 "주사위 굴리기"를 누르자 6과 2가 나와 여덟 칸 앞 을밀대에 서고, 제미나이가 한 소개 문장을 읽은 뒤 4만 4천원에 산다](docs/images/play.webp)
 
 저녁에 모였는데 "뭐 먹지?"에 "아무거나"만 되풀이될 때 꺼내는 게임입니다. 5분쯤 두면 누가 밥을 살지와 어디로 갈지가 함께 정해지고, 꼴찌가 지장을 찍은 각서가 남습니다. 설치도 로그인도 없이 브라우저에서 바로 합니다.
 
@@ -54,9 +54,18 @@ AI의 추천은 한 번 물어서는 알 수 없고, 다시 물으면 대개 바
 | 가게를 소개한 문장 | 한마디 카드와 땅문서 |
 | 어느 AI가 어느 집을 불렀나 | 빈자리에 앉은 AI는 자기가 부른 집에만 돈을 겁니다 |
 | 네 주 동안 맨 먼저 댄 집 | 놀이판 아래의 "네 번 물었더니" 표 |
+| "마포 맛집 추천해 줘"에 AI마다 한 답 | [질문마다 따로 있는 쪽](https://meokja-pan.vercel.app/seoul-mapo/ask). AI 여섯 곳이 맨 먼저 댄 집, 네 주 동안 부른 집, 한 말을 나란히 놓습니다 |
 | 가게마다 AI별로 불린 횟수 | [가게마다 따로 있는 쪽](https://meokja-pan.vercel.app/seoul-mapo/%EB%A7%88%ED%8F%AC%EC%98%A5)의 바를 정(正) 자 표 |
 
-동네 75곳의 밥판과 커피판, 그 판에 오르는 가게 약 2,700곳에 저마다 주소가 있습니다. 가게와 소개 문장 옆에는 GenRank.com 원문으로 가는 링크가 있고, 화면마다 `출처: GenRank.com`과 측정한 주를 적습니다.
+**동네, 질문, 가게마다 주소가 있습니다.** 저마다 제목, 설명, 공유 그림이 다르고 모두 [사이트맵](https://meokja-pan.vercel.app/sitemap.xml)에 있습니다.
+
+| 무엇의 주소 | 보기 | 수 |
+|---|---|---|
+| 동네와 차림 | [마포 밥판](https://meokja-pan.vercel.app/seoul-mapo), [부산 커피판](https://meokja-pan.vercel.app/busan/coffee) | 150 |
+| 질문 | [마포 맛집 추천해 줘](https://meokja-pan.vercel.app/seoul-mapo/ask), [부산 카페 추천해 줘](https://meokja-pan.vercel.app/busan/coffee/ask) | 150 |
+| 가게 | [마포옥](https://meokja-pan.vercel.app/seoul-mapo/%EB%A7%88%ED%8F%AC%EC%98%A5) | 약 2,700 |
+
+가게와 소개 문장 옆에는 GenRank.com 원문으로 가는 링크가 있고, 화면마다 `출처: GenRank.com`과 측정한 주를 적습니다.
 
 ## 쓰는 GenRank.com API
 

@@ -63,11 +63,11 @@ GenRank.com이 답하지 않아도 게임은 멈추지 않습니다. 첫 화면�
 | 폴더 | 하는 일 |
 |---|---|
 | `lib/genrank` | GenRank.com API 호출. 시간 제한, 다시 부르기, 한도 |
-| `lib/board` | 답변에서 가게를 모아 같은 집을 합치고, 땅값을 매기고, 소개 문장을 고릅니다. 네 주를 견주는 `repeats.ts`도 여기 있습니다 |
+| `lib/board` | 답변에서 가게를 모아 같은 집을 합치고, 땅값을 매기고, 소개 문장을 고릅니다. 네 주를 견주는 `repeats.ts`, 질문 하나에 AI마다 한 답을 모으는 `answers.ts`도 여기 있습니다 |
 | `lib/game` | 규칙과 AI 상대. 화면과 떨어진 순수 함수입니다. 오늘의 판은 동네와 날짜로 정한 씨앗으로 깝니다(`table.ts`) |
 | `lib/server` | 새 판과 저장해 둔 판을 고르는 곳, 신문 기사, 쪽마다의 제목과 설명, 공유 그림 |
 | `lib` | 팻말 문구(`notice.ts`), 발도장(`visits.ts`), 기록장(`ledger.ts`), 동네 찾기(`find.ts`) |
-| `components`, `app` | 화면. 판, 말, 주사위는 그림 파일 없이 코드로 그립니다. 가게 쪽은 `app/[region]/[shop]`입니다 |
+| `components`, `app` | 화면. 판, 말, 주사위는 그림 파일 없이 코드로 그립니다. 가게 쪽은 `app/[region]/[shop]`, 질문 쪽은 `app/[region]/ask`입니다 |
 | `scripts` | 매주 판 만들기(`snapshot.ts`), 규칙 균형 재기(`simulate.ts`) |
 
 ## 검사
