@@ -26,13 +26,18 @@ async function load(): Promise<{ regions: ApiRegion[]; results: ApiResult[] }> {
   }
   const { data: runs } = await call<{ runs: ApiRun[] }>('/runs?scope=regional&weeks=1', patient)
   if (!runs.runs.some((r) => r.status === 'completed')) throw new Error('이번 주 측정이 아직 끝나지 않았습니다')
-  const { data } = await call<{ regions: ApiRegion[] }>('/regions', patient)
+  const { data, remaining: today } = await call<{ regions: ApiRegion[] }>('/regions', patient)
   const slugs = data.regions.flatMap((r) =>
     questionsFor(
       r.slug,
       r.leaves.filter((l) => l.published).map((l) => l.key),
     ),
   )
+  // 여러 질문을 한 번에 불러도 한도는 질문 수만큼 준다. 모자라면 시작하지 않는다.
+  if (today !== null && today < slugs.length) {
+    console.log(`::warning::오늘 남은 호출이 ${today}건이라 질문 ${slugs.length}개를 받을 수 없습니다. 저장해 둔 판을 그대로 둡니다`)
+    process.exit(0)
+  }
   const results: ApiResult[] = []
   for (let i = 0; i < slugs.length; i += 20) {
     const { data: page, remaining } = await call<{ results: ApiResult[] }>(`/questions/results?slugs=${slugs.slice(i, i + 20).join(',')}`, patient)

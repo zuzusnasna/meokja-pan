@@ -206,7 +206,7 @@ export function Table({ headline, region, regions, menu, week: firstWeek, shops:
             <span data-state={pool.state}>
               {pool.state === 'checking' && ' · 새 측정이 나왔는지 확인하는 중'}
               {pool.state === 'live' && ' · 가장 최근 측정입니다'}
-              {pool.state === 'saved' && ' · 지금은 GenRank.com에 닿지 않아 저장해 둔 판입니다'}
+              {pool.state === 'saved' && ' · 지금은 GenRank.com에서 확인하지 못해 저장해 둔 판입니다'}
             </span>
             <br />
             땅값은 게임용 값입니다. 맛이나 품질 순위가 아닙니다.

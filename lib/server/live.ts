@@ -7,7 +7,7 @@ import { placesOf } from '../regions.ts'
 export interface Pools {
   week: string
   pools: Record<Menu, Shop[]>
-  /** true면 GenRank.com API에서 방금 확인한 판, false면 저장해 둔 판 */
+  /** 가장 최근 측정으로 만든 판인지 GenRank.com API에서 확인했으면 true */
   live: boolean
 }
 
@@ -19,7 +19,7 @@ export interface Parts {
   now: () => number
 }
 
-/** 오늘 남은 호출이 이보다 적으면 새 판을 만들지 않는다. 한 동네에 많아야 6건을 쓴다. */
+/** 오늘 남은 호출이 이보다 적으면 새 판을 만들지 않는다. 질문 하나가 한 건이고, 한 동네에 많아야 6건을 쓴다. */
 export const FLOOR = 24
 const HOUR = 3600
 
@@ -32,6 +32,8 @@ const midnightKst = (now: number) => (Math.floor((now + 9 * HOUR * 1000) / 86_40
  */
 export function createBoards({ archive, call, cached, now }: Parts) {
   let restUntil = 0
+  /** 마지막으로 확인한 가장 최근 측정 */
+  let seen = { week: '', at: 0 }
 
   const guarded = async <T>(path: string): Promise<T> => {
     const { data, remaining } = await call<T>(path)
@@ -39,8 +41,8 @@ export function createBoards({ archive, call, cached, now }: Parts) {
     return data
   }
 
-  const latestWeek = () =>
-    cached('week', 3 * HOUR, async () => {
+  const latestWeek = async () => {
+    const week = await cached('week', 3 * HOUR, async () => {
       const { runs } = await guarded<{ runs: ApiRun[] }>('/runs?scope=regional&weeks=1')
       const week = runs
         .filter((r) => r.status === 'completed')
@@ -50,6 +52,9 @@ export function createBoards({ archive, call, cached, now }: Parts) {
       if (!week) throw new GenRankError('끝난 측정이 없습니다')
       return week
     })
+    seen = { week, at: now() }
+    return week
+  }
 
   const fresh = (slug: string, week: string) =>
     cached(`board:${slug}:${week}`, 8 * 24 * HOUR, async () => {
@@ -61,7 +66,12 @@ export function createBoards({ archive, call, cached, now }: Parts) {
       return { week: results[0]!.week_start, pools }
     })
 
-  const savedOf = (slug: string): Pools => ({ week: archive.week, pools: archive.pools[slug]!, live: false })
+  /** 저장해 둔 판도 가장 최근 측정으로 만든 것이라면 그렇다고 알린다. */
+  const savedOf = (slug: string): Pools => ({
+    week: archive.week,
+    pools: archive.pools[slug]!,
+    live: seen.week === archive.week && now() - seen.at < 6 * HOUR * 1000,
+  })
 
   return {
     saved: (slug: string) => (archive.pools[slug] ? savedOf(slug) : null),

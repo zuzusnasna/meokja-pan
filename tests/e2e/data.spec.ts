@@ -9,14 +9,14 @@ const canStart = async (page: Page) => {
 test('GenRank.com에 닿지 않아도 저장해 둔 판으로 논다', async ({ page }) => {
   await page.route(API, (r) => r.abort())
   await page.goto('/')
-  await expect(page.getByText('지금은 GenRank.com에 닿지 않아 저장해 둔 판입니다')).toBeVisible()
+  await expect(page.getByText('지금은 GenRank.com에서 확인하지 못해 저장해 둔 판입니다')).toBeVisible()
   await canStart(page)
 })
 
 test('서버가 오류를 돌려줘도 저장해 둔 판으로 논다', async ({ page }) => {
   await page.route(API, (r) => r.fulfill({ status: 500, body: 'x' }))
   await page.goto('/busan')
-  await expect(page.getByText('지금은 GenRank.com에 닿지 않아 저장해 둔 판입니다')).toBeVisible()
+  await expect(page.getByText('지금은 GenRank.com에서 확인하지 못해 저장해 둔 판입니다')).toBeVisible()
   await canStart(page)
 })
 

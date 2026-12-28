@@ -104,6 +104,14 @@ describe('createBoards: 살아 있는 판과 대비용 판', () => {
     expect(spy).toHaveBeenCalledTimes(1)
   })
 
+  it('한도가 모자라도 저장해 둔 판이 가장 최근 측정이면 그렇게 알린다', async () => {
+    const { boards, spy } = setup(async (p) => (p.startsWith('/runs') ? { ...runs('2026-12-27'), remaining: FLOOR - 1 } : live(p)))
+    expect(await boards.get('seoul-mapo')).toEqual({ week: '2026-12-27', pools: saved, live: true })
+    expect(spy).toHaveBeenCalledTimes(1)
+    now += 7 * 3600_000
+    expect((await boards.get('seoul-mapo'))!.live, '확인한 지 오래되면 다시 모른다고 한다').toBe(false)
+  })
+
   it('답이 비어 판을 깔 수 없으면 저장해 둔 판을 쓴다', async () => {
     const { boards } = setup(async (p) => (p.startsWith('/runs') ? runs('2027-01-03') : ok({ results: [] })))
     expect(await boards.get('seoul-mapo')).toMatchObject({ week: '2026-12-27', live: false })

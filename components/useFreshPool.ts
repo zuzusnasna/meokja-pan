@@ -6,7 +6,7 @@ import type { Menu, Shop } from '@/lib/board/pool'
 export interface PoolReply {
   week: string
   shops: Shop[]
-  /** GenRank.com API에서 확인한 판이면 true, 저장해 둔 판이면 false */
+  /** 가장 최근 측정으로 만든 판인지 GenRank.com API에서 확인했으면 true */
   live: boolean
 }
 
