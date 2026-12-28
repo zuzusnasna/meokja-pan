@@ -45,7 +45,7 @@ export function hash(text: string): number {
 
 const tenThousand = (n: number) => Math.round(n / 10_000) * 10_000
 
-/** 등급마다 세 집을 뽑아 네 변에 놓는다. 비싼 동네는 판돈도 크다. */
+/** 등급마다 세 집을 뽑아 네 변에 놓는다. 판돈은 이 판 땅값 평균의 두 배, 월급은 판돈의 5분의 1이다. */
 export function deal(pool: Shop[], seed: number): Board {
   if (pool.length < 12) throw new Error(`판을 깔기에 가게가 모자랍니다: ${pool.length}곳`)
   const next = rng(seed)
@@ -55,6 +55,6 @@ export function deal(pool: Shop[], seed: number): Board {
     while (picked.length < 3 && rest.length > 0) picked.push(rest.splice(Math.floor(next() * rest.length), 1)[0]!)
     return picked.sort((a, b) => a.price - b.price || (a.slug < b.slug ? -1 : 1))
   })
-  const cash = tenThousand((shops.reduce((sum, s) => sum + s.price, 0) / shops.length) * 3)
-  return { shops, cash, salary: Math.max(10_000, tenThousand(cash / 4)) }
+  const cash = tenThousand((shops.reduce((sum, s) => sum + s.price, 0) / shops.length) * 2)
+  return { shops, cash, salary: Math.max(10_000, tenThousand(cash / 5)) }
 }

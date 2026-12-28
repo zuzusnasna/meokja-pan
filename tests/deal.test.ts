@@ -34,11 +34,11 @@ describe('deal: 판 깔기', () => {
     const signs = (seed: number) => deal(pool, seed).shops.map((s) => s.sign).join()
     expect(new Set([1, 2, 3, 4, 5].map(signs)).size).toBeGreaterThan(3)
   })
-  it('판돈은 땅값 평균의 세 배, 월급은 판돈의 4분의 1이며 만원 단위다', () => {
+  it('판돈은 땅값 평균의 두 배, 월급은 판돈의 5분의 1이며 만원 단위다', () => {
     const b = deal(pool, 3)
     const mean = b.shops.reduce((a, s) => a + s.price, 0) / 12
-    expect(b.cash).toBe(Math.round((mean * 3) / 10_000) * 10_000)
-    expect(b.salary).toBe(Math.round(b.cash / 4 / 10_000) * 10_000)
+    expect(b.cash).toBe(Math.round((mean * 2) / 10_000) * 10_000)
+    expect(b.salary).toBe(Math.round(b.cash / 5 / 10_000) * 10_000)
   })
   it('후보가 열둘보다 적으면 깔지 않는다', () => expect(() => deal(pool.slice(0, 11), 1)).toThrow())
 })
