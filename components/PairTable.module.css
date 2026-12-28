@@ -1,0 +1,56 @@
+.table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 3px;
+  table-layout: fixed;
+}
+
+.table caption {
+  padding-bottom: 6px;
+  font: 600 14px/1.4 var(--body);
+  text-align: left;
+}
+
+.table th {
+  font: 400 13px/1.1 var(--jua);
+  letter-spacing: -0.05em;
+}
+
+.table th svg {
+  display: block;
+  width: 40px;
+  height: 40px;
+  margin: 0 auto 1px;
+}
+
+.table tbody td {
+  height: 58px;
+  border: 1.5px solid #cdb684;
+  font: 400 19px/1 var(--jua);
+  text-align: center;
+}
+
+.table .kin {
+  border: 3px solid var(--ink);
+}
+
+.table .empty {
+  background: none;
+  border: 0;
+}
+
+.note {
+  margin-top: 6px;
+  color: var(--ink-soft);
+  font-size: 13.5px;
+}
+
+@media (min-width: 860px) {
+  .table th {
+    font-size: 15px;
+  }
+
+  .table tbody td {
+    font-size: 22px;
+  }
+}

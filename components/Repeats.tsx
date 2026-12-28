@@ -2,14 +2,15 @@ import Link from 'next/link'
 import { faceOf } from '@/lib/ais'
 import { ASKED, type First } from '@/lib/board/firsts'
 import { leafOf, type Menu } from '@/lib/board/pool'
+import { pairsOf, type Pair } from '@/lib/board/pairs'
 import { rowsOf, type Asked, type Echo } from '@/lib/board/repeats'
 import { dayText } from '@/lib/day'
-import { josa, native, percent } from '@/lib/format'
+import { josa, native } from '@/lib/format'
 import { askPath, questionPage, shopPage } from '@/lib/links'
 import type { Region } from '@/lib/regions'
 import { Figure } from './Figure'
+import { Kin } from './Kin'
 import styles from './Repeats.module.css'
-import { Marks } from './Tally'
 
 interface Props {
   region: Region
@@ -18,21 +19,23 @@ interface Props {
   weeks: Asked[]
   echo: Echo
   models: string[]
-  /** 모든 동네를 합친 결과 */
-  all: { places: number; always: number; asks: number }
+  /** 모든 동네를 합쳐, 같은 회사의 두 AI가 얼마나 같은 집을 댔는지. 같은 답이 적은 짝부터다 */
+  kin: Pair[]
 }
 
 const short = (week: string) => week.split('-').slice(1).map(Number).join('/')
 
 /** 되풀이해 물은 결과. AI의 추천도 물을 때마다 바뀐다는 것이 주사위로 정하는 까닭이다. */
-export function Repeats({ region, menu, weeks, echo, models, all }: Props) {
+export function Repeats({ region, menu, weeks, echo, models, kin }: Props) {
   const rows = rowsOf(weeks, models)
   if (rows.length < 2) return null
   const what = menu === 'bap' ? '맛집' : '카페'
   const question = region.questions.find((q) => leafOf(q) === ASKED[menu])
   const times = weeks.length
   const loyal = rows.filter((r) => r.answers === times && r.kinds === 1).length
-  const best = echo.top[0]
+  const [apart] = kin
+  // 이 동네에서는 어땠는지, 옆의 표에서 바로 견주어 볼 수 있다
+  const here = apart && pairsOf([weeks], [apart.a, apart.b])[0]
   return (
     <section className={styles.band} aria-labelledby="repeats">
       <div className={styles.inner}>
@@ -56,31 +59,33 @@ export function Repeats({ region, menu, weeks, echo, models, all }: Props) {
           </div>
 
           <div className={styles.count}>
-            <h3>
-              {echo.asks}번 물어 나온 {what} {echo.total}곳, <span>{echo.once}곳은 한 번 나오고 끝</span>
-            </h3>
-            <Waffle total={echo.total} once={echo.once} />
-            <p className={styles.legend}>
-              <i className={styles.many} /> 두 번 이상 나온 집 <i className={styles.once} /> 한 번만 나온 집 {percent(echo.once, echo.total)}
-            </p>
-            {best && (
-              <p>
-                가장 많이 나온{' '}
-                <a href={shopPage(best.slug)} target="_blank" rel="noreferrer">
-                  {best.sign}
-                </a>
-                도 {echo.asks}번 가운데 {best.times}번입니다. <Marks n={best.times} className={styles.marks} />
-              </p>
+            {apart && here && (
+              <>
+                <h3>
+                  {faceOf(apart.a).maker}의 두 AI가 같은 {josa(what, '을/를')} 먼저 댄 건{' '}
+                  <span>
+                    {apart.asked}번 가운데 {apart.same}번
+                  </span>
+                </h3>
+                <p>전국 동네에서 같은 주에 같은 말로 물은 답입니다. 네모 하나가 한 번이고, 같은 집을 댄 때만 붉습니다.</p>
+                {kin.map((pair) => (
+                  <Kin key={pair.a + pair.b} pair={pair} />
+                ))}
+                {here.asked > 0 && (
+                  <p className={styles.here}>
+                    {region.nick}에서는{' '}
+                    {here.same === 0 ? `${native(here.asked)} 번 모두 달랐습니다.` : `${native(here.asked)} 번 가운데 ${native(here.same)} 번 같았습니다.`}{' '}
+                    <Link href="/news">AI를 둘씩 모두 견준 결과</Link>
+                  </p>
+                )}
+              </>
             )}
-            <p>
-              {all.always === 0
-                ? `동네 ${all.places}곳을 다 뒤져도 ${all.asks}번 내내 나온 집은 한 곳도 없었습니다. `
-                : `동네 ${all.places}곳에서 ${all.asks}번 내내 나온 집은 ${all.always}곳뿐이었습니다. `}
-              <Link href="/news">전국 결과 보기</Link>
-            </p>
           </div>
         </div>
-        <p className={styles.so}>AI도 물을 때마다 말이 바뀌니, 오늘은 주사위로 정합시다.</p>
+        <p className={styles.echo}>
+          AI {native(models.length)} 곳에 {echo.asks}번 물어 나온 {region.nick} {what} {echo.total}곳 가운데 {echo.once}곳은 한 번 나오고 끝이었습니다.
+        </p>
+        <p className={styles.so}>AI마다, 물을 때마다 말이 바뀌니 오늘은 주사위로 정합시다.</p>
       </div>
     </section>
   )
@@ -134,24 +139,3 @@ const Pick = ({ first }: { first: First }) => (
     {first.sign}
   </a>
 )
-
-const COLUMNS = 30
-const PITCH = 12
-
-/** 네모 하나가 가게 한 곳이다. */
-function Waffle({ total, once }: { total: number; once: number }) {
-  const box = (i: number) => `M${(i % COLUMNS) * PITCH + 1.5} ${Math.floor(i / COLUMNS) * PITCH + 1.5}h8v8h-8z`
-  const path = (from: number, to: number) => Array.from({ length: to - from }, (_, i) => box(from + i)).join('')
-  const rows = Math.ceil(total / COLUMNS)
-  return (
-    <svg
-      viewBox={`0 0 ${COLUMNS * PITCH - 1} ${rows * PITCH - 1}`}
-      className={styles.waffle}
-      role="img"
-      aria-label={`${total}곳 가운데 ${once}곳은 한 번만 나왔다`}
-    >
-      <path d={path(0, total - once)} className={styles.many} />
-      <path d={path(total - once, total)} className={styles.once} />
-    </svg>
-  )
-}

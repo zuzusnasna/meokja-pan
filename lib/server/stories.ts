@@ -2,6 +2,7 @@ import { faceOf } from '../ais.ts'
 import type { Archive } from '../board/archive.ts'
 import { spreadOf } from '../board/firsts.ts'
 import type { Tally } from '../board/news.ts'
+import { kinOf, metOf, pairsOf } from '../board/pairs.ts'
 import type { Menu, Shop } from '../board/pool.ts'
 import { echoAll, swayOf } from '../board/repeats.ts'
 
@@ -24,12 +25,16 @@ function onePerRegion(list: Listed[], n: number): Listed[] {
 }
 
 /** 측정한 데이터에서 이번 주 신문에 실을 이야기를 고른다. */
-export function storiesOf(archive: Archive) {
+export function storiesOf(archive: Archive, order = Object.keys(archive.models)) {
+  const { regions } = archive
   const bap = every(archive, 'bap').sort(dear)
   const coffee = every(archive, 'coffee').sort(dear)
   const models = Object.keys(archive.models).length
   const { tally, before, moves } = archive.news
-  const weeks = Object.values(archive.weeks).map((w) => w.bap)
+  const asked = Object.fromEntries(regions.map(({ slug }) => [slug, archive.weeks[slug]!.bap]))
+  const weeks = Object.values(asked)
+  const pairs = pairsOf(weeks, order)
+  const kin = kinOf(pairs)
 
   const dearest = onePerRegion(bap, 6)
   // 세 AI가 저마다 알맹이 있는 말을 한 집이라야 견주어 읽는 맛이 있다.
@@ -41,6 +46,12 @@ export function storiesOf(archive: Archive) {
   return {
     models,
     tally,
+    /** AI를 둘씩 견주어 맨 먼저 댄 밥집이 얼마나 같았나 */
+    pairs,
+    /** 그 가운데 같은 회사의 두 AI. 같은 답이 적은 짝부터다 */
+    kin,
+    /** 가장 다른 짝이 그래도 같은 집을 댄 때 */
+    met: kin[0] ? metOf(asked, kin[0].a, kin[0].b) : [],
     /** 동네마다 AI들이 맨 먼저 부른 밥집이 얼마나 갈렸나 */
     spread: spreadOf(weeks.map((w) => w.at(-1)!.firsts)),
     /** 네 번 되풀이해 물었을 때 맨 먼저 부른 밥집이 얼마나 바뀌었나 */
