@@ -1,10 +1,12 @@
 import { describe, expect, it } from 'vitest'
 import sitemap from '@/app/sitemap'
 import { askPath, matchPath, shopPath } from '@/lib/links'
+import manifest from '@/app/manifest'
 import { matchOf } from '@/lib/game/match'
 import { archive, modelsInOrder, regions } from '@/lib/server/boards'
 import { askMeta, matchMeta, printMeta, regionMeta, shopMeta } from '@/lib/server/meta'
 import { askSchema, boardSchema, shopSchema, siteSchema } from '@/lib/server/schema'
+import { ABOUT, LINE } from '@/lib/site'
 
 const shops = regions.flatMap((region) =>
   (['bap', 'coffee'] as const).flatMap((menu) =>
@@ -46,6 +48,14 @@ describe('쪽마다 다른 제목과 설명', () => {
     // 한 가게가 밥집과 카페에 모두 오르면 주소가 하나다
     const byPath = new Map(metas.map((m) => [m.path, m.meta]))
     expect(new Set([...byPath.values()].map((m) => m.description)).size).toBe(byPath.size)
+  })
+
+  it('작품 소개에 누가 언제 펴는지와 무엇이 정해지는지가 있고, 앱 정보와 구조화 데이터도 같은 말을 쓴다', () => {
+    expect(ABOUT).toContain('회사 동기 셋이 “아무거나”만 세 번째 말할 때')
+    expect(ABOUT).toContain('갈 집과 쏠 사람')
+    expect(ABOUT).toContain('출처 GenRank.com')
+    expect(manifest().description).toBe(LINE)
+    expect(JSON.stringify(siteSchema())).toContain(ABOUT)
   })
 
   it('판마다 누가 쏠지 묻는 말과, 이번 주에 가장 많이 불린 집이 설명에 있다', () => {

@@ -92,7 +92,7 @@ test('내일 쏠 AI를 찍어 두면 다음 날 맞았는지 알려 주고 맞�
 
   await page.clock.setFixedTime(new Date('2027-01-06T09:00:00+09:00'))
   await page.goto('/seoul-mapo')
-  await expect(part(page).getByRole('heading', { level: 2 })).toBeVisible()
+  await expect(part(page).getByRole('article'), '오늘 판으로 바뀌었다').toContainText('2027년 1월 6일')
   const payer = await payerOf(page)
   await expect(week(page).getByText(payer === 'GPT' ? /맞혔습니다!/ : /빗나갔습니다/)).toBeVisible()
   await expect(page.getByRole('link', { name: new RegExp(`오늘은 ${payer}[이가] 쏩니다`) }), '맨 위에서도 알려 준다').toBeInViewport({ ratio: 1 })

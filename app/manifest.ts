@@ -1,10 +1,11 @@
 import type { MetadataRoute } from 'next'
+import { LINE } from '@/lib/site'
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
     name: '먹자판',
     short_name: '먹자판',
-    description: '동네 맛집 걸고 하는 밥값 내기 보드게임',
+    description: LINE,
     lang: 'ko',
     start_url: '/',
     display: 'standalone',

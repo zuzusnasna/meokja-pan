@@ -1,7 +1,7 @@
 import type { Menu, Shop } from '../board/pool.ts'
 import { askPath, boardPath, GENRANK, LEAGUE, matchPath, shopPage, shopPath } from '../links.ts'
 import type { Region } from '../regions.ts'
-import { REPO, SITE } from '../site.ts'
+import { ABOUT, REPO, SITE } from '../site.ts'
 import { archive } from './boards.ts'
 
 const at = (path: string) => new URL(path, SITE).href
@@ -14,7 +14,7 @@ export const siteSchema = () => ({
       '@type': 'WebApplication',
       name: '먹자판',
       url: at('/'),
-      description: '동네 맛집을 걸고 하는 밥값 내기 보드게임. AI 여섯 곳도 자기가 추천한 집에 돈을 걸고, 꼴찌가 밥값을 냅니다.',
+      description: ABOUT,
       applicationCategory: 'GameApplication',
       operatingSystem: 'Any',
       browserRequirements: 'JavaScript',
