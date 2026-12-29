@@ -1,0 +1,8 @@
+{
+  "tuna": { "box": false, "half": 0.95, "depth": 0.95, "corner": 0.95, "height": 0.88, "label": [0.1, 0.74] },
+  "peach": { "box": false, "half": 0.76, "depth": 0.76, "corner": 0.76, "height": 1.66, "label": [0.16, 1.48] },
+  "fish": { "box": false, "half": 0.7, "depth": 0.7, "corner": 0.7, "height": 1.56, "label": [0.16, 1.38] },
+  "ham": { "box": true, "half": 0.88, "depth": 0.6, "corner": 0.28, "height": 1.2, "label": [0.1, 1.04] },
+  "corn": { "box": false, "half": 0.79, "depth": 0.79, "corner": 0.79, "height": 1.42, "label": [0.15, 1.25] },
+  "snail": { "box": false, "half": 0.85, "depth": 0.85, "corner": 0.85, "height": 1.14, "label": [0.12, 0.98] }
+}
