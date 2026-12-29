@@ -110,8 +110,8 @@
 .deck {
   display: grid;
   place-content: center;
-  width: calc(var(--mm) * 48);
-  height: calc(var(--mm) * 42);
+  width: calc(var(--mm) * 62);
+  height: calc(var(--mm) * 40);
   margin: calc(var(--mm) * 9) auto 0;
   color: var(--ink-soft);
   border: calc(var(--mm) * 0.5) dashed #a98f5e;
@@ -254,48 +254,59 @@
   -webkit-line-clamp: 3;
 }
 
-/* 3. 한마디 카드와 각서 */
-.cards {
+/* 3. AI 주사위 */
+.dice {
   display: grid;
-  grid-template: repeat(3, calc(var(--mm) * 44)) / repeat(4, 1fr);
-  border: calc(var(--mm) * 0.25) dashed #9a8a6a;
-  border-width: calc(var(--mm) * 0.25) 0 0 calc(var(--mm) * 0.25);
+  grid-template: repeat(3, calc(var(--mm) * 82)) / repeat(2, calc(var(--mm) * 87));
+  justify-content: space-between;
+  align-content: space-between;
+  flex: 1;
+  padding: calc(var(--mm) * 3) 0;
 }
 
-.card {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-  padding: calc(var(--mm) * 2.4) calc(var(--mm) * 3);
-  background: #fff7e0;
-  border: dashed #9a8a6a;
-  border-width: 0 calc(var(--mm) * 0.25) calc(var(--mm) * 0.25) 0;
+.die {
+  position: relative;
+  margin: 0;
 }
 
-.card i {
-  height: calc(var(--mm) * 5);
-  color: var(--red);
-  font: 400 calc(var(--mm) * 12) / 0.95 var(--do);
+.die > svg {
+  width: 100%;
 }
 
-.card p {
-  display: -webkit-box;
-  overflow: hidden;
-  font: 400 calc(var(--mm) * 4.1) / 1.25 var(--yeon);
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 5;
+.die figcaption {
+  position: absolute;
+  top: calc(var(--mm) * 1);
+  right: 0;
+  display: grid;
+  grid-template-columns: calc(var(--mm) * 15) auto;
+  align-items: center;
+  width: calc(var(--mm) * 41);
 }
 
-.card b {
-  margin-top: auto;
-  color: var(--red);
-  font: 400 calc(var(--mm) * 4) / 1.15 var(--jua);
+.die figcaption svg {
+  grid-row: span 2;
+  width: calc(var(--mm) * 15);
+  height: calc(var(--mm) * 15);
 }
 
+.die b {
+  align-self: end;
+  font: 400 calc(var(--mm) * 4.8) / 1.1 var(--jua);
+  white-space: nowrap;
+}
+
+.die span {
+  align-self: start;
+  color: var(--ink-soft);
+  font-size: calc(var(--mm) * 2.7);
+  white-space: nowrap;
+}
+
+/* 4. 말과 각서 */
 .pledge {
   flex: 1;
-  margin: calc(var(--mm) * 8) 0 calc(var(--mm) * 4);
-  padding: calc(var(--mm) * 9) calc(var(--mm) * 14);
+  margin: calc(var(--mm) * 6) 0 calc(var(--mm) * 4);
+  padding: calc(var(--mm) * 7) calc(var(--mm) * 14);
   border: calc(var(--mm) * 0.8) solid var(--ink);
   font:
     400 calc(var(--mm) * 6.4) / 2 'Song Myung',
@@ -345,7 +356,6 @@
   font: 400 calc(var(--mm) * 5.4) / 1 var(--jua);
 }
 
-/* 4. 말과 주사위 */
 .pawns {
   display: grid;
   grid-template-columns: repeat(5, calc(var(--mm) * 30));
@@ -383,16 +393,6 @@
   background: var(--paper);
   border-top: calc(var(--mm) * 0.25) dotted var(--ink-soft);
   font: 400 calc(var(--mm) * 3.6) / calc(var(--mm) * 9) var(--jua);
-}
-
-.dice {
-  display: flex;
-  justify-content: space-between;
-  margin-top: calc(var(--mm) * 12);
-}
-
-.die {
-  width: calc(var(--mm) * 87);
 }
 
 /* 5. 돈 */

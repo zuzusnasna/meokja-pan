@@ -8,7 +8,7 @@ import { boardPath, GENRANK, LEAGUE, questionPage, shopPage, shopPath } from '@/
 import { archive, modelsInOrder, regionOf, regions } from '@/lib/server/boards'
 import { storiesOf, type Listed } from '@/lib/server/stories'
 import { Signboard } from './Deed'
-import { Figure } from './Figure'
+import { Drawn } from './Drawn'
 import { Footer } from './Footer'
 import { Logo } from './Header'
 import styles from './Newspaper.module.css'
@@ -93,7 +93,7 @@ export function Newspaper() {
               맨 먼저가 아니어도 이름이 나온 밥집을 모두 세면 {count(echo.total)}곳입니다. 그 가운데 {count(echo.once)}곳({percent(echo.once, echo.total)})은{' '}
               {echo.asks}번 물어 딱 한 번 나왔습니다. {echo.asks}번 내내 나온 집은 {echo.always === 0 ? '한 곳도 없습니다' : `${count(echo.always)}곳입니다`}.
             </p>
-            <p>다시 물으면 다른 집일 때가 많으니, 먹자판은 AI의 순서를 따르지 않고 주사위로 정합니다.</p>
+            <p>다시 물으면 다른 집일 때가 많으니, 먹자판은 AI의 답을 그대로 따르지 않고 주사위로 씁니다.</p>
           </div>
           <table className={styles.tastes}>
             <caption>네 번 다 같은 밥집을 맨 먼저 댄 동네</caption>
@@ -101,7 +101,7 @@ export function Newspaper() {
               {steady.map(({ ai, asked, kept }, i) => (
                 <tr key={ai} className={i === 0 ? styles.point : ''}>
                   <th scope="row">
-                    <Figure kind={faceOf(ai).can} />
+                    <Drawn kind={faceOf(ai).can} />
                     {faceOf(ai).name}
                   </th>
                   <td>
@@ -188,7 +188,7 @@ export function Newspaper() {
               <ul className={styles.quotes}>
                 {told.shop.quotes.map((q) => (
                   <li key={q.ai}>
-                    <Figure kind={faceOf(q.ai).can} />
+                    <Drawn kind={faceOf(q.ai).can} />
                     <div>
                       <p>“{q.text}”</p>
                       <a href={questionPage(q.q)} target="_blank" rel="noreferrer">
@@ -213,7 +213,7 @@ export function Newspaper() {
                 {tastes.map((t) => (
                   <tr key={t.ai} className={t === odd ? styles.point : ''}>
                     <th scope="row">
-                      <Figure kind={t.face.can} />
+                      <Drawn kind={t.face.can} />
                       {t.face.name}
                     </th>
                     <td>

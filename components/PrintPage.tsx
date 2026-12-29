@@ -26,7 +26,10 @@ export async function PrintPage({ region, menu }: { region: Region; menu: Menu }
         <h1>
           {region.nick} {menu === 'bap' ? '맛집' : '카페'} 보드게임, A4 다섯 장으로 뽑기
         </h1>
-        <p>판, 땅문서, 한마디 카드와 각서, 말과 주사위, 돈이 한 장씩 나옵니다. 배율은 실제 크기(100%)로 두고, 말과 주사위는 두꺼운 종이에 뽑으면 튼튼합니다.</p>
+        <p>
+          판, 땅문서, AI 주사위, 말과 각서, 돈이 한 장씩 나옵니다. 주사위에는 눈 대신 AI마다 댄 집이 적혀 있습니다. 배율은 실제 크기(100%)로 두고, 말과 주사위는
+          두꺼운 종이에 뽑으면 튼튼합니다.
+        </p>
         <p>
           휴대폰으로 하려면 <Link href={boardPath(region.slug, menu)}>{region.nick} 판으로 가기</Link>
         </p>

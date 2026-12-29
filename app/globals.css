@@ -32,8 +32,8 @@
    * 여백은 4px의 배수로 두고, 휴대폰에서는 모든 글이 왼쪽 16px 선에서 시작한다.
    * 이 규칙은 tests/style.test.ts가 지킨다.
    */
-  --t-title: clamp(28px, 7.4vw, 44px); /* 쪽과 띠의 제목 */
-  --t-block: 24px; /* 상자의 제목, 굴리는 단추 */
+  --t-title: clamp(24px, 7.4vw, 44px); /* 쪽과 띠의 제목 */
+  --t-block: 24px; /* 상자의 제목, 묻는 단추 */
   --t-head: 20px; /* 작은 제목, 단추, AI가 한 말 */
   --t-name: 17px; /* 가게와 AI의 이름 */
   --t-body: 15px; /* 본문 */

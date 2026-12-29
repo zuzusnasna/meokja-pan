@@ -3,9 +3,9 @@
 import '@fontsource/song-myung/400.css'
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import { faceOf } from '@/lib/ais'
-import type { Menu } from '@/lib/board/pool'
+import type { Menu, Shop } from '@/lib/board/pool'
 import { fingerprint } from '@/lib/fingerprint'
-import { josa, weekText, won } from '@/lib/format'
+import { josa, native, weekText, won } from '@/lib/format'
 import { assetsOf, rankingOf, type Game, type Verdict } from '@/lib/game/engine'
 import { pledgeOf } from '@/lib/game/pledge'
 import { kakaoMap, naverMap, questionPage, shopPage } from '@/lib/links'
@@ -33,6 +33,9 @@ const today = () => {
   const d = new Date()
   return `${d.getFullYear()}년 ${d.getMonth() + 1}월 ${d.getDate()}일`
 }
+
+/** 이 집을 고를 까닭. 최근 4주 동안 AI가 실제로 댄 횟수다 */
+const named = (shop: Shop) => `AI ${native(shop.ais.length)} 곳이 4주 동안 ${shop.times}번 댄 집`
 
 /** 결말: 1등이 가게를 고르고, 꼴찌가 각서에 지장을 찍고, 길을 찾아 나선다. */
 export default function Finale({ game, verdict, region, menu, week, onAgain }: Props) {
@@ -124,13 +127,22 @@ export default function Finale({ game, verdict, region, menu, week, onAgain }: P
               ? `${josa(top.name, '이/가')} 고르세요. 오늘 어디로 갈까요?`
               : `${josa(top.name, '이/가')} 고릅니다. 가진 집 가운데 가장 비싼 집입니다.`}
           </h3>
-          <div className={styles.choices}>
-            {(top.kind === 'human' ? verdict.choices : verdict.choices.slice(0, 1)).map((i) => (
-              <button key={i} type="button" data-go="pick" onClick={() => (sound('card'), pick(i))} aria-label={`${game.board.shops[i]!.sign} 고르기`}>
-                <Signboard shop={game.board.shops[i]!} />
-              </button>
-            ))}
-          </div>
+          <ul className={styles.choices}>
+            {(top.kind === 'human' ? verdict.choices : verdict.choices.slice(0, 1)).map((i) => {
+              const s = game.board.shops[i]!
+              return (
+                <li key={i}>
+                  <button type="button" data-go="pick" onClick={() => (sound('pop'), pick(i))} aria-label={`${s.sign} 고르기, ${named(s)}`}>
+                    <Signboard shop={s} />
+                    <span>
+                      <b>{named(s)}</b>
+                      {s.quotes[0] && <q>{s.quotes[0].text}</q>}
+                    </span>
+                  </button>
+                </li>
+              )
+            })}
+          </ul>
         </div>
       ) : (
         <div className={styles.page}>
@@ -161,47 +173,52 @@ export default function Finale({ game, verdict, region, menu, week, onAgain }: P
             </p>
           ) : (
             <div className={styles.after}>
-              <div className={styles.go}>
-                <a href={naverMap(region.nick, shop.name)} target="_blank" rel="noreferrer">
-                  네이버 지도로 가기
-                </a>
-                <a href={kakaoMap(region.nick, shop.name)} target="_blank" rel="noreferrer">
-                  카카오맵
-                </a>
-              </div>
-              <div className={styles.more}>
-                <button type="button" onClick={send} disabled={state === 'busy'}>
-                  {state === 'busy' ? '그리는 중' : '각서 보내기'}
-                </button>
-                <button type="button" data-go="again" onClick={onAgain}>
-                  한 판 더
-                </button>
-              </div>
+              <ol className={styles.steps} aria-label="이제 할 일">
+                <li>
+                  <a className={styles.main} href={naverMap(region.nick, shop.name)} target="_blank" rel="noreferrer">
+                    네이버 지도로 길 찾기
+                  </a>
+                  <a href={kakaoMap(region.nick, shop.name)} target="_blank" rel="noreferrer">
+                    카카오맵
+                  </a>
+                </li>
+                <li>
+                  <button type="button" onClick={send} disabled={state === 'busy'}>
+                    {state === 'busy' ? '그리는 중' : '각서를 단톡방에 보내기'}
+                  </button>
+                </li>
+                <li>
+                  <p>
+                    먹고 나서 먹자판을 열면 이 밥이 맨 위에 붙어 있습니다.{' '}
+                    {pledge.payer
+                      ? `“쐈어요”를 누르면 다음 판은 ${josa(pledge.payer, '이/가')} 맨 먼저 묻습니다.`
+                      : `“다녀왔어요”를 누르면 ${region.nick} 발도장을 찍습니다.`}
+                  </p>
+                </li>
+              </ol>
               {state === 'failed' && <p role="alert">그림을 만들지 못했습니다. 화면을 캡처해 보내 주세요.</p>}
 
               <section className={styles.why}>
-                <Signboard shop={shop} />
-                <div>
-                  {shop.quotes[0] ? (
-                    <>
-                      <p>“{shop.quotes[0].text}”</p>
-                      <a href={questionPage(shop.quotes[0].q)} target="_blank" rel="noreferrer">
-                        {faceOf(shop.quotes[0].ai).name}의 답변 보기
-                      </a>
-                    </>
-                  ) : (
-                    <p>
-                      AI {shop.ais.length}곳이 최근 4주 동안 {shop.times}번 부른 집입니다.
-                    </p>
-                  )}
-                  <a href={shopPage(shop.slug)} target="_blank" rel="noreferrer">
-                    GenRank.com에서 이 가게 보기
-                  </a>
-                </div>
+                <h3>
+                  {josa(shop.sign, '은/는')} {named(shop)}
+                </h3>
+                {shop.quotes[0] && (
+                  <blockquote>
+                    “{shop.quotes[0].text}”{' '}
+                    <a href={questionPage(shop.quotes[0].q)} target="_blank" rel="noreferrer">
+                      {faceOf(shop.quotes[0].ai).short}의 답변
+                    </a>
+                  </blockquote>
+                )}
+                <a href={shopPage(shop.slug)} target="_blank" rel="noreferrer">
+                  GenRank.com에서 이 집이 나온 답변 {shop.times}개 보기
+                </a>
+                <p>출처: GenRank.com, {weekText(week)} 측정. 문을 여는지는 지도에서 확인하세요.</p>
               </section>
-              <p className={styles.source}>출처: GenRank.com, {weekText(week)} 측정. 문을 여는지는 지도에서 확인하세요.</p>
-              <p className={styles.next}>먹고 와서 다시 열면 다녀왔는지 묻습니다. 다녀온 집에는 {region.nick} 발도장을 찍습니다.</p>
               <Ledger treats={treats} onClear={() => (put('treats', null), setTreats([]))} />
+              <button type="button" className={styles.again} data-go="again" onClick={onAgain}>
+                한 판 더
+              </button>
             </div>
           )}
         </div>

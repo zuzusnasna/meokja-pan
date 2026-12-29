@@ -20,19 +20,10 @@ export const shop = (i: number, tier: Tier, over: Partial<Shop> = {}): Shop => (
 export const pool = Array.from({ length: 20 }, (_, i) => shop(i, Math.floor(i / 5) as Tier))
 
 describe('LAYOUT: 판의 모양', () => {
-  it('20칸이고 모서리 넷, 가게 열둘, 한마디 넷이다', () => {
-    expect(LAYOUT).toHaveLength(20)
-    const count = (k: string) => LAYOUT.filter((c) => c.kind === k).length
-    expect([count('corner'), count('shop'), count('card')]).toEqual([4, 12, 4])
-    expect([0, 5, 10, 15].map((i) => LAYOUT[i])).toEqual(['start', 'wait', 'party', 'taxi'].map((corner) => ({ kind: 'corner', corner })))
-  })
-  it('변마다 가게 셋과 한마디 하나가 있다', () => {
-    for (const side of [0, 1, 2, 3])
-      expect(
-        LAYOUT.slice(side * 5 + 1, side * 5 + 5)
-          .map((c) => c.kind)
-          .sort(),
-      ).toEqual(['card', 'shop', 'shop', 'shop'])
+  it('16칸이고 모퉁이 넷 사이에 가게가 셋씩 있다', () => {
+    expect(LAYOUT).toHaveLength(16)
+    expect([0, 4, 8, 12].map((i) => LAYOUT[i])).toEqual(['start', 'wait', 'party', 'taxi'].map((corner) => ({ kind: 'corner', corner })))
+    for (const side of [0, 1, 2, 3]) expect(LAYOUT.slice(side * 4 + 1, side * 4 + 4)).toEqual([0, 1, 2].map((i) => ({ kind: 'shop', shop: side * 3 + i })))
   })
   it('가게 번호로 칸을 찾는다', () => SHOP_CELLS.forEach((cell, i) => expect(LAYOUT[cell]).toEqual({ kind: 'shop', shop: i })))
 })
@@ -53,11 +44,17 @@ describe('deal: 판 깔기', () => {
         .join()
     expect(new Set([1, 2, 3, 4, 5].map(signs)).size).toBeGreaterThan(3)
   })
-  it('판돈은 땅값 평균의 두 배, 월급은 판돈의 5분의 1이며 만원 단위다', () => {
+  it('판돈은 땅값 평균의 2.2배, 월급은 판돈의 5분의 1이며 만원 단위다', () => {
     const b = deal(pool, 3)
     const mean = b.shops.reduce((a, s) => a + s.price, 0) / 12
-    expect(b.cash).toBe(Math.round((mean * 2) / 10_000) * 10_000)
+    expect(b.cash).toBe(Math.round((mean * 2.2) / 10_000) * 10_000)
     expect(b.salary).toBe(Math.round(b.cash / 5 / 10_000) * 10_000)
+  })
+  it('비싼 집이 섞인 판에서도 첫 차례에 나온 집은 어느 집이든 살 수 있다', () => {
+    const dear = pool.map((s) => (s.slug === 'shop-19' ? { ...s, price: 171_000 } : s))
+    const boards = Array.from({ length: 40 }, (_, seed) => deal(dear, seed)).filter((b) => b.shops.some((s) => s.price === 171_000))
+    expect(boards.length).toBeGreaterThan(10)
+    for (const b of boards) expect(b.cash).toBe(180_000)
   })
   it('후보가 열둘보다 적으면 깔지 않는다', () => expect(() => deal(pool.slice(0, 11), 1)).toThrow())
 })

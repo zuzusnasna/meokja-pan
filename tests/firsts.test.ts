@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { firstsOf, spreadOf } from '@/lib/board/firsts'
+import { firstsOf, questionOf, spreadOf } from '@/lib/board/firsts'
 import type { ApiResult } from '@/lib/genrank/types'
 
 const place = { slug: 'siheung', places: ['시흥', '오이도'] }
@@ -70,5 +70,14 @@ describe('동네마다 얼마나 갈렸나', () => {
   })
   it('두 곳도 답하지 않은 동네는 세지 않는다', () => {
     expect(spreadOf([[], f('가'), f('가', '나')])).toEqual({ places: 1, same: 0, apart: 1, by: [0, 0, 1] })
+  })
+})
+
+describe('판을 깐 질문', () => {
+  it('차림마다 맨 먼저 묻는 질문을 고른다. 없으면 비운다', () => {
+    const asked = ['places-cafes--busan', 'places-dining-korean--busan', 'places-dining--busan']
+    expect(questionOf(asked, 'bap')).toBe('places-dining--busan')
+    expect(questionOf(asked, 'coffee')).toBe('places-cafes--busan')
+    expect(questionOf([], 'bap')).toBeUndefined()
   })
 })

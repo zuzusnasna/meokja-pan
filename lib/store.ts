@@ -16,7 +16,7 @@ export interface SavedGame {
   at: number
 }
 
-/** 쏜 기록장 한 줄 */
+/** 밥값 장부 한 줄 */
 export interface Treat {
   at: number
   region: string
@@ -39,7 +39,7 @@ export interface Shelf {
   fast: boolean
   /** 한 판을 끝까지 해 본 적이 있는지 */
   guide: boolean
-  /** 마지막으로 굴린 동네. 첫 화면에서 바로 돌아가게 한다 */
+  /** 마지막으로 둔 동네. 첫 화면에서 바로 돌아가게 한다 */
   last: { region: string; nick: string; menu: Menu }
   treats: Treat[]
   visits: Visit[]
@@ -53,7 +53,9 @@ export const keyOf = (name: string) => `meokja-pan:1:${name}`
 export function load<K extends keyof Shelf>(name: K): Shelf[K] | null {
   try {
     const raw = localStorage.getItem(keyOf(name))
-    return raw === null ? null : (JSON.parse(raw) as Shelf[K])
+    const value = raw === null ? null : (JSON.parse(raw) as Shelf[K])
+    // 주사위로 두던 판은 지금 규칙으로 이어 둘 수 없다
+    return name === 'game' && value !== null && !('said' in (value as SavedGame).game) ? null : value
   } catch {
     return null
   }

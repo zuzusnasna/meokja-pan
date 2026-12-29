@@ -3,17 +3,15 @@
   line-height: 1.5;
 }
 
+/* 담요 위에 바로 적는다 */
 .source > p {
-  color: var(--ink-soft);
+  color: var(--chalk);
+  letter-spacing: -0.02em;
   text-align: center;
 }
 
 .source > p a {
-  color: var(--ink);
-}
-
-.source > p span {
-  display: block;
+  color: var(--cream);
 }
 
 .notice {

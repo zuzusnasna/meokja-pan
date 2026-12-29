@@ -24,7 +24,7 @@ describe('쪽마다 다른 제목과 설명', () => {
   it('설명마다 출처를 밝히고 조사를 틀리지 않는다', () => {
     for (const p of pages) {
       expect(p.description).toContain('출처 GenRank.com')
-      expect(p.description).not.toMatch(/카페으로|맛집로|undefined/)
+      expect(p.description).not.toMatch(/카페으로|카페을|맛집로|맛집를|undefined/)
     }
   })
 
@@ -50,14 +50,14 @@ describe('쪽마다 다른 제목과 설명', () => {
 
   it('판마다 누가 쏠지 묻는 말과, 이번 주에 가장 많이 불린 집이 설명에 있다', () => {
     const [bap, coffee] = [regionMeta('seoul-mapo', 'bap'), regionMeta('busan', 'coffee')]
-    expect(bap.description).toMatch(/^오늘 마포 밥은 누가 쏠까요\? 꼴찌가 밥값을 내고/)
-    expect(coffee.description).toMatch(/^오늘 부산 커피는 누가 쏠까요\? 꼴찌가 커피값을 내고/)
+    expect(bap.description).toMatch(/^오늘 마포 밥은 누가 쏠까요\? AI 하나에게 맛집을 물으면/)
+    expect(coffee.description).toMatch(/^오늘 부산 커피는 누가 쏠까요\? AI 하나에게 카페를 물으면/)
     for (const [meta, pool] of [
       [bap, archive.pools['seoul-mapo']!.bap],
       [coffee, archive.pools['busan']!.coffee],
     ] as const) {
       expect(meta.description).toContain(pool.at(-1)!.sign)
-      expect(meta.description).toContain('AI도 자기가 추천한 집에만 돈을 겁니다')
+      expect(meta.description).toMatch(/꼴찌가 (밥값|커피값)을 냅니다/)
     }
   })
 

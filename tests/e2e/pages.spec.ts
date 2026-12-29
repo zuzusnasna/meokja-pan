@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test'
 import { hurdles } from './axe'
+import { askButton } from './player'
 
 const SHOP = `/seoul-mapo/${encodeURIComponent('마포옥')}`
 const PAGES = [
@@ -70,13 +71,13 @@ test('판이 있는 쪽과 다른 쪽을 오가도 스크립트 오류가 나지
   const errors: string[] = []
   page.on('pageerror', (e) => errors.push(e.message))
   await page.goto('/seoul-mapo')
-  await expect(page.getByRole('button', { name: '주사위 굴리기' })).toBeVisible()
+  await expect(askButton(page)).toBeVisible()
   await page.getByRole('link', { name: 'AI 여섯 곳의 답 모두 보기' }).click()
   await expect(page).toHaveURL('/seoul-mapo/ask')
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('“마포 맛집 추천해 줘”')
   await page.getByRole('link', { name: '이 답으로 깐 판에서 한 판' }).click()
   await expect(page).toHaveURL('/seoul-mapo')
-  await page.getByRole('button', { name: '주사위 굴리기' }).click()
+  await askButton(page).click()
   await expect(page.getByText('1/8라운드')).toBeVisible()
   expect(errors).toEqual([])
 })

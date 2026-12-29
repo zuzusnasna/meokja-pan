@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
+import { askButton } from './player'
 
 const SHOP = `/seoul-mapo/${encodeURIComponent('마포옥')}`
 const visits = (page: Page) => page.evaluate(() => JSON.parse(localStorage.getItem('meokja-pan:1:visits') ?? '[]') as { slug: string }[])
@@ -45,18 +46,18 @@ test('다녀온 집에 발도장을 찍으면 첫 화면에서 센다', async ({
   await button.click()
   await expect(button).toHaveAttribute('aria-pressed', 'true')
   await page.goto('/seoul-mapo')
-  await expect(page.getByRole('region', { name: '다시 오면 볼 것' })).toContainText('20곳 중 1곳')
+  await expect(page.locator('#streets')).toContainText('마포 발도장 20곳 중 1곳')
   await page.locator('#streets').getByRole('button', { name: '마포옥, 다녀왔어요' }).click()
-  await expect(page.getByRole('region', { name: '다시 오면 볼 것' })).toContainText('20곳 중 0곳')
+  await expect(page.locator('#streets')).toContainText('마포 발도장 20곳 중 0곳')
   expect(await visits(page)).toEqual([])
 })
 
-test.describe('지난번에 갈 집을 고르고 다시 오면', () => {
+test.describe('각서를 쓰고 다시 오면', () => {
   test.beforeEach(({ page }) =>
     page.addInitScript(() => {
       if (localStorage.getItem('meokja-pan:1:treats')) return
       const treat = {
-        at: Date.now() - 86_400_000,
+        at: Date.now() - 60_000,
         region: 'seoul-mapo',
         nick: '마포',
         shop: '마포옥',
@@ -65,30 +66,41 @@ test.describe('지난번에 갈 집을 고르고 다시 오면', () => {
         payer: '지영',
       }
       localStorage.setItem('meokja-pan:1:treats', JSON.stringify([treat]))
+      localStorage.setItem('meokja-pan:1:names', JSON.stringify(['민수', '지영', '', '']))
+      localStorage.setItem('meokja-pan:1:count', '2')
     }),
   )
+  const owed = (page: Page) => page.getByRole('region', { name: '아직 안 쏜 밥' })
 
-  test('다녀왔는지 묻고, 발도장을 찍으면 더 묻지 않는다', async ({ page }) => {
+  test('쏠 밥이 맨 위에 붙어 있고, 쐈다고 찍으면 떨어지고 발도장이 남는다', async ({ page }) => {
     await page.goto('/')
-    const diary = page.getByRole('region', { name: '다시 오면 볼 것' })
-    await expect(diary).toContainText('지난번에 고른 마포옥, 다녀왔나요?')
-    await expect(diary).toContainText(/지영이 1번 쐈습니다/)
-    await diary.getByRole('button', { name: '발도장 찍기' }).click()
-    await expect(diary).toContainText('20곳 중 1곳')
-    await expect(diary).not.toContainText('다녀왔나요?')
+    await expect(owed(page)).toContainText('지영이 마포옥에서 쏩니다')
+    await expect(owed(page)).toBeInViewport({ ratio: 1 })
+    await expect(askButton(page)).toBeInViewport({ ratio: 1 })
+    await expect(owed(page).getByRole('link', { name: '길 찾기' })).toHaveAttribute('href', /^https:\/\/map\.naver\.com\/p\/search\//)
+    await owed(page).getByRole('button', { name: '쐈어요' }).click()
+    await expect(owed(page)).toHaveCount(0)
+    await expect(page.locator('#streets')).toContainText('마포 발도장 20곳 중 1곳')
     await page.reload()
-    await expect(diary).toContainText('20곳 중 1곳')
-    await expect(diary).not.toContainText('다녀왔나요?')
+    await expect(page.locator('#streets')).toContainText('마포 발도장 20곳 중 1곳')
+    await expect(owed(page)).toHaveCount(0)
+  })
+
+  test('지난번에 쏜 사람이 다음 판에서 맨 먼저 묻는다', async ({ page }) => {
+    await page.goto('/')
+    await expect(page.locator('#start')).toContainText('지난번에 쏜 지영이 맨 먼저 묻습니다')
+    await expect(page.locator('#start')).toContainText('이번 달에는 지영이 1번 걸렸습니다')
+    await askButton(page).click()
+    await expect(page.getByRole('list', { name: '참가자와 남은 돈' }).getByRole('listitem').first()).toContainText('지영')
   })
 
   test('안 갔다고 하면 발도장 없이 넘어간다', async ({ page }) => {
     await page.goto('/')
-    const diary = page.getByRole('region', { name: '다시 오면 볼 것' })
-    await diary.getByRole('button', { name: '안 갔어요' }).click()
-    await expect(diary).not.toContainText('다녀왔나요?')
+    await owed(page).getByRole('button', { name: '안 갔어요' }).click()
+    await expect(owed(page)).toHaveCount(0)
     await page.reload()
-    await expect(diary).toContainText('20곳 중 0곳')
-    await expect(diary).not.toContainText('다녀왔나요?')
+    await expect(page.locator('#streets')).toContainText('마포 발도장 20곳 중 0곳')
+    await expect(owed(page)).toHaveCount(0)
   })
 })
 
@@ -101,7 +113,7 @@ test('다시 오면 지난번에 둔 동네로 바로 간다', async ({ page }) 
   await page.goto('/')
   const back = page.getByRole('link', { name: '지난번에 둔 부산 커피판으로 가기' })
   await expect(back).toBeInViewport({ ratio: 1 })
-  await expect(page.getByRole('button', { name: '주사위 굴리기' })).toBeInViewport({ ratio: 1 })
+  await expect(askButton(page)).toBeInViewport({ ratio: 1 })
   await back.click()
   await expect(page).toHaveURL('/busan/coffee')
   await expect(page.getByRole('link', { name: /지난번에 둔/ }), '그 동네에서는 묻지 않는다').toHaveCount(0)
@@ -111,13 +123,15 @@ test('오늘의 판은 날마다 0시에 바뀌고, 같은 날이면 다시 열�
   const signs = async () => (await page.locator('[data-cell]').allInnerTexts()).join('|')
   await page.clock.install({ time: new Date('2026-12-28T23:59:30+09:00') })
   await page.goto('/seoul-mapo')
-  await expect(page.getByText('오늘의 밥판 · 12월 28일')).toBeVisible()
+  // 그날의 AI 대국 각서에 적힌 날짜로, 오늘 판으로 다 바뀌었는지 안다
+  const pledge = page.getByRole('region', { name: /^오늘의 AI 대국/ }).getByRole('article')
+  await expect(pledge).toContainText('2026년 12월 28일')
   const monday = await signs()
   await page.reload()
-  await expect(page.getByText('오늘의 밥판 · 12월 28일')).toBeVisible()
+  await expect(pledge).toContainText('2026년 12월 28일')
   expect(await signs()).toBe(monday)
   await page.clock.fastForward(60_000)
-  await expect(page.getByText('오늘의 밥판 · 12월 29일'), '열어 둔 채 자정을 넘겨도 바뀐다').toBeVisible()
+  await expect(pledge, '열어 둔 채 자정을 넘겨도 바뀐다').toContainText('2026년 12월 29일')
   expect(await signs()).not.toBe(monday)
 })
 

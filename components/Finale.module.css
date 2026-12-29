@@ -29,9 +29,9 @@
 }
 
 .champion {
-  width: 150px;
-  height: 150px;
-  overflow: visible;
+  width: 176px;
+  height: 176px;
+  margin: -16px 0 -24px;
   animation: jump 0.8s cubic-bezier(0.3, 1.6, 0.5, 1);
 }
 
@@ -77,7 +77,7 @@
   font-size: var(--t-block);
 }
 
-.ranking svg {
+.ranking img {
   width: 38px;
   height: 38px;
 }
@@ -99,28 +99,52 @@
   text-align: center;
 }
 
+/* 고를 집마다 까닭을 옆에 적는다. 가장 많이 나온 집이 맨 위다 */
 .choices {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 16px 12px;
-  margin-top: 16px;
+  width: 100%;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.choices li + li {
+  margin-top: 8px;
 }
 
 .choices button {
-  padding: 0;
-  background: none;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 8px;
+  color: var(--ink);
+  background: var(--paper-light);
   border: 0;
-  box-shadow: 4px 6px 0 rgb(10 28 21 / 0.5);
-  transition: transform 0.12s;
+  box-shadow: 0 4px 0 var(--edge);
+  text-align: left;
 }
 
 .choices button:hover {
-  transform: translateY(-4px) rotate(-1deg);
+  background: var(--mark);
 }
 
 .choices button:active {
-  transform: translateY(3px);
+  box-shadow: none;
+  transform: translateY(4px);
+}
+
+.choices b {
+  display: block;
+  font: 600 var(--t-small)/1.4 var(--body);
+}
+
+.choices q {
+  display: -webkit-box;
+  overflow: hidden;
+  margin-top: 4px;
+  font: 400 var(--t-name)/1.35 var(--yeon);
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
 }
 
 .confetti {
@@ -234,20 +258,41 @@
 .after {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 16px;
   width: 100%;
   margin-top: 24px;
   animation: come 0.4s ease-out;
 }
 
-.go,
-.more {
-  display: flex;
-  gap: 8px;
+/* 이제 할 일. 위에서부터 차례로 누르면 된다 */
+.steps {
+  margin: 0;
+  padding: 0;
+  counter-reset: step;
+  list-style: none;
 }
 
-.go a,
-.more button {
+.steps li {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  counter-increment: step;
+}
+
+.steps li + li {
+  margin-top: 16px;
+}
+
+.steps li::before {
+  content: counter(step);
+  flex: none;
+  width: 20px;
+  color: var(--mark);
+  font: 400 var(--t-block)/1 var(--jua);
+}
+
+.steps :is(a, button),
+.again {
   flex: 1;
   display: grid;
   place-items: center;
@@ -256,55 +301,74 @@
   background: var(--card);
   border: 2.5px solid var(--ink);
   box-shadow: 0 4px 0 var(--edge);
-  font: 400 var(--t-head)/1 var(--jua);
+  font: 400 var(--t-name)/1 var(--jua);
   text-decoration: none;
+  white-space: nowrap;
 }
 
-.go a:first-child {
-  flex: 1.7;
+.steps button {
+  background: var(--mark);
+  box-shadow: 0 4px 0 var(--yellow-dark);
+  font-size: var(--t-head);
+}
+
+.steps .main {
+  flex: 2.4;
   color: var(--card);
   background: var(--red);
   box-shadow: 0 4px 0 var(--red-dark);
-  font-size: var(--t-block);
+  font-size: var(--t-head);
 }
 
-.go a:active,
-.more button:active {
+.steps :is(a, button):active,
+.again:active {
   box-shadow: none;
   transform: translateY(4px);
 }
 
+.steps p {
+  font-size: var(--t-body);
+  line-height: 1.55;
+}
+
+.again {
+  flex: none;
+  width: 100%;
+  margin-top: 8px;
+  font-size: var(--t-head);
+}
+
 .why {
-  display: flex;
-  align-items: flex-start;
-  gap: 16px;
   margin-top: 8px;
   padding: 16px;
   color: var(--ink);
   background: var(--paper-light);
-  border: 2.5px solid var(--ink);
 }
 
-.why p {
+.why h3 {
+  font: 400 var(--t-head)/1.35 var(--jua);
+}
+
+.why blockquote {
+  margin-top: 8px;
   font: 400 var(--t-head)/1.35 var(--yeon);
 }
 
-.why a {
+.why blockquote a {
+  color: var(--ink-soft);
+  font: 400 var(--t-note)/1 var(--body);
+  white-space: nowrap;
+}
+
+.why > a {
   display: block;
-  padding: 4px 0;
+  font-size: var(--t-body);
+  line-height: 44px;
+}
+
+.why > p {
   color: var(--ink-soft);
   font-size: var(--t-note);
-}
-
-.next {
-  font: 400 var(--t-name)/1.4 var(--jua);
-  text-align: center;
-}
-
-.source {
-  color: var(--chalk);
-  font-size: var(--t-note);
-  text-align: center;
 }
 
 @media (min-width: 900px) {

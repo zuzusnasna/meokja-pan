@@ -10,14 +10,14 @@
   letter-spacing: -0.03em;
 }
 
-.kin figcaption svg {
+.kin figcaption img {
   flex: none;
   width: 46px;
   height: 46px;
 }
 
 /* 두 통조림을 나란히 붙여 세운다 */
-.kin figcaption svg + svg {
+.kin figcaption img + img {
   margin-left: -8px;
 }
 

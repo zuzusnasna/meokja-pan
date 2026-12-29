@@ -26,14 +26,16 @@ export interface SignText {
   size: number
 }
 
-export function signLines(sign: string): SignText {
+/** 칸은 세로가 길어 짧은 이름도 나누지만, 통에서 나온 쪽지(wide)는 옆으로 길어 되도록 한 줄에 적는다. */
+export function signLines(sign: string, wide = false): SignText {
   const total = width(sign)
+  if (wide && total <= 8) return { lines: [sign], size: Math.min(0.38, 0.94 / total) }
   const at = [...breaks(sign)]
   const cut = (...where: number[]) => [0, ...where].map((from, i) => sign.slice(from, where[i]).trim())
   const options: { lines: string[]; cost: number }[] = [{ lines: [sign], cost: total }]
   for (const [i, c1] of at) {
     options.push({ lines: cut(i), cost: Math.max(...cut(i).map(width)) + c1 + 0.9 })
-    if (total > 8) for (const [j, c2] of at) if (j > i) options.push({ lines: cut(i, j), cost: Math.max(...cut(i, j).map(width)) + c1 + c2 + 1.6 })
+    if (total > 8 && !wide) for (const [j, c2] of at) if (j > i) options.push({ lines: cut(i, j), cost: Math.max(...cut(i, j).map(width)) + c1 + c2 + 1.6 })
   }
   const { lines } = options.reduce((best, o) => (o.cost < best.cost ? o : best))
   const widest = Math.max(...lines.map(width))

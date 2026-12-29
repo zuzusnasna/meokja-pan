@@ -1,0 +1,38 @@
+/* 종이 각서를 접어 붙여 둔 쪽지 */
+.owed {
+  margin-top: 8px;
+  padding: 8px 12px 12px;
+  color: var(--ink);
+  background: var(--mark);
+}
+
+.owed p {
+  font-size: var(--t-note);
+  line-height: 1.4;
+}
+
+.owed b {
+  display: block;
+  font: 400 var(--t-head)/1.3 var(--jua);
+}
+
+.owed div {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.owed :is(button, a) {
+  flex: 1;
+  height: 44px;
+  background: var(--card);
+  border: 2px solid var(--ink);
+  font: 400 var(--t-name)/40px var(--jua);
+  text-align: center;
+  text-decoration: none;
+}
+
+.owed button:first-child {
+  color: var(--card);
+  background: var(--red);
+}

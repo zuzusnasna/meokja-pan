@@ -28,14 +28,14 @@ test('서버가 오류를 돌려줘도 알리고, 다시 확인을 누르면 새
   broken = false
   await notice(page).getByRole('button', { name: '다시 확인' }).click()
   await expect(notice(page)).toBeEmpty()
-  await expect(page.getByText('가장 최근 측정입니다')).toBeVisible()
+  await expect(page.getByText('최신 측정입니다')).toBeVisible()
   await canStart(page)
 })
 
 test('답이 늦으면 기다리지 말라고 알리고, 끝내 오지 않으면 저장해 둔 판이라고 알린다', async ({ page }) => {
   await page.route(API, () => {})
   await page.goto('/')
-  await expect(page.getByText('새 측정이 나왔는지 확인하는 중')).toBeVisible()
+  await expect(page.getByText('새 측정 확인 중')).toBeVisible()
   await expect(notice(page)).toContainText('GenRank.com 답이 늦습니다')
   await expect(notice(page)).toContainText('기다렸지만 답이 오지 않았습니다', { timeout: 15_000 })
   await canStart(page)
@@ -59,7 +59,7 @@ test('두는 도중에 인터넷이 끊기면 알리고, 이어지면 알림을 
   const reply = await saved(page)
   await page.route(API, (r) => r.fulfill({ json: { ...reply, live: true, why: null } }))
   await page.goto('/seoul-mapo')
-  await expect(page.getByText('가장 최근 측정입니다')).toBeVisible()
+  await expect(page.getByText('최신 측정입니다')).toBeVisible()
   await canStart(page)
   await context.setOffline(true)
   await expect(page.getByText('인터넷이 끊겼습니다')).toBeVisible()
@@ -73,7 +73,7 @@ test('화면을 그리다 멈추면 까닭과 다시 펴는 단추를 보여 준
   await page.evaluate(() =>
     localStorage.setItem(
       'meokja-pan:1:game',
-      JSON.stringify({ region: 'seoul-mapo', nick: '마포', menu: 'bap', week: '2026-12-27', deal: 1, at: Date.now(), game: {} }),
+      JSON.stringify({ region: 'seoul-mapo', nick: '마포', menu: 'bap', week: '2026-12-27', deal: 1, at: Date.now(), game: { said: [] } }),
     ),
   )
   await page.reload()
@@ -89,7 +89,7 @@ test('새 측정이 나왔으면 새 가게로 판을 바꾼다', async ({ page,
   const shops = now.shops.map((s, i) => ({ ...s, sign: `새집${i + 1}` }))
   await page.route(API, (r) => r.fulfill({ json: { week: '2099-01-04', shops, live: true, why: null } }))
   await page.goto('/')
-  await expect(page.getByText('가장 최근 측정입니다')).toBeVisible()
+  await expect(page.getByText('최신 측정입니다')).toBeVisible()
   await expect(page.getByText('2099년 1월 4일 측정').first()).toBeVisible()
   await expect(page.locator('[data-cell]').filter({ hasText: '새집' })).toHaveCount(12)
 })
@@ -98,7 +98,7 @@ test('같은 주면 보고 있던 판을 바꾸지 않는다', async ({ page, re
   const now = (await (await request.get('/api/board/seoul-mapo')).json()) as { week: string; shops: { sign: string }[] }
   await page.route(API, (r) => r.fulfill({ json: { ...now, shops: now.shops.map((s) => ({ ...s, sign: '딴집' })), live: true } }))
   await page.goto('/')
-  await expect(page.getByText('가장 최근 측정입니다')).toBeVisible()
+  await expect(page.getByText('최신 측정입니다')).toBeVisible()
   await expect(page.locator('[data-cell]').filter({ hasText: '딴집' })).toHaveCount(0)
 })
 
@@ -115,8 +115,8 @@ test('동네와 차림을 바꾼다', async ({ page }) => {
   await page.goto('/')
   await page.getByLabel('동네 고르기').first().selectOption('jeonju')
   await expect(page).toHaveURL('/jeonju')
-  await expect(page.getByRole('heading', { level: 1 })).toContainText('전주 맛집')
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('전주 밥값')
   await page.getByRole('link', { name: '커피', exact: true }).click()
   await expect(page).toHaveURL('/jeonju/coffee')
-  await expect(page.getByRole('heading', { level: 1 })).toContainText('전주 카페')
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('전주 커피값')
 })

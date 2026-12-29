@@ -2,7 +2,7 @@
   "name": "meokja-pan",
   "version": "0.1.0",
   "private": true,
-  "description": "동네 맛집 걸고 한 판, 꼴찌가 쏩니다. AI도 추천한 집에 돈을 거는 밥값 내기 보드게임",
+  "description": "AI를 주사위로 쓰는 밥값 내기. 물을 때마다 다른 집을 대는 AI 여섯 곳으로, 오늘 갈 집과 쏠 사람을 정합니다",
   "license": "MIT",
   "type": "module",
   "engines": {
@@ -16,7 +16,7 @@
     "test": "vitest run",
     "e2e": "playwright test",
     "snapshot": "node scripts/snapshot.ts",
-    "format": "prettier --write \"{app,components,lib,scripts,tests,types}/**/*.{ts,tsx,css}\""
+    "format": "prettier --write \"{app,art,components,lib,scripts,tests,types}/**/*.{ts,tsx,css}\""
   },
   "dependencies": {
     "@fontsource/do-hyeon": "^6.0.0",

@@ -8,11 +8,8 @@ export interface Visit {
   at: number
 }
 
-const HOUR = 3600_000
-/** 밥을 먹고 나왔을 만한 시간이 지나야 묻는다 */
-const EATEN = HOUR
-/** 이보다 오래된 일은 묻지 않는다 */
-const FORGOTTEN = 14 * 24 * HOUR
+/** 각서를 쓰고 이만큼 지나면 더 묻지 않는다 */
+const FORGOTTEN = 14 * 24 * 3600_000
 
 export const visited = (visits: Visit[], region: string, slug: string) => visits.some((v) => v.region === region && v.slug === slug)
 
@@ -23,9 +20,12 @@ export const stamp = (visits: Visit[], v: Visit): Visit[] =>
 /** 지금 판에 오른 집 가운데 다녀온 집의 수 */
 export const countIn = (visits: Visit[], region: string, slugs: string[]) => slugs.filter((s) => visited(visits, region, s)).length
 
-/** 1등이 골랐던 집 가운데 다녀왔는지 물어볼 집. 최근 것부터 하나만 묻는다. */
-export const askAbout = (treats: Treat[], visits: Visit[], now: number) =>
+/** 방금 다녀왔다. 전에 찍은 발도장이 있으면 날짜만 새로 적는다. */
+export const arrive = (visits: Visit[], v: Visit): Visit[] => [...visits.filter((x) => x.region !== v.region || x.slug !== v.slug), v]
+
+/** 각서는 썼는데 아직 쏘지 않은 밥. 여럿이면 가장 최근 것이다. */
+export const owedOf = (treats: Treat[], visits: Visit[], now: number) =>
   treats.findLast(
     (t): t is Treat & { slug: string } =>
-      t.slug !== undefined && !t.skipped && now - t.at >= EATEN && now - t.at < FORGOTTEN && !visited(visits, t.region, t.slug),
+      t.slug !== undefined && !t.skipped && now - t.at < FORGOTTEN && !visits.some((v) => v.region === t.region && v.slug === t.slug && v.at >= t.at),
   ) ?? null

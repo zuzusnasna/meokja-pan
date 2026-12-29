@@ -1,7 +1,5 @@
-import { HITS, LATE_MS, ROLL_MS } from './dice3d.ts'
-
 /** 소리 파일 없이 그 자리에서 만들어 내는 효과음. */
-export type SoundName = 'dice' | 'hop' | 'coin' | 'stamp' | 'card' | 'taxi' | 'party' | 'broke' | 'win' | 'unfold'
+export type SoundName = 'shake' | 'pop' | 'hop' | 'coin' | 'stamp' | 'taxi' | 'party' | 'broke' | 'win' | 'unfold'
 
 type Ctx = BaseAudioContext
 
@@ -38,19 +36,26 @@ function tone(ctx: Ctx, out: AudioNode, at: number, length: number, type: Oscill
   osc.stop(at + length)
 }
 
-/** n은 같은 소리를 이어 낼 때 음을 조금씩 바꾸는 순번이다. 주사위 소리에서는 구르는 빠르기다. */
+/** 통을 흔드는 시간(ms) */
+export const SHAKE_MS = 1100
+
+/** n은 같은 소리를 이어 낼 때 음을 조금씩 바꾸는 순번이다. 통을 흔드는 소리에서는 흔드는 빠르기다. */
 export function voice(ctx: Ctx, out: AudioNode, name: SoundName, at: number, n = 0) {
   switch (name) {
-    case 'dice': {
-      // 손 안에서 한 번 달그락거리고, 화면의 주사위가 판에 부딪히는 순간마다 딱 소리가 난다.
+    case 'shake': {
+      // 화면의 통이 한 번 흔들릴 때마다 안의 쪽지가 벽에 두 번 부딪힌다
       const pace = n || 1
-      ;[0, 0.07, 0.13].forEach((d) => noise(ctx, out, at + d * pace, 0.035, 'bandpass', 3200, 2200, 0.16))
-      HITS.forEach((t, i) => {
-        for (const late of [0, LATE_MS])
-          noise(ctx, out, at + ((t * ROLL_MS + late) * pace) / 1000, 0.06, 'bandpass', (late ? 2300 : 2700) - i * 260, 1300, 0.62 - i * 0.13)
-      })
+      for (let t = 260; t < SHAKE_MS - 60; t += 85) {
+        noise(ctx, out, at + (t * pace) / 1000, 0.05, 'bandpass', 2600 - (t % 170) * 5, 1500, 0.34)
+        tone(ctx, out, at + (t * pace) / 1000, 0.05, 'triangle', 1180, 960, 0.05)
+      }
       break
     }
+    case 'pop':
+      tone(ctx, out, at, 0.09, 'sine', 240, 760, 0.42)
+      noise(ctx, out, at, 0.04, 'highpass', 2400, 1600, 0.3)
+      noise(ctx, out, at + 0.07, 0.17, 'bandpass', 900, 5200, 0.26)
+      break
     case 'hop':
       tone(ctx, out, at, 0.07, 'triangle', 520 + (n % 8) * 38, 300, 0.22)
       noise(ctx, out, at, 0.03, 'highpass', 1800, 1200, 0.12)
@@ -62,9 +67,6 @@ export function voice(ctx: Ctx, out: AudioNode, name: SoundName, at: number, n =
     case 'stamp':
       tone(ctx, out, at, 0.2, 'sine', 170, 48, 0.75)
       noise(ctx, out, at, 0.09, 'lowpass', 1400, 260, 0.6)
-      break
-    case 'card':
-      noise(ctx, out, at, 0.17, 'bandpass', 900, 5200, 0.3)
       break
     case 'taxi':
       tone(ctx, out, at, 0.12, 'square', 466, 466, 0.06)
@@ -99,7 +101,7 @@ export function sound(name: SoundName, n = 0) {
     ctx ??= new AudioContext()
     if (ctx.state === 'suspended') void ctx.resume()
     voice(ctx, ctx.destination, name, ctx.currentTime + 0.01, n)
-    if (name === 'stamp' || name === 'dice') navigator.vibrate?.(name === 'stamp' ? 25 : 12)
+    if (name === 'stamp' || name === 'shake') navigator.vibrate?.(name === 'stamp' ? 25 : 12)
   } catch {
     /* 소리는 없어도 게임은 된다 */
   }

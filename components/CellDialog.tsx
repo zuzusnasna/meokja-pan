@@ -38,7 +38,7 @@ export function CellDialog({ cell, region, board, game, models, onClose }: Props
         {c.kind === 'shop' ? (
           <ShopDeed region={region} board={board} index={c.shop} game={game} models={models} />
         ) : (
-          <Rule title={c.kind === 'card' ? '한마디' : CORNERS[c.corner].name}>{ruleOf(cell, board)}</Rule>
+          <Rule title={CORNERS[c.corner].name}>{ruleOf(cell, board)}</Rule>
         )}
       </div>
     </dialog>
@@ -54,13 +54,12 @@ const Rule = ({ title, children }: { title: string; children: ReactNode }) => (
 
 function ruleOf(cell: number, board: Board): string {
   const c = LAYOUT[cell]!
-  if (c.kind === 'card') return '카드를 한 장 뒤집습니다. AI가 어느 가게를 소개한 문장이 적혀 있고, 그 가게로 갑니다.'
   if (c.kind === 'shop') return ''
   return {
     start: `지나갈 때마다 월급 ${won(board.salary)}을 받습니다.`,
-    wait: '이름 난 집은 줄을 섭니다. 다음 차례를 한 번 쉽니다.',
-    party: `회식비를 걷습니다. 모두에게서 ${won(partyFee(board))}씩 받습니다.`,
-    taxi: '타고 싶은 칸을 골라 바로 갑니다.',
+    wait: '서 있던 집을 AI가 또 대면 다음 모퉁이로 갑니다. 여기서는 줄을 서느라 다음 차례를 한 번 쉽니다.',
+    party: `서 있던 집을 AI가 또 대면 다음 모퉁이로 갑니다. 여기서는 회식비로 모두에게서 ${won(partyFee(board))}씩 걷습니다.`,
+    taxi: '서 있던 집을 AI가 또 대면 다음 모퉁이로 갑니다. 여기서는 타고 싶은 칸을 골라 바로 갑니다.',
   }[c.corner]
 }
 

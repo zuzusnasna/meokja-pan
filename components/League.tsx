@@ -67,9 +67,8 @@ export function League() {
           </tbody>
         </table>
         <p className={styles.why}>
-          추천한 집은 판에 오른 열두 곳 가운데 그 AI가 답변에서 부른 집의 평균입니다. {homesOf(byHomes[0]!.homes)}으로 가장 많고,{' '}
-          {homesOf(byHomes.at(-1)!.homes)}으로 가장 적습니다. 추천한 집만 살 수 있어서 다른 AI도 부르는 집을 많이 댈수록 살 집이 많습니다. 많이 이긴 AI의 추천이
-          더 맛있다는 뜻은 아닙니다.
+          추천한 집은 판에 오른 열두 곳 가운데 그 AI가 답변에서 댄 집의 평균입니다. {homesOf(byHomes[0]!.homes)}으로 가장 많고, {homesOf(byHomes.at(-1)!.homes)}
+          으로 가장 적습니다. AI는 자기가 댄 집으로만 다녀서, 남이 먼저 산 집을 자주 댈수록 밥값을 많이 냅니다. 많이 이긴 AI의 추천이 더 맛있다는 뜻은 아닙니다.
         </p>
 
         <section aria-labelledby="today">
@@ -83,7 +82,7 @@ export function League() {
                 <li key={r.slug}>
                   <Link href={matchPath(r.slug, 'bap')} prefetch={false}>
                     <b>{r.nick}</b>
-                    <Figure kind={faceOf(payer).can} />
+                    <Figure kind={faceOf(payer).can} pose="down" />
                     <span>
                       {josa(faceOf(payer).short, '이/가')} 쏨 <small>{shop.sign}</small>
                     </span>
@@ -95,7 +94,7 @@ export function League() {
         </section>
 
         <p className={styles.note}>
-          주사위는 먹자판이 굴리고, AI 자리는 자기가 추천한 집이면 사고 아니면 지나가는 규칙대로 둡니다. AI가 직접 두는 것이 아닙니다.{' '}
+          AI마다 4주 동안 자기가 댄 집 가운데 하나를 날짜로 정해 뽑고, 빈집이면 사는 규칙대로 둡니다. AI가 직접 두는 것이 아닙니다.{' '}
           <a href={GENRANK} target="_blank" rel="noreferrer">
             출처: GenRank.com
           </a>

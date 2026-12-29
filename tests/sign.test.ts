@@ -25,3 +25,15 @@ describe('signLines: 간판 글자를 칸에 맞게 나눈다', () => {
     expect(signLines('굴다리식당').size).toBeGreaterThan(signLines('가야밀냉면해물칼국수').size)
   })
 })
+
+describe('넓은 쪽지에 적는 간판', () => {
+  it('판의 칸에서는 두 줄로 나누던 이름도 한 줄로 크게 적는다', () => {
+    expect(signLines('월화식당').lines).toEqual(['월화', '식당'])
+    expect(signLines('월화식당', true).lines).toEqual(['월화식당'])
+    expect(signLines('마포양지설렁탕', true).lines).toEqual(['마포양지설렁탕'])
+  })
+
+  it('한 줄로 적으면 글자가 너무 작아지는 이름은 나눈다', () => {
+    expect(signLines('마포원조떡볶이 공덕본점', true).lines).toHaveLength(2)
+  })
+})

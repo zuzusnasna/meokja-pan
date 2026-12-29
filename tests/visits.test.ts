@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { Treat } from '@/lib/store'
-import { askAbout, countIn, stamp, visited, type Visit } from '@/lib/visits'
+import { arrive, countIn, owedOf, stamp, visited, type Visit } from '@/lib/visits'
 
 const v = (region: string, slug: string, at = 1): Visit => ({ region, slug, sign: slug, at })
 const t = (slug: string, at: number, extra: Partial<Treat> = {}): Treat => ({
@@ -28,19 +28,26 @@ describe('발도장', () => {
   })
 })
 
-describe('지난번에 고른 집에 다녀왔는지 묻는다', () => {
-  const now = 100 * HOUR
-  it('한 시간이 지난 가장 최근 집을 묻는다', () => {
-    expect(askAbout([t('가', now - 30 * HOUR), t('나', now - 2 * HOUR)], [], now)?.slug).toBe('나')
-    expect(askAbout([t('가', now - 30 * HOUR), t('나', now - HOUR / 2)], [], now)?.slug).toBe('가')
+describe('아직 안 쏜 밥', () => {
+  const now = 1000 * HOUR
+  it('각서만 쓰고 아직 다녀오지 않은 집 가운데 가장 최근 것 하나를 알려 준다', () => {
+    expect(owedOf([t('가', now - 30 * HOUR), t('나', now - HOUR / 60)], [], now)?.slug, '각서를 쓴 바로 뒤에도 나온다').toBe('나')
   })
-  it('이미 찍었거나 안 갔다고 한 집, 두 주가 지난 집은 묻지 않는다', () => {
-    expect(askAbout([t('가', now - 2 * HOUR)], [v('mapo', '가')], now)).toBeNull()
-    expect(askAbout([t('가', now - 2 * HOUR, { skipped: true })], [], now)).toBeNull()
-    expect(askAbout([t('가', now - 15 * 24 * HOUR)], [], now)).toBeNull()
+  it('쐈다고 찍거나 안 갔다고 한 것, 두 주가 지난 것은 빼고 그 앞의 것을 알려 준다', () => {
+    const treats = [t('가', now - 30 * HOUR), t('나', now - 2 * HOUR)]
+    expect(owedOf(treats, arrive([], v('mapo', '나', now)), now)?.slug).toBe('가')
+    expect(owedOf([treats[0]!, { ...treats[1]!, skipped: true }], [], now)?.slug).toBe('가')
+    expect(owedOf([t('가', now - 15 * 24 * HOUR)], [], now)).toBeNull()
+  })
+  it('전에 다녀온 집이라도 새로 쓴 각서는 다시 쏴야 한다', () => {
+    const before = [v('mapo', '가', now - 100 * HOUR)]
+    expect(owedOf([t('가', now - HOUR)], before, now)?.slug).toBe('가')
+    const after = arrive(before, v('mapo', '가', now))
+    expect(after, '발도장은 하나로 남는다').toEqual([v('mapo', '가', now)])
+    expect(owedOf([t('가', now - HOUR)], after, now)).toBeNull()
   })
   it('가게 주소를 적지 않던 때의 기록은 건너뛴다', () => {
     const { slug: _, ...old } = t('가', now - 2 * HOUR)
-    expect(askAbout([old], [], now)).toBeNull()
+    expect(owedOf([old], [], now)).toBeNull()
   })
 })

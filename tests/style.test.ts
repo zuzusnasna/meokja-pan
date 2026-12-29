@@ -3,9 +3,9 @@ import { describe, expect, it } from 'vitest'
 
 /**
  * 화면의 여백, 글자, 색은 app/globals.css에 정해 둔 한 벌만 쓴다.
- * 그림의 일부인 글씨와 자리(판, 간판, 카드, 종이판)와 신문 지면은 저마다 치수가 있어 뺀다.
+ * 그림의 일부인 글씨와 자리(판, 통과 쪽지, 간판, 종이판)와 신문 지면은 저마다 치수가 있어 뺀다.
  */
-const DRAWN = ['Board', 'Dice', 'Newspaper', 'PairTable', 'Pieces', 'PrintPage', 'SayCard', 'Sign', 'Swagger', 'Thumb']
+const DRAWN = ['Board', 'Newspaper', 'PairTable', 'Pieces', 'PrintPage', 'Shelf', 'Sign', 'Swagger', 'Thumb']
 const root = new URL('../components/', import.meta.url)
 const sheets = readdirSync(root)
   .filter((f) => f.endsWith('.module.css') && !DRAWN.includes(f.replace('.module.css', '')))

@@ -1,36 +1,26 @@
+/*
+ * 휴대폰에서는 위에서부터 제목, 누가 언제 펴는 판인지, 판, 인원, 묻는 단추가 한 화면에 든다.
+ * 판 한 변(--side)은 화면 폭에 맞추되, 짧은 화면에서는 단추 자리를 남기고 줄어든다.
+ */
 .table {
-  --side: min(90vw, 560px, max(50dvh, 290px));
-  --sharp: 2;
+  --page: min(calc(100vw - 32px), 560px);
+  --side: min(var(--page), max(262px, calc(100dvh - 306px)));
   position: relative;
-  padding-top: 24px;
-  overflow-x: clip;
 }
 
 /* 담요 끝단 */
 .table::before {
   content: '';
-  position: absolute;
-  inset: 0 0 auto;
-  height: 22px;
-  background: var(--trim) 50% 0 / 36px 22px repeat-x;
-  box-shadow: 0 2px 5px rgb(0 0 0 / 0.35);
-}
-
-/* 화소가 촘촘한 휴대폰은 그대로 그려도 또렷하다. */
-@media (min-resolution: 2.5dppx) {
-  .table {
-    --sharp: 1;
-  }
+  display: block;
+  height: 9px;
+  background: var(--trim) 50% 0 / 14.7px 9px repeat-x;
 }
 
 .top {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  max-width: 1180px;
-  margin: 0 auto;
-  padding: 12px 16px 4px;
+  padding: 4px 16px 0;
 }
 
 .picks {
@@ -38,31 +28,129 @@
   gap: 8px;
 }
 
-.headline {
-  width: 100%;
-  margin-top: 8px;
+.intro {
+  width: var(--page);
+  margin: 4px auto 8px;
   color: var(--cream);
-  text-align: center;
 }
 
-/* 제목은 가장 좁은 휴대폰에서도 한 줄에 든다. --em은 글자 수로 어림한 길이다 */
-.headline b {
+.intro h1 {
+  font: 400 var(--t-title) / 1.2 var(--jua);
+  letter-spacing: -0.03em;
+}
+
+.intro > p {
+  margin-top: 4px;
+  color: var(--chalk);
+  font-size: var(--t-body);
+  line-height: 1.5;
+}
+
+/*
+ * 휴대폰에서는 동네 이름이 바로 위 고르는 칸에 있어, 제목을 한 줄로 줄인다.
+ * 글꼴이 늦게 와도 판이 밀리지 않게 제목은 한 줄, 아래 글은 두 줄 자리를 잡아 둔다.
+ */
+@media (max-width: 899px) {
+  .place {
+    display: none;
+  }
+
+  .intro h1 {
+    overflow: hidden;
+    white-space: nowrap;
+  }
+
+  .intro > p {
+    height: 3em;
+    overflow: hidden;
+  }
+}
+
+/* 펼친 휴대폰과 태블릿은 제목이 커진 만큼 판을 줄인다 */
+@media (min-width: 480px) {
+  .table {
+    --side: min(var(--page), max(262px, calc(100dvh - 328px)));
+  }
+}
+
+/* 두던 판이나 지난번 동네로 가는 띠. 설명이 있던 자리에 붙는다 */
+.back {
   display: block;
-  --fit: min(var(--t-block), calc((100vw - 32px) / var(--em)));
-  font: 400 var(--fit) / 1.25 var(--jua);
-  letter-spacing: -0.02em;
+  margin-top: 4px;
+  color: var(--ink);
+  background: var(--mark);
+  font: 400 var(--t-name)/44px var(--jua);
+  text-align: center;
+  text-underline-offset: 4px;
+}
+
+.stage {
+  width: var(--side);
+  margin: 0 auto;
+}
+
+.board {
+  --b: var(--side);
+  box-shadow:
+    0 4px 0 var(--edge),
+    0 14px 22px -4px rgb(10 28 21 / 0.6);
+}
+
+/* 숫자가 무엇인지, 어느 답에서 왔는지 판 바로 아래에 적는다 */
+.caption {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin: 8px 0 4px;
+  color: var(--chalk);
+  font-size: var(--t-note);
+  line-height: 1.4;
   white-space: nowrap;
 }
 
-.headline span {
-  display: block;
+.caption a {
+  color: var(--cream);
+}
+
+.fine {
+  width: var(--page);
+  margin: 0 auto;
   color: var(--chalk);
-  --fit: clamp(13px, calc((100vw - 32px) / 22.5), 15px);
-  font: 400 var(--fit) / 1.45 var(--body);
+  font-size: var(--t-small);
+}
+
+/* 자리가 모자라면 동네 이름이 아랫줄로 밀려 가려지고, 라운드와 단추 넷은 남는다 */
+.round {
+  display: flex;
+  flex-flow: row-reverse wrap;
+  justify-content: flex-end;
+  gap: 0 4px;
+  flex: 1;
+  min-width: 0;
+  height: 1.2em;
+  overflow: hidden;
+  padding: 0 0 0 12px;
+  color: var(--chalk);
+  font: 400 var(--t-body)/1.2 var(--jua);
+  white-space: nowrap;
+}
+
+.round span {
+  order: 1;
+}
+
+.round b {
+  color: var(--cream);
+  font-weight: 400;
+}
+
+.round i {
+  font-style: normal;
 }
 
 .tools {
   display: flex;
+  margin-right: -8px;
 }
 
 .tools button {
@@ -80,282 +168,140 @@
   opacity: 0.5;
 }
 
-.felt {
-  position: relative;
-}
-
-.stage {
-  position: relative;
-  width: 100%;
-  height: calc(var(--side) * var(--tall));
-  margin-top: calc(var(--side) * -0.052);
-  pointer-events: none;
-  perspective: calc(var(--side) * var(--distance));
-  perspective-origin: 50% var(--eye);
-}
-
-/* 두 배 크기로 그린 뒤 반으로 줄인다. 비스듬히 놓아도 작은 글자가 또렷하다. */
-.board {
-  --b: calc(var(--side) * var(--sharp));
-  position: absolute;
-  left: calc(50% - var(--b) / 2);
-  top: calc((var(--side) - var(--b)) * var(--pivot));
-  transform: scale3d(calc(1 / var(--sharp)), calc(1 / var(--sharp)), calc(1 / var(--sharp))) rotateX(var(--tilt));
-  transform-origin: 50% calc(var(--pivot) * 100%);
-  pointer-events: auto;
-  box-shadow:
-    0 calc(var(--b) * 0.006) 0 var(--edge),
-    0 calc(var(--b) * 0.014) 0 var(--rule),
-    0 calc(var(--b) * 0.065) calc(var(--b) * 0.08) rgb(0 0 0 / 0.5);
-}
-
-.center {
-  padding-top: calc(var(--b) * 0.045);
-  text-align: center;
-}
-
-.nick {
-  color: var(--red);
-  --drawn: calc(var(--b) * 0.128);
-  font: 400 var(--drawn) / 1 var(--yeon);
-  text-shadow: calc(var(--b) * 0.004) calc(var(--b) * 0.004) 0 var(--mark);
-  white-space: nowrap;
-}
-
-.edition {
-  margin-top: calc(var(--b) * 0.012);
-  --drawn: max(calc(var(--b) * 0.034), calc(13px * var(--sharp)));
-  font: 600 var(--drawn) / 1.3 var(--body);
-}
-
-.about {
-  position: absolute;
-  inset: auto 0 calc(var(--b) * 0.018);
-  color: var(--red-dark);
-  --drawn: max(calc(var(--b) * 0.036), calc(13px * var(--sharp)));
-  font: 600 var(--drawn) / 1.3 var(--body);
-  text-align: center;
-}
-
-.side,
-.more,
-.diary {
-  position: relative;
-  z-index: 1;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-}
-
-/*
- * 비스듬히 누운 판의 그림자가 이 종이 밑으로 들어간다. 종이가 완전히 불투명하면
- * 판의 맨 아랫줄까지 가려진 것으로 셈해 칠하지 않는 브라우저가 있어, 보이지 않을 만큼만 비치게 둔다.
- */
-.side {
-  opacity: 0.999;
-}
-
 .how {
-  width: min(100%, 560px);
+  display: block;
+  width: 100%;
   background: var(--yellow);
   border: 0;
-  border-bottom: 3px solid var(--ink);
-  font: 400 var(--t-name)/44px var(--jua);
+  font: 400 var(--t-name)/48px var(--jua);
   text-decoration: underline;
   text-underline-offset: 4px;
 }
 
-/* 한 판을 끝까지 둔 사람에게는 그림 대신 단추만 보인다 */
-.more .known {
+@media (max-width: 350px) {
+  .round i {
+    display: none;
+  }
+}
+
+/* 두는 동안에는 판을 위로 올려 단추까지 한 화면에 넣는다 */
+.play::before,
+.over::before {
   display: none;
-}
-
-.below {
-  width: min(100%, 560px);
-  padding: 8px 16px 0;
-}
-
-.below > div > p {
-  color: var(--chalk);
-}
-
-.below > div > p a {
-  color: var(--cream);
-}
-
-.fine {
-  padding: 8px 16px 20px;
-  color: var(--chalk);
-  font-size: var(--t-note);
-  text-align: center;
-}
-
-.chopsticks,
-.glass,
-.cap,
-.bill {
-  display: none;
-  position: absolute;
-  pointer-events: none;
-}
-
-.play,
-.over {
-  --side: min(92vw, 560px, max(44dvh, 268px));
 }
 
 .play .top,
 .over .top {
-  padding-block: 4px 8px;
+  padding-block: 0;
 }
 
-@media (min-width: 900px) {
-  .table {
-    --side: min(calc((100vw - 500px) / 1.12), 660px, max(calc(100dvh - 210px), 420px));
-    padding-bottom: 40px;
+.play .caption,
+.over .caption {
+  margin: 4px 0 0;
+}
+
+.play .fine,
+.over .fine {
+  padding-bottom: 32px;
+}
+
+.setup .fine {
+  padding-bottom: 24px;
+}
+
+@media (max-height: 600px) {
+  .setup .caption {
+    display: none;
   }
 
-  .play,
-  .over {
-    --side: min(calc((100vw - 500px) / 1.12), 700px, max(calc(100dvh - 130px), 420px));
+  .setup .stage {
+    margin-bottom: 12px;
+  }
+
+  .intro {
+    margin: 4px auto 8px;
+  }
+}
+
+/* 넓은 화면에서는 판을 왼쪽에 크게 펴고, 제목과 단추를 오른쪽에 세운다 */
+@media (min-width: 900px) {
+  .table {
+    --page: 100%;
+    --side: min(calc(100vw - 540px), 660px, max(460px, calc(100dvh - 160px)));
+  }
+
+  .game {
+    display: grid;
+    grid-template: auto auto 1fr / var(--side) 420px;
+    grid-template-areas:
+      'top top'
+      'stage intro'
+      'stage side';
+    gap: 0 48px;
+    justify-content: center;
+    padding-bottom: 48px;
   }
 
   .top {
-    padding: 24px 28px 0;
+    grid-area: top;
+    padding: 20px 0 24px;
   }
 
-  .headline {
+  .intro {
+    grid-area: intro;
     width: auto;
-    order: 1;
-    margin: 0 auto 0 24px;
-    text-align: left;
+    margin: 0 0 24px;
   }
 
-  .headline b {
-    font-size: var(--t-block);
+  .intro h1 {
+    text-wrap: balance;
   }
 
-  .headline span {
+  .intro > p {
+    margin-top: 12px;
+    font-size: var(--t-name);
+    line-height: 1.6;
+  }
+
+  .stage {
+    grid-area: stage;
+    margin: 0;
+  }
+
+  .side {
+    grid-area: side;
+  }
+
+  .caption {
+    margin-top: 20px;
     font-size: var(--t-body);
   }
 
-  .picks,
-  .tools {
-    order: 2;
+  .fine {
+    margin-top: 16px;
   }
 
-  .felt {
+  .play .caption,
+  .over .caption {
+    margin-top: 20px;
+  }
+
+  .play .side,
+  .over .side {
+    grid-area: 2 / 2 / 4 / 3;
+  }
+
+  .side > div + div {
+    margin-top: 16px;
+  }
+
+  /* 판 아래도 같은 두 줄에 맞춘다. 이번 주 표는 판 밑에, 노는 법은 단추 밑에 온다 */
+  .below {
     display: grid;
-    grid-template-columns: calc(var(--side) * 1.12) 430px;
-    gap: 32px;
-    align-items: center;
+    grid-template-columns: var(--side) 420px;
+    gap: 0 48px;
     justify-content: center;
-    padding-top: 16px;
-  }
-
-  /* 시작하기 전에는 판과 단추의 윗줄을 맞추고, 흐름과 기록은 판 아래에 둔다 */
-  .setup .felt {
     align-items: start;
-  }
-
-  .setup :is(.more, .diary) {
-    align-items: stretch;
-    margin-top: 24px;
-  }
-
-  .setup .more {
-    grid-area: 2 / 1 / 3 / 2;
-  }
-
-  .setup .diary {
-    grid-area: 2 / 2 / 3 / 3;
-  }
-
-  .setup :is(.more, .diary) > * {
-    flex: 1;
-    width: 100%;
-  }
-
-  .setup .fine {
-    grid-area: 4 / 1 / 5 / 3;
-  }
-
-  .how {
-    display: none;
-  }
-
-  .more .known {
-    display: flex;
-  }
-}
-
-@media (min-width: 1180px) {
-  .chopsticks,
-  .glass,
-  .cap,
-  .bill {
-    display: block;
-  }
-
-  .chopsticks {
-    left: calc(50% - var(--side) / 2 - 318px);
-    top: 24%;
-    width: 62px;
-    transform: rotate(11deg);
-  }
-
-  .glass {
-    right: max(10px, calc(50% - var(--side) / 2 - 322px));
-    bottom: -4px;
-    width: 92px;
-  }
-
-  .cap {
-    right: calc(50% - var(--side) / 2 - 130px);
-    bottom: -8px;
-    width: 62px;
-    transform: rotate(-18deg);
-  }
-
-  .bill {
-    left: calc(50% - var(--side) / 2 - 330px);
-    bottom: 30px;
-    width: 172px;
-    box-shadow: 5px 6px 0 rgb(10 28 21 / 0.4);
-    transform: rotate(-24deg);
-  }
-
-  .bill + .bill {
-    transform: translate(16px, 10px) rotate(-10deg);
-  }
-
-  .bill + .bill + .bill {
-    transform: translate(26px, 30px) rotate(5deg);
-  }
-
-  /* 판 아래에 흐름과 기록이 있을 때는 판 높이에 맞춰 놓는다 */
-  .setup :is(.glass, .cap, .bill) {
-    bottom: auto;
-  }
-
-  .setup .bill {
-    top: calc(var(--side) * 0.71);
-  }
-
-  .setup .glass {
-    top: calc(var(--side) * 0.7);
-  }
-
-  .setup .cap {
-    top: calc(var(--side) * 0.86);
-  }
-}
-
-/* 화면이 낮으면 잔과 병뚜껑이 출처를 가린다. */
-@media (max-height: 789px) {
-  .glass,
-  .cap {
-    display: none;
   }
 }
 

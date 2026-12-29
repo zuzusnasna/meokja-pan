@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { slowPhone } from './player'
+import { askButton, can, slowPhone } from './player'
 
 test('스크립트가 켜지기 전에 고른 인원과 적은 이름이 그대로 남는다', async ({ page }) => {
   const wake = await slowPhone(page, '/seoul-mapo')
@@ -11,12 +11,14 @@ test('스크립트가 켜지기 전에 고른 인원과 적은 이름이 그대�
   await expect(page.getByRole('radio', { name: '둘' })).toBeChecked()
 })
 
-test('스크립트가 켜지기 전에 누른 주사위도 고른 인원으로 시작한다', async ({ page }) => {
+test('스크립트가 켜지기 전에 물어도 고른 AI와 인원으로 시작한다', async ({ page }) => {
   const wake = await slowPhone(page, '/seoul-mapo')
+  await can(page, '클로드').click()
   await page.getByText('둘', { exact: true }).click()
   await page.getByLabel('1번째 사람 이름').fill('민수')
-  await page.getByRole('button', { name: '주사위 굴리기' }).click()
+  await askButton(page).click()
   wake()
+  await expect(page.getByText('클로드의 답', { exact: true })).toBeVisible()
   await expect(page.locator('[data-phase]')).toHaveAttribute('data-phase', 'play')
   // 앉는 순서는 섞는다. 두 사람과 AI 둘이 앉았는지만 본다
   const seats = page.getByRole('list', { name: '참가자와 남은 돈' }).locator('b')
@@ -47,7 +49,7 @@ test('스크립트가 켜지기 전에 찍은 내일 쏠 AI도 남는다', async
   await gpt.click()
   wake()
   await expect(gpt).toHaveAttribute('aria-pressed', 'true')
-  await expect(page.getByText(/GPT.*찍었습니다/)).toBeVisible()
+  await expect(page.getByText(/^내일 쏠 AI로 GPT를 찍었습니다/)).toBeVisible()
 })
 
 test('며칠 전에 만든 쪽에서 스크립트가 켜지기 전에 찍어도 누른 날의 내일로 적는다', async ({ page }) => {

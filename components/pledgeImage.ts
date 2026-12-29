@@ -4,7 +4,7 @@ import type { Shop } from '@/lib/board/pool'
 import { weekText } from '@/lib/format'
 import type { Pledge } from '@/lib/game/pledge'
 import { INK, RED, STREET } from '@/lib/palette'
-import { Figure, type FigureKind } from './Figure'
+import { Drawn, type FigureKind } from './Drawn'
 
 interface Info {
   shop: Shop
@@ -38,7 +38,7 @@ function wrap(ctx: CanvasRenderingContext2D, text: string, width: number): strin
 
 async function figureImage(kind: FigureKind): Promise<HTMLImageElement> {
   const { renderToStaticMarkup } = await import('react-dom/server')
-  const svg = renderToStaticMarkup(createElement(Figure, { kind })).replace('<svg', '<svg xmlns="http://www.w3.org/2000/svg" width="320" height="320"')
+  const svg = renderToStaticMarkup(createElement(Drawn, { kind })).replace('<svg', '<svg xmlns="http://www.w3.org/2000/svg" width="320" height="320"')
   const image = new Image()
   image.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`
   await image.decode()

@@ -21,7 +21,7 @@ const config: NextConfig = {
   agentRules: false,
   devIndicators: false,
   experimental: { agentUpgrade: false },
-  outputFileTracingIncludes: { '/**': ['./data/boards.json.gz', './assets/fonts/*.woff'] },
+  outputFileTracingIncludes: { '/**': ['./data/boards.json.gz', './assets/fonts/*.woff', './assets/pieces/*.png'] },
   headers: async () => [
     {
       source: '/:path*',

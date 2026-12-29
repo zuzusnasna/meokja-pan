@@ -3,8 +3,9 @@ import type { ReactNode, RefObject } from 'react'
 import type { Shop } from '@/lib/board/pool'
 import { Signboard } from './Deed'
 import styles from './Guide.module.css'
-import { Die, PledgeSlip } from './HowTo'
+import { Figure } from './Figure'
 import { Close } from './icons'
+import { PledgeSlip } from './PledgeSlip'
 import { Bill } from './Things'
 
 type Sheet = RefObject<HTMLDialogElement | null>
@@ -34,8 +35,8 @@ export function Guide({ ref, shop }: { ref: Sheet; shop: Shop }) {
           누가 쏠지, 어디로 갈지.
         </h2>
         <ol>
-          <Step art={<Die />} title="굴려서 동네를 돕니다">
-            휴대폰 하나를 돌려 가며 합니다. 빈자리에는 AI가 앉습니다.
+          <Step art={<Figure kind="tuna" pose="open" size={76} />} title="AI 하나를 골라 묻습니다">
+            그 AI가 4주 동안 댄 집 가운데 하나가 나오고, 말이 그 집으로 갑니다. 자주 댄 집일수록 잘 나옵니다.
           </Step>
           <Step
             art={
@@ -43,9 +44,9 @@ export function Guide({ ref, shop }: { ref: Sheet; shop: Shop }) {
                 <Signboard shop={shop} seal="sold" />
               </div>
             }
-            title="마음에 드는 집을 삽니다"
+            title="빈집이면 살 수 있습니다"
           >
-            모두 AI가 추천한 집입니다. 여러 AI가 부른 집일수록 비쌉니다.
+            여러 AI가 자주 부른 집일수록 비쌉니다.
           </Step>
           <Step
             art={
@@ -56,7 +57,7 @@ export function Guide({ ref, shop }: { ref: Sheet; shop: Shop }) {
             }
             title="남의 집에서는 밥값을 냅니다"
           >
-            8라운드가 끝나면 남은 돈과 땅값을 더해 등수를 매깁니다.
+            남이 산 집을 덜 대는 AI에게 물어 피합니다. 8라운드가 끝나면 남은 돈과 땅값을 더합니다.
           </Step>
           <Step
             art={

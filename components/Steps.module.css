@@ -43,9 +43,11 @@
   text-underline-offset: 4px;
 }
 
-.die svg {
-  width: 74px;
-  height: 74px;
+/* 열린 통은 뚜껑이 위로 서 있어, 발치를 칸 아래에 맞춘다 */
+.can img {
+  width: 78px;
+  height: auto;
+  margin: -28px 0 -20px;
 }
 
 .sign > div {
@@ -88,9 +90,9 @@
     font-size: var(--t-name);
   }
 
-  .die svg {
-    width: 118px;
-    height: 118px;
+  .can img {
+    width: 106px;
+    margin-bottom: -8px;
   }
 
   .sign > div {

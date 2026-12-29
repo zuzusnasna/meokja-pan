@@ -11,7 +11,7 @@
   border-top: 1.5px dashed var(--rule);
 }
 
-.quotes li > svg {
+.quotes li > img {
   flex: none;
   width: 44px;
   height: 44px;

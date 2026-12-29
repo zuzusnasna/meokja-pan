@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { assetsOf, play } from '@/lib/game/engine'
 import { aiAction } from '@/lib/game/ai'
-import { logOf, matchOf, matchTable, momentsOf, wealthOf } from '@/lib/game/match'
+import { logOf, matchOf, matchTable, momentsOf, wealthOf, whyOf } from '@/lib/game/match'
+import { won } from '@/lib/format'
 import { archive, modelsInOrder as models, regions } from '@/lib/server/boards'
 
 const day = '2026-12-28'
@@ -28,24 +29,29 @@ describe('AI 여섯이 두는 판', () => {
   it('같은 날 같은 동네면 결과가 같고, 날이나 동네나 차림이 다르면 다른 판이다', () => {
     const shops = archive.pools['seoul-mapo']!
     expect(matchOf(shops.bap, models, at('seoul-mapo'))).toEqual(mapo)
-    const dice = (m: ReturnType<typeof matchOf>) => m.frames.flatMap((f) => (f.event.type === 'dice' ? [f.event.dice.join('')] : [])).join(' ')
-    expect(dice(matchOf(shops.bap, models, at('seoul-mapo', '2026-12-29')))).not.toBe(dice(mapo))
-    expect(dice(matchOf(shops.coffee, models, at('seoul-mapo', day, 'coffee')))).not.toBe(dice(mapo))
-    expect(new Set(all.map(({ match }) => dice(match))).size).toBe(regions.length)
+    const told = (m: ReturnType<typeof matchOf>) => m.frames.flatMap((f) => (f.event.type === 'answer' ? [`${f.event.ai}${f.event.shop}`] : [])).join(' ')
+    expect(told(matchOf(shops.bap, models, at('seoul-mapo', '2026-12-29')))).not.toBe(told(mapo))
+    expect(told(matchOf(shops.coffee, models, at('seoul-mapo', day, 'coffee')))).not.toBe(told(mapo))
+    expect(new Set(all.map(({ match }) => told(match))).size).toBe(regions.length)
   })
 
   it('AI를 어떤 순서로 넘겨도 같은 판이다', () => {
     expect(matchOf(archive.pools['seoul-mapo']!.bap, [...models].reverse(), at('seoul-mapo'))).toEqual(mapo)
   })
 
-  it('AI는 자기가 답변에서 부른 집만 산다', () => {
+  it('AI는 자기에게만 묻고, 자기가 답변에서 댄 집만 산다', () => {
     let bought = 0
     for (const { match } of all)
-      for (const { event, game } of match.frames)
+      for (const { event, game } of match.frames) {
+        if (event.type === 'answer') {
+          expect(event.ai).toBe(game.seats[event.seat]!.ai)
+          if (event.shop !== null) expect(game.board.shops[event.shop]!.ais).toContain(event.ai)
+        }
         if (event.type === 'bought') {
           bought++
           expect(game.board.shops[event.shop]!.ais).toContain(game.seats[event.seat]!.ai)
         }
+      }
     expect(bought).toBeGreaterThan(regions.length)
   })
 
@@ -89,16 +95,34 @@ describe('대국의 결과', () => {
 })
 
 describe('이긴 까닭과 진 까닭', () => {
-  it('한 곳도 사지 못한 꼴찌는 그 까닭을 적고, 파산까지 했으면 한 줄로 적는다', () => {
-    const poor = all.filter(({ match }) => !match.frames.some((f) => f.event.type === 'bought' && f.event.seat === match.payer))
-    expect(poor.length).toBeGreaterThan(0)
-    for (const { match } of poor) {
-      const mine = momentsOf(match).filter((m) => m.seat === match.payer && m.kind !== 'bill')
-      const broke = match.game.players[match.payer]!.out > 0
-      expect(mine.map((m) => m.kind)).toEqual([broke ? 'broke' : 'none'])
-      expect(mine[0]!.text).toMatch(broke ? /한 곳도 사지 못한 채 파산했습니다/ : /한 곳도 사지 못했습니다/)
+  const tolls = ({ frames }: ReturnType<typeof matchOf>) => frames.flatMap((f) => (f.event.type === 'paid' ? [f.event] : []))
+  it('꼴찌는 남이 산 집을 몇 번 대서 밥값을 얼마나 냈는지 적는다', () => {
+    let told = 0
+    for (const { match } of all) {
+      const mine = tolls(match).filter((e) => e.seat === match.payer)
+      const { payer } = whyOf(match)
+      expect(payer).toContain(match.game.seats[match.payer]!.name)
+      if (mine.length === 0) continue
+      told++
+      expect(payer).toContain('남이 산 집을')
+      expect(payer).toContain(won(mine.reduce((sum, e) => sum + e.amount, 0)))
     }
-    for (const { match } of all.filter((x) => !poor.includes(x))) expect(momentsOf(match).some((m) => m.kind === 'none')).toBe(false)
+    expect(told, '거의 모든 꼴찌는 밥값을 내다가 졌다').toBeGreaterThan(regions.length * 0.8)
+  })
+
+  it('1등은 밥값을 가장 많이 받은 집을 적는다', () => {
+    for (const { match } of all) {
+      const mine = tolls(match).filter((e) => e.to === match.winner)
+      const { winner } = whyOf(match)
+      expect(winner).toContain(match.game.seats[match.winner]!.name)
+      expect(winner).not.toMatch(/undefined|NaN/)
+      if (mine.length === 0) continue
+      const by = new Map<number, number>()
+      for (const e of mine) by.set(e.shop, (by.get(e.shop) ?? 0) + e.amount)
+      const best = [...by].sort((a, b) => b[1] - a[1])[0]!
+      expect(winner).toContain(match.game.board.shops[best[0]]!.sign)
+      expect(winner).toContain(won(best[1]))
+    }
   })
 
   it('1라운드에 앞서 끝까지 간 1등은 한 번도 내주지 않았다고 적는다', () => {
@@ -109,15 +133,18 @@ describe('이긴 까닭과 진 까닭', () => {
 })
 
 describe('기보', () => {
-  it('차례마다 누가 몇을 굴려 무엇을 했는지 한 줄씩 남긴다', () => {
+  it('차례마다 어느 집을 대서 무슨 일이 있었는지 한 줄씩 남긴다', () => {
     for (const { match } of all.slice(0, 10)) {
       const log = logOf(match)
       expect(log.length).toBe(match.frames.filter((f) => f.event.type === 'turn' || f.event.type === 'skip').length + 1)
       expect(log[0]).toMatchObject({ round: 1, seat: 0 })
+      const signs = match.game.board.shops.map((s) => s.sign)
       for (const t of log) {
         expect(t.notes.length, JSON.stringify(t)).toBeGreaterThan(0)
         expect(t.notes.join(' ')).not.toMatch(/undefined|NaN/)
+        if (t.said !== null) expect(signs).toContain(t.said)
       }
+      expect(log.filter((t) => t.said).length).toBe(match.frames.filter((f) => f.event.type === 'answer' && f.event.shop !== null).length)
     }
   })
 

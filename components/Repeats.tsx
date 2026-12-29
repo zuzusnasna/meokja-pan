@@ -25,7 +25,7 @@ interface Props {
 
 const short = (week: string) => week.split('-').slice(1).map(Number).join('/')
 
-/** 되풀이해 물은 결과. AI의 추천도 물을 때마다 바뀐다는 것이 주사위로 정하는 까닭이다. */
+/** 되풀이해 물은 결과. AI의 추천이 물을 때마다 바뀐다는 것이 AI를 주사위로 쓰는 까닭이다. */
 export function Repeats({ region, menu, weeks, echo, models, kin }: Props) {
   const rows = rowsOf(weeks, models)
   if (rows.length < 2) return null
@@ -85,7 +85,7 @@ export function Repeats({ region, menu, weeks, echo, models, kin }: Props) {
         <p className={styles.echo}>
           AI {native(models.length)} 곳에 {echo.asks}번 물어 나온 {region.nick} {what} {echo.total}곳 가운데 {echo.once}곳은 한 번 나오고 끝이었습니다.
         </p>
-        <p className={styles.so}>AI마다, 물을 때마다 말이 바뀌니 오늘은 주사위로 정합시다.</p>
+        <p className={styles.so}>AI는 물을 때마다 다른 집을 댑니다. 그래서 주사위로 씁니다.</p>
       </div>
     </section>
   )

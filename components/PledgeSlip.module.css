@@ -1,0 +1,43 @@
+.pledge {
+  position: relative;
+  width: 112px;
+  height: 128px;
+  padding: 12px 12px;
+  background: var(--paper-light);
+  border: 2.5px solid var(--ink);
+  transform: rotate(-3deg);
+}
+
+.pledge b {
+  display: block;
+  margin-bottom: 8px;
+  font: 400 var(--t-head)/1 var(--jua);
+  text-align: center;
+}
+
+.pledge i {
+  display: block;
+  height: 3px;
+  margin-bottom: 8px;
+  background: var(--edge);
+}
+
+.pledge i:nth-of-type(3) {
+  width: 55%;
+}
+
+.pledge svg {
+  position: absolute;
+  right: 7px;
+  bottom: 5px;
+  width: 44px;
+  height: 54px;
+  transform: rotate(9deg);
+}
+
+.pledge path {
+  fill: none;
+  stroke: var(--red);
+  stroke-width: 3.2;
+  stroke-linecap: round;
+}

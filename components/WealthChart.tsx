@@ -1,7 +1,7 @@
 import { faceOf } from '@/lib/ais'
 import { won } from '@/lib/format'
 import { wealthOf, type Match } from '@/lib/game/match'
-import { Figure } from './Figure'
+import { photoOf } from './Figure'
 import styles from './WealthChart.module.css'
 
 const W = 360
@@ -63,9 +63,7 @@ export function WealthChart({ match }: { match: Match }) {
         {ranking.map((s, i) => (
           <g key={s} className={`${styles.name} ${toneOf(s)}`}>
             <path d={`M${x(last) + 4} ${y(lines[s]!.at(-1)!).toFixed(1)}L${x(last) + 12} ${spots[i]!.toFixed(1)}`} className={styles.lead} />
-            <svg x={x(last) + 13} y={spots[i]! - 13} width={26} height={26}>
-              <Figure kind={faceOf(opening.seats[s]!.ai!).can} />
-            </svg>
+            <image href={photoOf(faceOf(opening.seats[s]!.ai!).can)} x={x(last) + 10} y={spots[i]! - 19} width={34} height={34} />
             <text x={x(last) + 41} y={spots[i]! + 5}>
               {name(s).replace('네이버 ', '')}
             </text>

@@ -1,0 +1,248 @@
+.shelf {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+  text-align: center;
+}
+
+.shelf > p {
+  margin-top: calc(var(--k) * 8);
+  font: 400 max(17px, calc(var(--k) * 18)) / 1.2 var(--jua);
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+
+.cans {
+  flex: 1;
+  display: grid;
+  grid-template: repeat(2, 1fr) / repeat(3, minmax(0, 1fr));
+  margin: 0 calc(var(--k) * 2) calc(var(--k) * 6);
+  transition: opacity 0.15s;
+}
+
+.can {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.can img {
+  width: calc(var(--k) * 74);
+  height: calc(var(--k) * 74);
+  margin: calc(var(--k) * -20) 0 calc(var(--k) * -15);
+  transition: transform 0.16s ease-out;
+}
+
+.can span {
+  position: relative;
+  padding: 0 4px;
+  font: 600 max(13px, calc(var(--k) * 13)) / 1.35 var(--body);
+  letter-spacing: -0.04em;
+  white-space: nowrap;
+}
+
+/* 판이 작아지는 짧은 휴대폰에서는 긴 이름을 두 줄로 적는다 */
+@media (max-width: 340px), (max-height: 600px) {
+  .can span {
+    padding: 0;
+    line-height: 1.1;
+    white-space: normal;
+  }
+}
+
+/* 고른 통은 들려 있고, 이름에 형광펜을 긋는다 */
+.can:has(:checked) img {
+  transform: translateY(-9%) scale(1.13);
+}
+
+.can:has(:checked) span {
+  background: linear-gradient(transparent 38%, var(--mark) 38%);
+}
+
+.can:has(:focus-visible) span {
+  outline: 3px solid var(--blue);
+  outline-offset: 1px;
+}
+
+/* 지금 물을 수 없는 통은 물러나 있는다 */
+.can:has(:disabled) {
+  cursor: default;
+}
+
+.can:has(:disabled):not(:has(:checked)) {
+  opacity: 0.35;
+}
+
+/* 남의 가게에 설 확률만큼 빨갛다 */
+.can i {
+  width: 62%;
+  height: 4px;
+  margin-top: 1px;
+  background: linear-gradient(90deg, var(--red) calc(var(--risk) * 100%), var(--edge) 0);
+}
+
+.shelf[data-open] :is(.cans, p) {
+  opacity: 0;
+}
+
+.opened {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  justify-content: center;
+}
+
+/* 고른 자리에서 가운데로 나와 커진다 */
+.big {
+  position: absolute;
+  bottom: calc(var(--k) * -26);
+  width: calc(var(--k) * 146);
+  height: auto;
+  transform-origin: 47.7% 80%;
+}
+
+.opened[data-step='shake'] .big {
+  animation:
+    out calc(260ms * var(--pace)) ease-out,
+    shake calc(170ms * var(--pace)) linear calc(260ms * var(--pace)) infinite;
+}
+
+@keyframes out {
+  0% {
+    transform: translate(calc(var(--col) * var(--k) * 70), calc(var(--row) * var(--k) * 80 - var(--k) * 10)) scale(0.55);
+  }
+}
+
+@keyframes shake {
+  0%,
+  100% {
+    transform: rotate(0);
+  }
+  25% {
+    transform: translate(calc(var(--k) * -5), calc(var(--k) * -4)) rotate(-9deg);
+  }
+  75% {
+    transform: translate(calc(var(--k) * 5), calc(var(--k) * -4)) rotate(9deg);
+  }
+}
+
+.opened[data-step='open'] .big {
+  animation: pop calc(240ms * var(--pace)) ease-out;
+}
+
+@keyframes pop {
+  0% {
+    transform: scale(1.08, 0.86);
+  }
+  55% {
+    transform: scale(0.95, 1.08);
+  }
+}
+
+/* 통에 든 것과 같은 쪽지. 빨간 줄이 위에 있다 */
+.slip {
+  --w: calc(var(--k) * 168);
+  --h: calc(var(--k) * 46);
+  position: absolute;
+  top: calc(var(--k) * 8);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: calc(var(--k) * 184);
+  padding: calc(var(--k) * 11) 4px calc(var(--k) * 6);
+  background: linear-gradient(var(--red) calc(var(--k) * 5), var(--sheet) 0);
+  box-shadow:
+    0 1px 1px rgb(43 29 20 / 0.4),
+    0 6px 14px rgb(43 29 20 / 0.28);
+  transform: rotate(-1.5deg);
+  animation: rise calc(360ms * var(--pace)) cubic-bezier(0.2, 0.9, 0.3, 1.15);
+}
+
+@keyframes rise {
+  0% {
+    opacity: 0;
+    transform: translateY(calc(var(--k) * 92)) scale(0.3) rotate(8deg);
+  }
+  30% {
+    opacity: 1;
+  }
+}
+
+.slip small,
+.slip > span:last-child {
+  color: var(--ink-soft);
+  font: 600 max(13px, calc(var(--k) * 13)) / 1.3 var(--body);
+}
+
+.slip > :global([data-sign]) {
+  height: var(--h);
+}
+
+.slip b {
+  font: 400 calc(var(--k) * 20) / 1.9 var(--jua);
+}
+
+/* 사거나 단골이 되면 쪽지에 도장을 찍는다 */
+.slip em {
+  position: absolute;
+  left: 50%;
+  top: 52%;
+  padding: 4px 8px 2px;
+  color: var(--red);
+  background: rgb(255 250 240 / 0.86);
+  border: 4px solid var(--red);
+  border-radius: 6px;
+  --drawn: calc(var(--k) * 36);
+  font: 400 var(--drawn) / 1 var(--jua);
+  white-space: nowrap;
+  transform: translate(-50%, -50%) rotate(-11deg);
+  animation: thump 0.24s cubic-bezier(0.2, 0.9, 0.3, 1);
+}
+
+.slip .regular {
+  padding: 12px 8px 12px;
+  color: var(--blue);
+  border-color: var(--blue);
+  border-radius: 50%;
+  --drawn: calc(var(--k) * 26);
+}
+
+@keyframes thump {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -50%) rotate(-24deg) scale(2.3);
+  }
+  70% {
+    opacity: 1;
+    transform: translate(-50%, -50%) rotate(-10deg) scale(0.93);
+  }
+}
+
+.taxi {
+  position: absolute;
+  bottom: calc(var(--k) * 26);
+}
+
+.taxi svg {
+  width: calc(var(--k) * 124);
+  height: calc(var(--k) * 80);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .can img {
+    transition: none;
+  }
+
+  .opened .big,
+  .opened[data-step] .big,
+  .slip,
+  .slip em {
+    animation: none;
+  }
+}

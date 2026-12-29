@@ -31,6 +31,8 @@ export function MatchBook({ region, menu, week, day: firstDay, shops, models }: 
   const { game, ranking, winner, payer, shop } = match
   const { seats, board } = game
   const [top, last] = [seats[winner]!.name, seats[payer]!.name]
+  /** 한 번이라도 가게를 산 자리 */
+  const bought = new Set(match.frames.flatMap(({ event: e }) => (e.type === 'bought' ? [e.seat] : [])))
   const turns = useMemo(() => logOf(match), [match])
   const rounds = [...new Set(turns.map((t) => t.round))]
   const meal = menu === 'bap' ? '밥값' : '커피값'
@@ -77,7 +79,9 @@ export function MatchBook({ region, menu, week, day: firstDay, shops, models }: 
                       ? homes.map((i) => <span key={i}>{sign(i)}</span>)
                       : game.players[s]!.out
                         ? '파산해서 모두 넘겼습니다'
-                        : '한 곳도 사지 못했습니다'}
+                        : bought.has(s)
+                          ? '밥값이 모자라 모두 넘겼습니다'
+                          : '한 곳도 사지 못했습니다'}
                   </span>
                 </li>
               )
@@ -100,14 +104,8 @@ export function MatchBook({ region, menu, week, day: firstDay, shops, models }: 
                       <Figure kind={faceOf(seats[t.seat]!.ai!).can} />
                       <div>
                         <b>{seats[t.seat]!.name}</b>
-                        {t.dice.map((dice, j) => (
-                          <span key={j} className={styles.dice} role="img" aria-label={`${dice[0]}와 ${dice[1]}`}>
-                            {dice.map((n, k) => (
-                              <Pips key={k} n={n} />
-                            ))}
-                          </span>
-                        ))}
-                        <p>{t.notes.join('. ')}.</p>
+                        {t.said && <span className={styles.said}>{t.said}</span>}
+                        {t.notes.length > 0 && <p>{t.notes.join('. ')}.</p>}
                       </div>
                     </li>
                   ))}
@@ -118,8 +116,8 @@ export function MatchBook({ region, menu, week, day: firstDay, shops, models }: 
       </section>
 
       <p className={styles.note}>
-        주사위는 먹자판이 굴리고, AI 자리는 자기가 추천한 집이면 사고 아니면 지나가는 규칙대로 둡니다. AI가 직접 두는 것이 아니며, 이긴 AI의 추천이 더 맛있다는
-        뜻도 아닙니다. 판에 오른 가게와 땅값은{' '}
+        통에는 최근 4주 동안 그 AI가 실제로 댄 집이 댄 횟수만큼 들어 있고, 어느 쪽지가 나올지는 날짜로 정합니다. AI를 새로 부르지 않으며, 이긴 AI의 추천이 더
+        맛있다는 뜻도 아닙니다. 판에 오른 가게와 땅값은{' '}
         <a href={GENRANK} target="_blank" rel="noreferrer">
           출처: GenRank.com
         </a>
@@ -128,15 +126,3 @@ export function MatchBook({ region, menu, week, day: firstDay, shops, models }: 
     </article>
   )
 }
-
-const DOTS = [[4], [2, 6], [2, 4, 6], [0, 2, 6, 8], [0, 2, 4, 6, 8], [0, 2, 3, 5, 6, 8]]
-
-/** 눈금 하나. 1은 우리 주사위처럼 빨갛다. */
-const Pips = ({ n }: { n: number }) => (
-  <svg viewBox="0 0 24 24" aria-hidden="true">
-    <rect x={1.2} y={1.2} width={21.6} height={21.6} rx={5} fill="#fffef6" stroke="#2b1d14" strokeWidth={2} />
-    {DOTS[n - 1]!.map((d) => (
-      <circle key={d} cx={6.5 + (d % 3) * 5.5} cy={6.5 + Math.floor(d / 3) * 5.5} r={n === 1 ? 3.4 : 2.1} fill={n === 1 ? '#c3311e' : '#2b1d14'} />
-    ))}
-  </svg>
-)

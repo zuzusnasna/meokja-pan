@@ -2,7 +2,8 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { ImageResponse } from 'next/og'
 import type { CSSProperties, ReactElement } from 'react'
-import { Figure, type FigureKind } from '../../components/Figure.tsx'
+import { CANS, type FigureKind } from '../../components/Drawn.tsx'
+import type { Pose } from '../../components/Figure.tsx'
 import { Stack, stackHeight, unitOf } from '../../components/Money.tsx'
 import type { Menu, Shop } from '../board/pool.ts'
 import { signFace, signLines } from '../board/sign.ts'
@@ -98,18 +99,22 @@ function SignCell({ shop }: { shop: Shop }) {
   )
 }
 
-/** 그림 그리는 도구는 svg 안의 컴포넌트를 모르므로 말 그림을 미리 글자로 바꿔 넘긴다. */
+/** 그림 그리는 도구는 svg 안의 컴포넌트를 모르므로 미리 글자로 바꿔 넘긴다. */
 async function drawings() {
   const { renderToStaticMarkup } = await import('react-dom/server')
-  const drawing = (svg: ReactElement) =>
+  return (svg: ReactElement) =>
     `data:image/svg+xml;base64,${Buffer.from(renderToStaticMarkup(svg).replace('<svg', '<svg xmlns="http://www.w3.org/2000/svg"')).toString('base64')}`
-  return { drawing, can: (kind: FigureKind) => drawing(<Figure kind={kind} />) }
 }
-const pictures = async () => (await drawings()).can
 
-/** 단체방에 주소를 붙이면 뜨는 그림. 그 동네 판에 오른 간판 여섯 개를 보여 준다. */
+/** 화면에 쓰는 것과 같은 사진 */
+function Photo({ kind, pose = 'closed', size, style }: { kind: FigureKind; pose?: Pose; size: number; style?: CSSProperties }) {
+  const file = `${kind}-${CANS.some((c) => c === kind) ? pose : 'stand'}.png`
+  const src = `data:image/png;base64,${readFileSync(join(process.cwd(), 'assets/pieces', file)).toString('base64')}`
+  return <img src={src} width={size} height={pose === 'open' ? size * 1.42 : size} alt="" style={style} />
+}
+
+/** 단체방에 주소를 붙이면 뜨는 그림. 그 동네 판에 오른 간판 여섯 개와 열린 통을 보여 준다. */
 export async function shareCard(slug: string, menu: Menu) {
-  const mandu = (await pictures())('mandu')
   const region = regionOf(slug)!
   const pool = archive.pools[slug]![menu].filter((s) => signFace(s.sign) !== 'plex')
   // 골목마다 고르게 보이도록 비싼 골목에서 두 집씩, 나머지에서 한 집씩 고른다.
@@ -127,11 +132,11 @@ export async function shareCard(slug: string, menu: Menu) {
           <div style={{ position: 'absolute', left: 0, top: 0, color: RED }}>먹자판</div>
         </div>
         <div style={{ marginTop: 34, fontSize: region.nick.length > 3 ? 116 : 150, lineHeight: 1, letterSpacing: '-0.03em' }}>{region.nick}</div>
-        <div style={{ marginTop: 14, fontSize: 42, lineHeight: 1.3 }}>{menu === 'bap' ? '맛집 걸고 하는 밥값 내기' : '카페 걸고 하는 커피값 내기'}</div>
-        <div style={{ ...column, marginTop: 26, color: '#ffd766', fontSize: 34, lineHeight: 1.35 }}>
-          <div>1등이 고르고,</div>
-          <div>꼴찌가 쏩니다</div>
+        <div style={{ ...column, marginTop: 14, fontSize: 42, lineHeight: 1.3 }}>
+          <div>AI를 주사위로 쓰는</div>
+          <div>{menu === 'bap' ? '밥값 내기' : '커피값 내기'}</div>
         </div>
+        <div style={{ marginTop: 20, color: '#ffd766', fontSize: 34, lineHeight: 1.35 }}>꼴찌가 쏩니다</div>
       </div>
       <div
         style={{
@@ -151,7 +156,7 @@ export async function shareCard(slug: string, menu: Menu) {
           <SignCell key={s.slug} shop={s} />
         ))}
       </div>
-      <img src={mandu} width={190} height={190} alt="" style={{ position: 'absolute', left: 408, bottom: 44 }} />
+      <Photo kind="tuna" pose="open" size={230} style={{ position: 'absolute', left: 400, bottom: 34 }} />
       <div style={{ position: 'absolute', left: 58, bottom: 44, color: '#d5e2d0', fontFamily: 'do', fontSize: 24 }}>출처: GenRank.com</div>
     </div>,
     { ...shareSize, fonts: fonts() },
@@ -160,7 +165,6 @@ export async function shareCard(slug: string, menu: Menu) {
 
 /** 가게 쪽의 그림. 간판 옆에 AI마다 부른 횟수를 바를 정 자로 적는다. */
 export async function shopCard(region: Region, menu: Menu, shop: Shop) {
-  const picture = await pictures()
   const { lines, size } = signLines(shop.sign)
   const [color, on] = TIER[shop.tier]!
   const asked = shop.asked * modelsInOrder.length
@@ -224,7 +228,7 @@ export async function shopCard(region: Region, menu: Menu, shop: Shop) {
                 opacity: n === 0 ? 0.45 : 1,
               }}
             >
-              <img src={picture(faceOf(m).can)} width={62} height={62} alt="" />
+              <Photo kind={faceOf(m).can} size={62} />
               <div style={{ width: 180, marginLeft: 8, fontSize: 28 }}>{faceOf(m).short}</div>
               <svg width={4 * TALLY.step * 1.7} height={TALLY.height * 1.7} viewBox={`0 0 ${4 * TALLY.step} ${TALLY.height}`}>
                 {strokesOf(n).map((d) => (
@@ -246,7 +250,6 @@ export async function shopCard(region: Region, menu: Menu, shop: Shop) {
 
 /** 질문 쪽의 그림. 만두가 묻고, 통조림마다 맨 먼저 댄 집을 말한다. */
 export async function askCard(slug: string, menu: Menu) {
-  const picture = await pictures()
   const region = regionOf(slug) ?? regionOf(HOME_REGION)!
   const { firsts } = archive.weeks[region.slug]![menu].at(-1)!
   return new ImageResponse(
@@ -274,7 +277,7 @@ export async function askCard(slug: string, menu: Menu) {
         <div>{menu === 'bap' ? '맛집' : '카페'}</div>
         <div>추천해 줘”</div>
       </div>
-      <img src={picture('mandu')} width={170} height={170} alt="" style={{ position: 'absolute', left: 70, top: 418 }} />
+      <Photo kind="mandu" size={170} style={{ position: 'absolute', left: 70, top: 418 }} />
       <div style={{ ...column, position: 'absolute', left: 258, top: 456, fontSize: 40, lineHeight: 1.28 }}>
         <div>{`AI ${native(firsts.length)} 곳이`}</div>
         <div style={{ color: '#ffd766' }}>맨 먼저 댄 집</div>
@@ -284,7 +287,7 @@ export async function askCard(slug: string, menu: Menu) {
           .flatMap((m) => firsts.filter((f) => f.ai === m))
           .map((f, i) => (
             <div key={f.ai} style={{ ...row, alignItems: 'center', height: 74, padding: '0 18px', borderTop: i === 0 ? 'none' : `3px solid ${INK}` }}>
-              <img src={picture(faceOf(f.ai).can)} width={62} height={62} alt="" />
+              <Photo kind={faceOf(f.ai).can} size={62} />
               <div style={{ width: 176, marginLeft: 8, color: '#6b4f36', fontSize: 26 }}>{faceOf(f.ai).short}</div>
               <div style={{ fontSize: f.sign.length > 8 ? 28 : 38 }}>{f.sign}</div>
             </div>
@@ -301,9 +304,9 @@ export async function askCard(slug: string, menu: Menu) {
 /** 날마다 바뀌는 그림. 주소에 날짜가 있어도 한 시간 넘게 붙들고 있지 않게 한다 */
 const daily = { 'cache-control': 'public, max-age=3600, s-maxage=3600' }
 
-/** 대국 쪽의 그림. 통조림 여섯이 번 만큼 쌓은 돈다발 위에 서고, 쏘는 AI는 넘어져 있다. */
+/** 대국 쪽의 그림. 통조림 여섯이 번 만큼 쌓은 돈다발 위에 서고, 쏘는 AI는 누워 있다. */
 export async function matchCard(slug: string, menu: Menu, day: string) {
-  const { can, drawing } = await drawings()
+  const drawing = await drawings()
   const region = regionOf(slug) ?? regionOf(HOME_REGION)!
   const { game, ranking, winner, payer, shop } = matchOf(archive.pools[region.slug]![menu], modelsInOrder, { region: region.slug, day, menu })
   const worth = (s: number) => (game.players[s]!.out ? 0 : assetsOf(game, s))
@@ -326,12 +329,11 @@ export async function matchCard(slug: string, menu: Menu, day: string) {
           const size = s === winner ? 128 : 108
           return (
             <div key={s} style={{ ...column, width: 1120 / 6, alignItems: 'center' }}>
-              <img
-                src={can(game.seats[s]!.piece as FigureKind)}
-                width={size}
-                height={size}
-                alt=""
-                style={{ marginBottom: s === payer ? -22 : -16, ...(s === payer && { transform: 'rotate(84deg)' }) }}
+              <Photo
+                kind={game.seats[s]!.piece as FigureKind}
+                pose={s === payer ? 'down' : 'closed'}
+                size={size}
+                style={{ marginBottom: s === payer ? -10 : -8 }}
               />
               {n > 0 && <img src={drawing(<Stack n={n} name={name(s)} gold={s === winner} />)} width={wide} height={(wide / 64) * stackHeight(n)} alt="" />}
               <div style={{ marginTop: 10, color: s === winner ? '#ffd766' : s === payer ? '#ffb9a6' : CREAM, fontSize: 27, lineHeight: 1.2 }}>
@@ -365,7 +367,6 @@ export async function matchCard(slug: string, menu: Menu, day: string) {
 
 /** 전국 리그의 그림. AI마다 몇 번 이기고 몇 번 쐈는지 막대로 견준다. */
 export async function leagueCard() {
-  const { can } = await drawings()
   const { days, results, table } = seasonOf()
   const most = Math.max(...table.flatMap((t) => [t.wins, t.pays]))
   return new ImageResponse(
@@ -384,7 +385,7 @@ export async function leagueCard() {
       <div style={{ ...column, position: 'absolute', left: 60, top: 206, width: 1080 }}>
         {table.map((t) => (
           <div key={t.ai} style={{ ...row, alignItems: 'center', height: 56, fontSize: 28 }}>
-            <img src={can(faceOf(t.ai).can)} width={52} height={52} alt="" />
+            <Photo kind={faceOf(t.ai).can} size={52} />
             <div style={{ width: 178, marginLeft: 10 }}>{faceOf(t.ai).short}</div>
             {[
               { n: t.wins, text: `1등 ${t.wins}번`, color: RED },
@@ -408,7 +409,7 @@ export async function leagueCard() {
 
 /** 먹자신문의 1면 머리기사를 옮긴 그림. 물은 횟수만큼 네모를 놓고, 같은 집을 댄 때만 붉게 칠한다. */
 export async function newsCard() {
-  const { can, drawing } = await drawings()
+  const drawing = await drawings()
   const { kin } = storiesOf(archive, modelsInOrder)
   const [apart] = kin
   return new ImageResponse(
@@ -432,8 +433,8 @@ export async function newsCard() {
           return (
             <div key={a + b} style={{ ...column, width: 516 }}>
               <div style={{ ...row, alignItems: 'center', height: 84, fontSize: 27 }}>
-                <img src={can(faceOf(a).can)} width={84} height={84} alt="" />
-                <img src={can(faceOf(b).can)} width={84} height={84} alt="" style={{ marginLeft: -16, marginRight: 12 }} />
+                <Photo kind={faceOf(a).can} size={84} />
+                <Photo kind={faceOf(b).can} size={84} style={{ marginLeft: -16, marginRight: 12 }} />
                 <div>{`${josa(faceOf(a).short, '과/와')} ${faceOf(b).short}, ${same}번`}</div>
               </div>
               <img

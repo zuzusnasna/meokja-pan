@@ -5,14 +5,14 @@ import { MAX_STAMPS, ownedBy, type Action, type Game } from './engine.ts'
 const reserve = (g: Game) => g.board.cash * 0.1
 
 /**
- * AI 자리의 행동. 규칙은 하나다. 자기가 답변에서 부른 집에만 돈을 건다.
+ * AI 자리의 행동. 제 차례에는 자기에게 묻고, 거기서 나온 집, 곧 자기가 답변에서 댄 집에만 돈을 건다.
  */
 export function aiAction(g: Game): Action {
-  const { ai } = g.seats[g.turn]!
+  const ai = g.seats[g.turn]!.ai!
   const { cash } = g.players[g.turn]!
   const wants = (i: number) => {
     const shop = g.board.shops[i]!
-    return ai !== undefined && shop.ais.includes(ai) && cash - shop.price >= reserve(g)
+    return shop.ais.includes(ai) && cash - shop.price >= reserve(g)
   }
 
   if (g.stage.name === 'offer') return wants(g.stage.shop) ? { type: 'buy' } : { type: 'pass' }
@@ -22,7 +22,7 @@ export function aiAction(g: Game): Action {
       dearest(g.plots.flatMap((p, i) => (p.owner === -1 && wants(i) ? [i] : []))) ?? dearest(ownedBy(g, g.turn).filter((i) => g.plots[i]!.stamps < MAX_STAMPS))
     return { type: 'ride', to: target === undefined ? 0 : SHOP_CELLS[target]! }
   }
-  return { type: 'roll' }
+  return { type: 'ask', ai }
 }
 
 /** 이 판의 가게를 많이 부른 AI부터 앉힌다. 수가 같으면 씨앗으로 고른다. */

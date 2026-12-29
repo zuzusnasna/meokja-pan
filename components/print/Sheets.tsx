@@ -5,12 +5,12 @@ import { useEffect, useMemo, useState, type CSSProperties, type ReactNode } from
 import { faceOf } from '@/lib/ais'
 import { deal as dealBoard, type Board as BoardData } from '@/lib/board/deal'
 import type { Menu, Shop } from '@/lib/board/pool'
-import { josa, weekText, won } from '@/lib/format'
+import { weekText, won } from '@/lib/format'
 import { MAX_STAMPS, partyFee, ROUNDS, tollAt } from '@/lib/game/engine'
 import { boardSeed, HUMANS } from '@/lib/game/table'
 import { Board, TIERS } from '../Board'
 import { Callers } from '../Deed'
-import { Figure, type FigureKind } from '../Figure'
+import { Drawn, type FigureKind } from '../Drawn'
 import { Again } from '../icons'
 import { Sign } from '../Sign'
 import { Bill, type BillValue } from '../Things'
@@ -75,9 +75,9 @@ export function Sheets({ region, menu, week, shops, models, address, qr }: Sheet
                 <p className={styles.nick}>{region.nick}</p>
                 <p className={styles.edition}>먹자판 {name.split(' ').slice(1).join(' ')}</p>
                 <p className={styles.deck}>
-                  한마디 카드
+                  AI 주사위를 하나 골라
                   <br />
-                  엎어 두는 자리
+                  여기에 굴립니다
                 </p>
               </div>
             }
@@ -105,20 +105,15 @@ export function Sheets({ region, menu, week, shops, models, address, qr }: Sheet
           </div>
         </Sheet>
 
-        <Sheet title="3. 한마디 카드와 각서" name={name} source={source} note="AI가 답변에서 한 말입니다. 틀릴 수 있습니다.">
-          <div className={styles.cards}>
-            {board.shops.map((s) => (
-              <div key={s.slug} className={styles.card}>
-                <i aria-hidden="true">“</i>
-                <p>{s.quotes[0]?.text ?? '이 동네에서 자주 이름이 나오는 집입니다.'}</p>
-                <b>{josa(s.sign, '으로/로')} 간다</b>
-              </div>
+        <Sheet title="3. AI 주사위" name={name} source={source} note="눈 대신 그 AI가 4주 동안 댄 집이 적혀 있습니다. 접어서 날개에 풀칠합니다.">
+          <div className={styles.dice}>
+            {models.slice(0, 6).map((m) => (
+              <PaperDie key={m} ai={m} shops={board.shops} />
             ))}
           </div>
-          <Pledge nick={region.nick} menu={menu} />
         </Sheet>
 
-        <Sheet title="4. 말과 주사위" name={name} source={source} note="말은 가운데를 접어 세우고, 주사위는 날개에 풀칠해 붙입니다. 두꺼운 종이가 좋습니다.">
+        <Sheet title="4. 말과 각서" name={name} source={source} note="말은 가운데를 접어 세웁니다. 두꺼운 종이가 좋습니다.">
           <div className={styles.pawns}>
             {HUMANS.map((h) => (
               <Pawn key={h.piece} kind={h.piece} name={h.name} />
@@ -127,10 +122,7 @@ export function Sheets({ region, menu, week, shops, models, address, qr }: Sheet
               <Pawn key={m} kind={faceOf(m).can} name={faceOf(m).short} />
             ))}
           </div>
-          <div className={styles.dice}>
-            <PaperDie />
-            <PaperDie />
-          </div>
+          <Pledge nick={region.nick} menu={menu} />
         </Sheet>
 
         <Sheet title="5. 돈" name={name} source={source} note="넷이 하면 두 장 뽑는 편이 넉넉합니다.">
@@ -161,19 +153,20 @@ function Rules({ board }: { board: BoardData }) {
   return (
     <ol className={styles.how}>
       <li>
-        저마다 <b>{won(board.cash)}</b>을 받습니다. 둘째 자리부터는 1만원씩 더 받습니다. 주사위 두 개를 굴려 화살표 쪽으로 가고, 같은 눈이면 한 번 더 굴립니다.
+        저마다 <b>{won(board.cash)}</b>을 받습니다. 둘째 자리부터는 1만원씩 더 받습니다. 제 차례에 <b>AI 주사위</b>를 하나 골라 굴리고, 나온 집까지 화살표
+        쪽으로 갑니다.
       </li>
       <li>빈 가게에 서면 땅값을 내고 땅문서를 가져올 수 있습니다. 남의 가게에 서면 땅문서에 적힌 밥값을 냅니다.</li>
       <li>내 가게에 다시 서면 단골 도장을 하나 받습니다. 같은 색 세 집을 모으면 밥값이 두 배입니다.</li>
       <li>
-        <b>한마디</b>는 카드를 뒤집어 그 가게로, <b>택시</b>는 아무 칸으로 갑니다. <b>웨이팅</b>은 한 번 쉬고, <b>회식</b>은 모두에게서 {won(partyFee(board))}씩
-        걷습니다.
+        서 있던 집이 또 나오면 다음 모퉁이로 갑니다. <b>웨이팅</b>은 한 번 쉬고, <b>회식</b>은 모두에게서 {won(partyFee(board))}씩 걷고, <b>택시</b>는 아무
+        칸으로 갑니다.
       </li>
       <li>출발을 지날 때마다 월급 {won(board.salary)}을 받습니다. 돈이 모자라면 가게를 반값에 되팔고, 그래도 모자라면 꼴찌입니다.</li>
       <li>
         {ROUNDS}라운드가 끝나면 돈과 땅값을 더합니다. <b>1등이 자기 가게에서 오늘 갈 집을 고르고, 꼴찌가 각서에 지장을 찍습니다.</b>
       </li>
-      <li>빈자리에는 통조림 말을 앉히세요. 통조림은 땅문서에 제 그림이 진하게 찍힌 집만 삽니다.</li>
+      <li>빈자리에는 통조림 말을 앉히세요. 통조림은 제 주사위만 굴리고, 돈이 되면 나온 집을 삽니다.</li>
     </ol>
   )
 }
@@ -210,10 +203,10 @@ function PaperDeed({ shop, models }: { shop: Shop; models: string[] }) {
 const Pawn = ({ kind, name }: { kind: FigureKind; name: string }) => (
   <div className={styles.pawn}>
     <div className={styles.behind}>
-      <Figure kind={kind} />
+      <Drawn kind={kind} />
     </div>
     <div className={styles.front}>
-      <Figure kind={kind} />
+      <Drawn kind={kind} />
     </div>
     <p>{name}</p>
   </div>

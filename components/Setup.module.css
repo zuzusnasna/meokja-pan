@@ -1,20 +1,8 @@
+/* 판 바로 아래, 담요 위에 놓인 단추들 */
 .setup {
-  width: min(100%, 560px);
-  padding: 16px 16px 16px;
-  background: var(--paper-light);
-  border-block: 3px solid var(--ink);
-}
-
-/* 두던 판이나 지난번 동네로 가는 띠. 종이 위쪽 끝에 붙인다 */
-.back {
-  display: block;
-  margin: -16px -16px 12px;
-  background: var(--mark);
-  border-bottom: 2.5px solid var(--ink);
-  font: 400 var(--t-name)/44px var(--jua);
-  text-align: center;
-  text-decoration: underline;
-  text-underline-offset: 4px;
+  width: var(--page);
+  margin: 0 auto;
+  color: var(--cream);
 }
 
 .count {
@@ -27,12 +15,13 @@
 .count legend {
   float: left;
   margin-right: 12px;
-  font: 400 var(--t-head)/44px var(--jua);
+  font: 400 var(--t-name)/44px var(--jua);
 }
 
 .count label {
   flex: 1;
   height: 44px;
+  color: var(--ink);
   background: var(--card);
   border: 2px solid var(--ink);
   font: 400 var(--t-name)/40px var(--jua);
@@ -44,104 +33,13 @@
   border-left: 0;
 }
 
-.count .on {
+.count label:has(:checked) {
   background: var(--mark);
 }
 
 .count label:has(:focus-visible) {
-  outline: 3px solid var(--blue);
+  outline: 3px solid var(--yellow);
   outline-offset: 1px;
-}
-
-.seats {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 8px;
-  margin: 12px 0 8px;
-  padding: 0;
-  list-style: none;
-}
-
-.seats li {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-}
-
-.seats svg {
-  position: relative;
-  width: 60px;
-  height: 60px;
-  overflow: visible;
-}
-
-/* 방석 */
-.seats li::before {
-  content: '';
-  position: absolute;
-  top: 39px;
-  left: 50%;
-  width: min(80px, 100%);
-  height: 25px;
-  translate: -50%;
-  background: var(--seat);
-  border: 2.5px solid var(--ink);
-  border-radius: 50%;
-  box-shadow:
-    0 4px 0 var(--ink),
-    inset 0 0 0 4px var(--seat),
-    inset 0 0 0 5.5px rgb(255 250 240 / 0.55);
-}
-
-.seats li:nth-child(1) {
-  --seat: var(--red);
-}
-.seats li:nth-child(2) {
-  --seat: var(--blue);
-}
-.seats li:nth-child(3) {
-  --seat: var(--green);
-}
-.seats li:nth-child(4) {
-  --seat: var(--yellow);
-}
-
-.seats input {
-  width: 100%;
-  height: 44px;
-  padding: 8px 2px 0;
-  text-align: center;
-  background: none;
-  border: 0;
-  border-bottom: 2px dashed var(--ink);
-  font: 400 var(--t-name)/1 var(--jua);
-}
-
-.seats input::placeholder {
-  color: var(--ink);
-  opacity: 0.62;
-}
-
-.seats input,
-.seats span {
-  margin-top: 1px;
-}
-
-.seats span {
-  height: 44px;
-  padding-top: 8px;
-  color: var(--ink-soft);
-  font: 400 var(--t-body)/36px var(--jua);
-  white-space: nowrap;
-}
-
-.note {
-  margin: 0 0 4px;
-  color: var(--ink-soft);
-  font-size: var(--t-note);
-  text-align: center;
-  text-wrap: balance;
 }
 
 .buttons {
@@ -161,11 +59,8 @@
   background: var(--red);
   box-shadow: 0 4px 0 var(--red-dark);
   font: 400 var(--t-block)/1 var(--jua);
-}
-
-.go:active {
-  box-shadow: none;
-  transform: translateY(4px);
+  letter-spacing: -0.02em;
+  white-space: nowrap;
 }
 
 .redeal {
@@ -173,113 +68,96 @@
   align-items: center;
   gap: 4px;
   padding: 0 12px;
+  color: var(--ink);
   background: var(--card);
   box-shadow: 0 4px 0 var(--edge);
   font: 400 var(--t-name)/1 var(--jua);
+  white-space: nowrap;
 }
 
+.go:active,
 .redeal:active {
   box-shadow: none;
   transform: translateY(4px);
 }
 
-/* 오늘의 AI 대국 결과 한 줄. 누르면 아래 대국으로 간다. 이긴 통조림은 서 있고 쏘는 통조림은 넘어져 있다 */
-.match {
+/* 담요 위에 세워 둔 말. 이름은 바로 고쳐 적는다 */
+.seats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  margin: 20px 0 8px;
+  padding: 0;
+  list-style: none;
+}
+
+.seats li,
+.seats label {
   display: flex;
+  flex-direction: column;
   align-items: center;
-  height: 46px;
-  margin-bottom: 8px;
-  padding-right: 8px;
+}
+
+.seats img {
+  width: 92px;
+  height: 92px;
+  margin: -16px 0 -20px;
+}
+
+.seats input {
+  width: 100%;
+  height: 32px;
+  text-align: center;
+  background: none;
+  border: 0;
+  border-bottom: 2px dashed var(--chalk);
+  font: 400 var(--t-name)/1 var(--jua);
+}
+
+.seats input::placeholder {
   color: var(--cream);
-  background: var(--wool);
-  border: 2.5px solid var(--ink);
-  font: 400 var(--t-name)/1.1 var(--jua);
+  opacity: 1;
+}
+
+.seats span {
+  color: var(--chalk);
+  font: 400 var(--t-body)/32px var(--jua);
   letter-spacing: -0.03em;
-  text-decoration: none;
   white-space: nowrap;
 }
 
-.match svg {
-  flex: none;
-  width: 42px;
-  height: 42px;
-  margin: -8px 0 0 2px;
-  overflow: visible;
-}
-
-.match .fallen {
-  width: 36px;
-  height: 36px;
-  margin: 8px 8px 0 0;
-  transform: rotate(84deg);
-}
-
-.match b {
-  margin-left: 0.25em;
-  color: var(--mark);
-  font-weight: 400;
-}
-
-.match svg:last-child {
-  width: 22px;
-  height: 22px;
-  margin: 0 0 0 auto;
-}
-
-.match:hover b {
-  text-decoration: underline;
-  text-underline-offset: 4px;
-}
-
-/* 가장 좁은 휴대폰에서는 쏘는 통조림만 남긴다 */
-@media (max-width: 350px) {
-  .match svg:first-child {
-    display: none;
-  }
-
-  .match .fallen {
-    margin-left: 8px;
-  }
-}
-
-/* 가장 작은 휴대폰에서 띠가 붙어도 굴리는 단추가 첫 화면에 들어오게 한다 */
-@media (max-height: 600px) {
-  .back {
-    margin-bottom: 4px;
-  }
-
-  .back ~ .buttons {
-    margin-top: 4px;
-  }
-
-  .back ~ .buttons button {
-    height: 48px;
-  }
+.note {
+  margin-top: 12px;
+  color: var(--chalk);
+  font-size: var(--t-small);
+  line-height: 1.5;
 }
 
 @media (min-width: 900px) {
   .setup {
-    padding: 24px 24px 20px;
-    border: 3px solid var(--ink);
-    box-shadow: 7px 9px 0 var(--shade);
+    width: 100%;
   }
 
-  .seats {
-    margin: 20px 0 12px;
+  .count label,
+  .count legend {
+    font-size: var(--t-head);
   }
 
-  .seats svg {
-    width: 82px;
-    height: 82px;
-  }
-
-  .seats li::before {
-    top: 57px;
-    width: 96px;
-    height: 30px;
+  .buttons {
+    margin: 16px 0 16px;
   }
 
   .buttons button {
     height: 64px;
+  }
+
+  .seats {
+    margin-top: 40px;
+  }
+
+  .seats img {
+    width: 120px;
+    height: 120px;
+    margin: -20px 0 -24px;
   }
 }

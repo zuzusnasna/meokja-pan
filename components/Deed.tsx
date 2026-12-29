@@ -2,7 +2,7 @@ import type { CSSProperties } from 'react'
 import { faceOf } from '@/lib/ais'
 import type { Shop } from '@/lib/board/pool'
 import { won } from '@/lib/format'
-import { questionPage } from '@/lib/links'
+import { questionPage, shopPage } from '@/lib/links'
 import { TIERS } from './Board'
 import styles from './Deed.module.css'
 import { Figure } from './Figure'
@@ -36,50 +36,32 @@ export function Callers({ shop, models }: { shop: Shop; models: string[] }) {
 
 export const priceSum = (shop: Shop) => `AI ${shop.ais.length}곳 × 2만 + ${shop.times}번 × 1천`
 
-/** 아래 판에 펼치는 작은 땅문서 */
-export function DeedCard({
-  shop,
-  models,
-  value,
-  seal,
-  onOpen,
-}: {
-  shop: Shop
-  models: string[]
-  value?: string
-  seal?: 'sold' | 'regular' | null
-  onOpen: () => void
-}) {
+/** 두는 동안 판 아래에 적는 근거. 누가 몇 번 불렀고 뭐라고 했는지, 저마다 GenRank.com의 답변으로 이어진다. */
+export function DeedCard({ shop, models, onOpen }: { shop: Shop; models: string[]; onOpen: () => void }) {
   const quote = shop.quotes[0]
   return (
     <div className={styles.deed} data-deed={shop.slug}>
-      <div className={styles.front}>
-        <Signboard shop={shop} value={value} seal={seal} />
-        <button type="button" className={styles.tap} tabIndex={-1} aria-hidden="true" onClick={onOpen} />
-      </div>
-      <div className={styles.side}>
-        <div className={styles.callerRow}>
-          <Callers shop={shop} models={models} />
-          <span>
-            {shop.asked * models.length}번 물어 {shop.times}번 나온 집
-          </span>
-        </div>
-        {quote ? (
-          <blockquote className={styles.quote}>
-            “{quote.text}”{' '}
-            <cite>
-              <a href={questionPage(quote.q)} target="_blank" rel="noreferrer">
-                {faceOf(quote.ai).short}의 답변
-              </a>
-            </cite>
-          </blockquote>
-        ) : (
-          <p className={styles.noQuote}>이름만 부르고 설명은 하지 않은 집입니다.</p>
-        )}
+      <div className={styles.callerRow}>
+        <Callers shop={shop} models={models} />
+        <a href={shopPage(shop.slug)} target="_blank" rel="noreferrer">
+          GenRank.com 답변 {shop.times}개
+        </a>
         <button type="button" className={styles.more} onClick={onOpen}>
-          땅문서 자세히
+          땅문서
         </button>
       </div>
+      {quote ? (
+        <blockquote className={styles.quote}>
+          <cite>
+            <a href={questionPage(quote.q)} target="_blank" rel="noreferrer">
+              {faceOf(quote.ai).short}의 답변
+            </a>
+          </cite>{' '}
+          “{quote.text}”
+        </blockquote>
+      ) : (
+        <p className={styles.noQuote}>이름만 부르고 설명은 하지 않은 집입니다.</p>
+      )}
     </div>
   )
 }

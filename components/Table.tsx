@@ -3,51 +3,55 @@
 import dynamic from 'next/dynamic'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
-import { deal as dealBoard, LAYOUT } from '@/lib/board/deal'
+import { faceOf } from '@/lib/ais'
+import { deal as dealBoard, LAYOUT, SHOP_CELLS } from '@/lib/board/deal'
 import type { Menu, Shop } from '@/lib/board/pool'
-import { dayText, todayKst } from '@/lib/day'
-import { josa } from '@/lib/format'
+import { countOf, slipsOf } from '@/lib/board/slips'
+import { todayKst } from '@/lib/day'
+import { josa, native, percent } from '@/lib/format'
 import { pickOpponents } from '@/lib/game/ai'
-import { tollOf, verdict, type Seat } from '@/lib/game/engine'
+import { oddsOf, tollOf, verdict } from '@/lib/game/engine'
 import { matchOf, matchTable } from '@/lib/game/match'
-import { boardSeed, dealWith, HUMANS, seatTable } from '@/lib/game/table'
-import { boardPath, resumePath, shopOf } from '@/lib/links'
+import { boardSeed, dealWith, fillNames, HUMANS, seatTable } from '@/lib/game/table'
+import { guessFor, type Guess } from '@/lib/guess'
+import { lastPayer, paidText } from '@/lib/ledger'
+import { boardPath, questionPage, resumePath, shopOf, shopPage } from '@/lib/links'
 import { setMuted, sound } from '@/lib/sound'
-import { load, save, type SavedGame } from '@/lib/store'
+import { load, save, type SavedGame, type Treat } from '@/lib/store'
 import { Board, type Mark } from './Board'
 import { CellDialog } from './CellDialog'
-import { Dice } from './Dice'
-import { Diary } from './Diary'
 import type { FigureKind } from './Figure'
 import { Guide, openGuide } from './Guide'
 import { Logo, MenuSwitch, RegionPicker, type RegionLink } from './Header'
 import { Close, Fast, Help, SoundOff, SoundOn } from './icons'
 import { MatchDay } from './MatchDay'
+import { Owed } from './Owed'
 import { Panel } from './Panel'
 import { Pieces, type PieceView } from './Pieces'
-import { SayCard } from './SayCard'
 import { Setup } from './Setup'
+import { Shelf } from './Shelf'
 import { Source } from './Source'
-import { stageVars } from './stage'
 import { Steps } from './Steps'
 import styles from './Table.module.css'
-import { Bill, Cap, Chopsticks, SojuGlass } from './Things'
 import { useFreshPool } from './useFreshPool'
 import { useGame } from './useGame'
 import { put, useShelf } from './useShelf'
 import { useToday } from './useToday'
+import { Week } from './Week'
 
 /** 결말에만 쓰는 글꼴과 코드는 판이 끝날 때 받는다. */
 const Finale = dynamic(() => import('./Finale'), { ssr: false })
 
 export interface TableProps {
-  /** 이 쪽의 제목 */
-  headline: string
+  /** 누가 언제 이 판을 펴는지 */
+  scene: string
   region: { slug: string; nick: string }
   /** 동네를 고르지 않고 연 첫 쪽 */
   home: boolean
   regions: RegionLink[]
   menu: Menu
+  /** 이 판을 깐 질문의 GenRank.com 주소 */
+  question: string | undefined
   week: string
   /** 쪽을 만든 날. 오늘의 판은 날마다 0시에 바뀐다 */
   day: string
@@ -56,24 +60,22 @@ export interface TableProps {
   models: string[]
 }
 
-/** 화면에서 고른 인원과 적은 이름 */
-const asked = (form: FormData) => ({ count: Number(form.get('count')) || 1, names: form.getAll('name').map(String) })
+/** 화면에서 고른 AI와 인원, 적은 이름 */
+const asked = (form: FormData) => ({ ai: String(form.get('ai') ?? ''), count: Number(form.get('count')) || 1, names: form.getAll('name').map(String) })
 
-/** 제목의 길이를 글자 크기로 나눈 값. 한글은 0.93, 빈칸과 문장 부호는 0.28로 어림한다. */
-const wide = (text: string) => [...text].reduce((sum, c) => sum + (/[가-힣]/.test(c) ? 0.93 : 0.28), 0).toFixed(2)
-
-/** 하루의 첫 판이 오늘의 판이다. '다른 가게로'를 누르면 번호가 는다. */
-const editionOf = (menu: Menu, deal: number) => `${deal === 1 ? '오늘의 ' : ''}${menu === 'bap' ? '밥판' : '커피판'}${deal === 1 ? '' : ` ${deal}호`}`
+const NONE: Treat[] = []
+const NO_GUESS: Guess[] = []
 
 /** 새로고침하거나 다른 앱에 다녀와도 이 시간 안이면 두던 판으로 바로 돌아온다. */
 const COME_BACK = 3 * 60 * 60 * 1000
 
-export function Table({ headline, region, home, regions, menu, week: firstWeek, day: firstDay, shops: firstShops, models }: TableProps) {
+export function Table({ scene, region, home, regions, menu, question, week: firstWeek, day: firstDay, shops: firstShops, models }: TableProps) {
   const day = useToday(firstDay)
   const pool = useFreshPool(region.slug, menu, { week: firstWeek, shops: firstShops })
   const [deal, setDeal] = useState(1)
   const [names, setNames] = useState<string[]>(['', '', '', ''])
   const [count, setCount] = useState(1)
+  const [ai, setAi] = useState(models[0]!)
   const [muted, mute] = useState(false)
   const [open, setOpen] = useState<number | null>(null)
   const [leaving, setLeaving] = useState(false)
@@ -99,6 +101,7 @@ export function Table({ headline, region, home, regions, menu, week: firstWeek, 
     const early = asked(new FormData(form.current ?? undefined))
     setNames((load('names') ?? ['', '', '', '']).map((name, i) => early.names[i] || name))
     setCount(early.count > 1 ? early.count : (load('count') ?? 1))
+    if (early.ai) setAi(early.ai)
     const quiet = load('muted') ?? false
     mute(quiet)
     setMuted(quiet)
@@ -121,45 +124,94 @@ export function Table({ headline, region, home, regions, menu, week: firstWeek, 
   const dealt = useMemo(() => dealBoard(pool.shops, seed), [pool.shops, seed])
   const rivals = useMemo(() => pickOpponents(dealt, 4 - count, seed), [dealt, count, seed])
   const match = useMemo(() => matchOf(pool.shops, models, { region: region.slug, day, menu }), [pool.shops, models, region.slug, day, menu])
-  const [champion, loser] = [match.winner, match.payer].map((s) => match.opening.seats[s]!) as [Seat, Seat]
   const board = view?.game.board ?? dealt
   const over = view !== null && view.game.stage.name === 'over' && !view.busy
   const phase = view === null ? 'setup' : over ? 'over' : 'play'
-  const human = view !== null && !view.busy && view.game.seats[view.game.turn]!.kind === 'human'
+  const seat = view?.game.seats[view.game.turn]
+  const human = view !== null && !view.busy && seat!.kind === 'human'
   const taxi = human && view.game.stage.name === 'taxi'
+  const asking = view === null || (human && view.game.stage.name === 'ask')
+
   const knows = useShelf('guide')
   const last = useShelf('last')
+  const treats = useShelf('treats') ?? NONE
+  const payer = lastPayer(treats)
+  const first = count > 1 && payer && fillNames(names, count).includes(payer) ? payer : null
+  /** 어제 찍어 둔 오늘의 AI */
+  const told = guessFor(useShelf('guesses') ?? NO_GUESS, { region: region.slug, menu }, day)
   const back = other
-    ? { href: resumePath(other.region, other.menu), text: `${other.nick} 판 이어서 하기`, unfinished: true }
+    ? { href: resumePath(other.region, other.menu), text: `${other.nick} 판 이어서 하기` }
     : home && last && (last.region !== region.slug || last.menu !== menu)
-      ? { href: boardPath(last.region, last.menu), text: `지난번에 둔 ${last.nick} ${last.menu === 'bap' ? '밥판' : '커피판'}으로 가기`, unfinished: false }
-      : null
+      ? { href: boardPath(last.region, last.menu), text: `지난번에 둔 ${last.nick} ${last.menu === 'bap' ? '밥판' : '커피판'}으로 가기` }
+      : told?.payer
+        ? { href: '#week', text: `${told.payer === told.ai ? '맞혔습니다!' : '빗나갔습니다.'} 오늘은 ${josa(faceOf(told.payer).short, '이/가')} 쏩니다` }
+        : null
 
-  const marks = view?.game.plots.map((p, i): Mark | null => {
+  // 이 판의 집을 하나도 모르는 AI에게는 물을 수 없다
+  const knowing = (m: string) => countOf(slipsOf(board.shops, m)) > 0
+  const mine = knowing(ai) ? ai : (models.find(knowing) ?? ai)
+  const chosen = seat?.kind === 'ai' ? seat.ai! : mine
+  const risk =
+    view && asking && view.game.plots.some((p) => p.owner >= 0)
+      ? Object.fromEntries(
+          models.map((m) => {
+            const { all, others } = oddsOf(view.game, m)
+            return [m, all ? others / all : 0]
+          }),
+        )
+      : undefined
+  const shaking = view?.answer?.step === 'shake'
+  // 고르는 동안과 통을 흔드는 동안에만 칸마다 나올 확률을 적는다
+  const slips = asking || shaking || (view?.busy && !view.answer && seat?.kind === 'ai') ? slipsOf(board.shops, view?.answer?.ai ?? chosen) : null
+  /** 판 바로 아래 한 줄. 지금 보이는 숫자가 무엇인지 적고, 그 답이 실린 쪽으로 잇는다 */
+  const said = view?.answer?.step === 'open' && view.answer.shop !== null ? view.answer : null
+  const saidSlips = said?.ai && slipsOf(board.shops, said.ai)
+  const { short } = faceOf(said?.ai ?? chosen)
+  const caption = said
+    ? saidSlips
+      ? `${josa(short, '이/가')} ${countOf(saidSlips)}번 중 ${saidSlips[said.shop!]}번 댄 집`
+      : `AI ${native(board.shops[said.shop!]!.ais.length)} 곳이 4주 동안 ${board.shops[said.shop!]!.times}번 댄 집`
+    : risk
+      ? `${short}, 남의 가게에 설 확률 ${percent(risk[chosen]!, 1)}`
+      : slips && !shaking
+        ? `%는 ${josa(short, '이/가')} 4주 동안 댄 비율`
+        : '\u00a0'
+  const source = said ? shopPage(board.shops[said.shop!]!.slug) : slips && !shaking && question ? questionPage(question) : null
+
+  const marks = view?.game.plots.map((p, i): Mark | undefined => {
     const owner = view.game.seats[p.owner]
-    return owner ? { owner: owner.piece as FigureKind, ownerName: owner.name, toll: tollOf(view.game, i), stamps: p.stamps } : null
+    return (
+      owner && {
+        owner: owner.piece as FigureKind,
+        ownerName: owner.name,
+        toll: tollOf(view.game, i),
+        stamps: p.stamps,
+        home: view.at[p.owner] === SHOP_CELLS[i],
+      }
+    )
   })
   const pieces: PieceView[] = view
     ? view.game.seats.map((s, i) => ({ kind: s.piece as FigureKind, at: view.at[i]!, out: view.game.players[i]!.out > 0 }))
     : HUMANS.slice(0, count).map((h) => ({ kind: h.piece, at: 0, out: false }))
 
-  const begin = (count: number, names: string[]) => {
+  /** 새 판을 편다. 첫 화면에서 AI를 골라 물었으면 그 답부터 듣는다. */
+  const begin = (count: number, names: string[], ai?: string) => {
     setWatching(false)
     setOther(null)
     put('last', { region: region.slug, nick: region.nick, menu })
     played.current = { week: pool.week, day, deal }
-    sound('unfold')
-    start(seatTable(dealt, names, count, pickOpponents(dealt, 4 - count, seed), crypto.getRandomValues(new Uint32Array(1))[0]!))
-    // 주사위를 눌러 시작했으니 첫 주사위도 바로 굴린다
-    act({ type: 'roll' })
+    start(seatTable(dealt, names, count, pickOpponents(dealt, 4 - count, seed), crypto.getRandomValues(new Uint32Array(1))[0]!, payer))
+    if (ai) act({ type: 'ask', ai })
+    else sound('unfold')
     window.scrollTo({ top: 0 })
   }
   const submit = (form: FormData) => {
-    const { count, names: called } = asked(form)
+    const { ai, count, names: called } = asked(form)
     keepCount(count)
     begin(
       count,
       keepNames((name, i) => called[i] ?? name),
+      ai && knowing(ai) ? ai : mine,
     )
   }
   /** AI끼리 둔 오늘의 판을 처음부터 다시 본다 */
@@ -212,108 +264,148 @@ export function Table({ headline, region, home, regions, menu, week: firstWeek, 
     else setOpen(cell)
   }
 
-  const source = <Source nick={region.nick} week={view ? played.current.week : pool.week} state={pool.state} trouble={pool.trouble} onRetry={pool.retry} />
-  const fine = <p className={styles.fine}>땅값은 게임용 값입니다. 맛이나 품질 순위가 아닙니다.</p>
+  const credit = (
+    <Source
+      question={question}
+      nick={region.nick}
+      week={view ? played.current.week : pool.week}
+      state={pool.state}
+      trouble={pool.trouble}
+      onRetry={pool.retry}
+    />
+  )
+  const [champion, loser] = [match.winner, match.payer].map((s) => match.opening.seats[s]!.name) as [string, string]
+  const sample = firstShops[firstShops.length - 2]!
 
   return (
-    <section style={stageVars} className={`${styles.table} ${styles[phase] ?? ''}`} aria-label={`${region.nick} 먹자판`} data-phase={phase}>
-      <Guide ref={guide} shop={firstShops[firstShops.length - 2]!} />
-      <header className={styles.top}>
-        <Logo small={view !== null} />
-        {view === null ? (
-          <div className={styles.picks}>
-            <RegionPicker regions={regions} current={region.slug} menu={menu} />
-            <MenuSwitch region={region.slug} menu={menu} />
-          </div>
-        ) : (
-          <div className={styles.tools}>
-            <button type="button" onClick={() => openGuide(guide)} aria-label="노는 법">
-              <Help />
-            </button>
-            <button type="button" onClick={toggleFast} aria-pressed={fast} aria-label="빠르게 보기">
-              <Fast />
-            </button>
-            <button type="button" onClick={toggleSound} aria-pressed={!muted} aria-label="소리">
-              {muted ? <SoundOff /> : <SoundOn />}
-            </button>
-            <button type="button" onClick={() => (watching ? leave() : setLeaving(true))} aria-label="판 접기">
-              <Close />
-            </button>
-          </div>
-        )}
-        <h1 className={view === null ? styles.headline : 'sr'} style={{ '--em': wide(headline) } as React.CSSProperties}>
-          <b>{headline}</b>{' '}
-          <span>{menu === 'bap' ? 'AI도 추천한 집에 돈을 거는 밥값 내기 보드게임' : 'AI도 추천한 카페에 돈을 거는 커피값 내기 보드게임'}</span>
-        </h1>
-      </header>
+    <section className={`${styles.table} ${styles[phase] ?? ''}`} aria-label={`${region.nick} 먹자판`} data-phase={phase}>
+      <Guide ref={guide} shop={sample} />
+      <div className={styles.game}>
+        <header className={styles.top}>
+          <Logo small={view !== null} />
+          {view === null ? (
+            <div className={styles.picks}>
+              <RegionPicker regions={regions} current={region.slug} menu={menu} />
+              <MenuSwitch region={region.slug} menu={menu} />
+            </div>
+          ) : (
+            <>
+              <p className={styles.round}>
+                <span>{watching ? 'AI 대국' : region.nick} </span>
+                <b>
+                  {view.game.round}/8<i>라운드</i>
+                </b>
+              </p>
+              <div className={styles.tools}>
+                <button type="button" onClick={() => openGuide(guide)} aria-label="노는 법">
+                  <Help />
+                </button>
+                <button type="button" onClick={toggleFast} aria-pressed={fast} aria-label="빠르게 보기">
+                  <Fast />
+                </button>
+                <button type="button" onClick={toggleSound} aria-pressed={!muted} aria-label="소리">
+                  {muted ? <SoundOff /> : <SoundOn />}
+                </button>
+                <button type="button" onClick={() => (watching ? leave() : setLeaving(true))} aria-label="판 접기">
+                  <Close />
+                </button>
+              </div>
+            </>
+          )}
+        </header>
 
-      <div className={styles.felt}>
-        <Chopsticks className={styles.chopsticks} />
-        <SojuGlass className={styles.glass} />
-        <Cap className={styles.cap} />
-        <Bill value={10_000} className={styles.bill} />
-        <Bill value={50_000} className={styles.bill} />
-        <Bill value={5_000} className={styles.bill} />
+        <div className={view === null ? styles.intro : 'sr'}>
+          <h1>
+            AI를 주사위로 쓰는 {!home && <span className={styles.place}>{region.nick} </span>}
+            {menu === 'bap' ? '밥값' : '커피값'} 내기
+          </h1>
+          {view === null && (
+            <Owed
+              fallback={
+                back ? (
+                  <a className={styles.back} href={back.href}>
+                    {back.text}
+                  </a>
+                ) : (
+                  <p>{scene}</p>
+                )
+              }
+            />
+          )}
+        </div>
 
         <div className={styles.stage} onClick={view?.busy ? skip : undefined}>
           <Board
             shops={board.shops}
             salary={board.salary}
             marks={marks}
+            slips={slips}
+            shaking={shaking}
             lit={view && !over ? view.at[view.game.turn]! : null}
             choosing={taxi}
             onCell={press}
-            onCenter={view === null ? () => form.current?.requestSubmit() : human && view.game.stage.name === 'roll' ? () => act({ type: 'roll' }) : undefined}
             className={styles.board}
             center={
-              <div className={styles.center}>
-                <p className={styles.nick}>{region.nick}</p>
-                <p className={styles.edition}>
-                  {watching ? 'AI 대국' : editionOf(menu, view ? played.current.deal : deal)}
-                  {view ? !over && <b> · {view.game.round}/8라운드</b> : ` · ${dayText(day)}`}
-                </p>
-                {!view && <p className={styles.about}>주사위를 누르면 시작합니다</p>}
-              </div>
+              <Shelf
+                title={over ? '판이 끝났습니다' : taxi ? '어디로 갈까요?' : seat?.kind === 'ai' ? `${seat.name} 차례` : '누구에게 물을까요?'}
+                shops={board.shops}
+                models={models}
+                chosen={taxi ? null : chosen}
+                risk={risk}
+                answer={view?.answer ?? null}
+                seal={view?.seal ?? null}
+                seated={view?.game.seats.flatMap((s) => s.ai ?? [])}
+                onChoose={asking ? setAi : undefined}
+                onAsk={view === null ? () => form.current?.requestSubmit() : asking ? () => act({ type: 'ask', ai: chosen }) : undefined}
+              />
             }
           >
             <Pieces pieces={pieces} turn={view && !over ? view.game.turn : null} />
           </Board>
-          <Dice dice={view?.game.dice ?? [3, 6]} throws={view?.throws ?? 0} rolling={view?.rolling ?? false} pace={view?.pace ?? 1} />
+          <p className={styles.caption}>
+            <span>{caption}</span>
+            {source && (
+              <a href={source} target="_blank" rel="noreferrer">
+                GenRank.com 답변
+              </a>
+            )}
+          </p>
         </div>
 
         <div className={styles.side}>
           {view === null ? (
             <Setup
               ref={form}
+              chosen={chosen}
               rivals={rivals}
               names={names}
               count={count}
               deal={deal}
-              back={back}
+              first={first}
+              ledger={count > 1 && treats.some((t) => t.payer) ? paidText(treats, Date.now()) : null}
+              unfinished={other !== null}
               onName={(i, name) => keepNames((n, j) => (j === i ? name : n))}
               onCount={keepCount}
               onDeal={redeal}
               onStart={submit}
-              match={{ winner: champion.ai!, payer: loser.ai! }}
             >
-              {source}
+              {credit}
             </Setup>
           ) : (
             <>
               <Panel
                 view={
-                  over && watching
-                    ? { ...view, focus: match.shop, line: { text: `${champion.name} 1등, ${josa(loser.name, '이/가')} 쏩니다`, tone: 'plain' } }
-                    : view
+                  over && watching ? { ...view, focus: match.shop, line: { text: `${champion} 1등, ${josa(loser, '이/가')} 쏩니다`, tone: 'plain' } } : view
                 }
                 models={models}
                 human={human}
+                chosen={chosen}
                 watch={
                   watching &&
                   (over ? (
                     <>
                       <button type="button" data-go="again" onClick={() => begin(count, names)}>
-                        나도 굴리기
+                        나도 한 판
                       </button>
                       <button type="button" onClick={() => (flushSync(leave), document.getElementById('match')!.scrollIntoView())}>
                         각서 보기
@@ -329,42 +421,27 @@ export function Table({ headline, region, home, regions, menu, week: firstWeek, 
                 onSkip={skip}
                 onOpen={(shop) => setOpen(LAYOUT.findIndex((c) => c.kind === 'shop' && c.shop === shop))}
               />
-              <div className={styles.below}>{source}</div>
-              {fine}
+              {credit}
             </>
           )}
+          <p className={styles.fine}>땅값은 게임용 값입니다. 맛이나 품질 순위가 아닙니다.</p>
         </div>
-
-        {view === null && (
-          <>
-            <div className={styles.more}>
-              {knows && (
-                <button type="button" className={styles.how} onClick={() => openGuide(guide)}>
-                  노는 법
-                </button>
-              )}
-              <Steps shop={firstShops[firstShops.length - 2]!} onMore={() => openGuide(guide)} className={knows ? styles.known : ''} />
-            </div>
-            <MatchDay
-              region={region}
-              menu={menu}
-              week={pool.week}
-              day={day}
-              shops={pool.shops}
-              models={models}
-              match={match}
-              settled={pool.state !== 'checking'}
-              onWatch={watch}
-            />
-            <div className={styles.diary}>
-              <Diary region={region} shops={pool.shops} />
-            </div>
-            {fine}
-          </>
-        )}
       </div>
 
-      {view?.card && <SayCard shop={board.shops[view.card.shop]!} wait={view.card.wait} onClose={skip} />}
+      {view === null && (
+        <div className={styles.below}>
+          <Week region={region} menu={menu} day={day} shops={pool.shops} models={models} settled={pool.state !== 'checking'} />
+          {knows ? (
+            <button type="button" className={styles.how} onClick={() => openGuide(guide)}>
+              노는 법
+            </button>
+          ) : (
+            <Steps shop={sample} onMore={() => openGuide(guide)} />
+          )}
+          <MatchDay region={region} menu={menu} week={pool.week} day={day} models={models} match={match} onWatch={watch} />
+        </div>
+      )}
+
       {open !== null && <CellDialog cell={open} region={region} board={board} game={view?.game ?? null} models={models} onClose={() => setOpen(null)} />}
       {leaving && (
         <div className={styles.veil} role="dialog" aria-modal="true" aria-label="판 접기">

@@ -79,10 +79,11 @@
   border-top: 1.5px dashed rgb(255 244 214 / 0.35);
 }
 
-.moments svg {
+.moments img {
   flex: none;
-  width: 44px;
-  height: 44px;
+  width: 56px;
+  height: 56px;
+  margin: -4px 0;
 }
 
 .moments p {
@@ -107,100 +108,6 @@
   text-underline-offset: 5px;
 }
 
-/* 내일 쏠 AI를 찍는 종이 */
-.guess {
-  min-width: 0;
-  padding: 16px 12px 12px;
-  color: var(--ink);
-  background: var(--paper-light);
-  border: 3px solid var(--ink);
-  box-shadow: 7px 9px 0 var(--shade);
-}
-
-.guess legend {
-  float: left;
-  width: 100%;
-  margin-bottom: 4px;
-  font: 400 var(--t-block)/1.25 var(--jua);
-}
-
-.guess p {
-  clear: both;
-  font-size: var(--t-body);
-  line-height: 1.5;
-}
-
-.guess .hit {
-  color: var(--green);
-  font-weight: 600;
-}
-
-.cans {
-  clear: both;
-  display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
-  gap: 2px;
-  margin: 8px -4px 8px;
-}
-
-.cans button {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  min-height: 82px;
-  padding: 2px 0;
-  background: none;
-  border: 0;
-  font: 400 var(--t-small)/1.1 var(--jua);
-  letter-spacing: -0.05em;
-}
-
-.cans button > svg:first-child {
-  width: 46px;
-  height: 46px;
-  /* 동그라미가 이름을 긋지 않을 만큼 띄운다 */
-  margin-bottom: 8px;
-}
-
-/* 빨간 펜으로 친 동그라미 */
-.cans button > svg:last-child {
-  position: absolute;
-  left: 50%;
-  top: -3px;
-  width: 58px;
-  height: 58px;
-  margin-left: -28px;
-  overflow: visible;
-}
-
-.cans path {
-  vector-effect: non-scaling-stroke;
-}
-
-.cans button > svg:last-child path {
-  fill: none;
-  stroke: var(--red);
-  stroke-width: 3.5;
-  stroke-linecap: round;
-  stroke-dasharray: 330;
-  stroke-dashoffset: 330;
-}
-
-.cans [aria-pressed='true'] > svg:last-child path {
-  stroke-dashoffset: 0;
-  transition: stroke-dashoffset 0.35s ease-out;
-}
-
-.cans button:hover > svg:first-child {
-  transform: translateY(-2px);
-}
-
-.score {
-  margin-top: 2px;
-  color: var(--ink-soft);
-}
-
 .note {
   color: var(--chalk);
   font-size: var(--t-note);
@@ -210,17 +117,17 @@
 @media (min-width: 900px) {
   .match {
     display: grid;
-    grid-area: 3 / 1 / 4 / 3;
-    grid-template-columns: minmax(0, 1fr) 430px;
+    grid-column: 1 / -1;
+    grid-template-columns: minmax(0, 1fr) 420px;
     grid-template-areas:
       'head head'
       'scene pledge'
-      'story guess'
+      'story story'
       'note note';
-    gap: 24px 40px;
+    gap: 24px 48px;
     width: auto;
-    margin: 24px 0 0;
-    padding: 16px 12px 16px 4px;
+    margin: 0;
+    padding: 24px 0 48px;
   }
 
   .head {
@@ -244,15 +151,9 @@
     grid-area: story;
   }
 
-  .guess {
-    grid-area: guess;
-    align-self: start;
-    padding: 16px 16px 16px;
-  }
-
-  .moments svg {
-    width: 58px;
-    height: 58px;
+  .moments img {
+    width: 72px;
+    height: 72px;
   }
 
   .moments p {

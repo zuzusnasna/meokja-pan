@@ -1,11 +1,12 @@
 'use client'
 
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { DICE_MS } from '@/lib/dice3d'
+import { LAYOUT } from '@/lib/board/deal'
 import { aiAction } from '@/lib/game/ai'
 import { play, type Action, type Event, type Frame, type Game } from '@/lib/game/engine'
 import { lineOf, type Line } from '@/lib/game/lines'
-import { sound } from '@/lib/sound'
+import { SHAKE_MS, sound } from '@/lib/sound'
+import type { Answer } from './Shelf'
 
 export interface View {
   game: Game
@@ -14,14 +15,9 @@ export interface View {
   line: Line
   /** 땅문서를 펼친 가게 */
   focus: number | null
-  /** 뒤집힌 한마디 카드. 사람이 뽑은 카드는 다 읽고 누를 때까지 기다린다 */
-  card: { shop: number; wait: boolean } | null
+  /** 판 가운데에서 열린 통과 쪽지. 다음 차례가 될 때까지 둔다 */
+  answer: Answer | null
   seal: 'sold' | 'regular' | null
-  /** 던질 때마다 1씩 는다 */
-  throws: number
-  rolling: boolean
-  /** 주사위가 구르는 빠르기 */
-  pace: number
   /** 방금 오르내린 돈 */
   change: number[]
   busy: boolean
@@ -32,14 +28,17 @@ const first = (game: Game): View => ({
   at: game.players.map((p) => p.at),
   line: lineOf({ type: 'turn', seat: game.turn, round: game.round }, game),
   focus: game.stage.name === 'offer' ? game.stage.shop : null,
-  card: null,
+  // 답을 듣고 살지 고르다 만 판이면 그 쪽지를 다시 꺼내 둔다
+  answer: game.stage.name === 'offer' && game.said ? { ...game.said, step: 'open', pace: 0 } : null,
   seal: null,
-  throws: 0,
-  rolling: false,
-  pace: 1,
   change: game.players.map(() => 0),
   busy: false,
 })
+
+const rideTo = (to: number): Answer | null => {
+  const cell = LAYOUT[to]!
+  return cell.kind === 'shop' ? { ai: null, shop: cell.shop, step: 'open', pace: 1 } : null
+}
 
 /** AI끼리 둔 대국을 다시 볼 때의 빠르기. 말은 빨리 움직이고, 읽을 것은 조금 더 오래 둔다 */
 const WATCH = { motion: 0.18, reading: 0.24 }
@@ -47,6 +46,7 @@ const WATCH = { motion: 0.18, reading: 0.24 }
 /** 읽을 시간(ms). 사람 차례에 벌어진 일은 조금 더 오래 보여 준다. */
 const READ: Partial<Record<Event['type'], number>> = {
   turn: 260,
+  answer: 1000,
   salary: 650,
   bought: 950,
   passed: 750,
@@ -56,13 +56,11 @@ const READ: Partial<Record<Event['type'], number>> = {
   broke: 1300,
   stamp: 950,
   visit: 700,
-  card: 2800,
   rest: 950,
   skip: 900,
   party: 1100,
   taxi: 500,
   ride: 350,
-  again: 650,
   over: 500,
 }
 
@@ -99,8 +97,8 @@ export function useGame(onSettle: (game: Game) => void) {
   /** 장면을 넘기는 빠르기. AI 차례는 조금 빨리, AI끼리 둔 대국은 한 판을 1분 남짓에 넘긴다. */
   const beat = (kind: 'motion' | 'reading') => live.current[kind] * (live.current.watch ? WATCH[kind] : live.current.ai ? 0.8 : 1)
 
-  /** ms만큼 쉰다. 화면을 누르면 바로 깨고, null이면 누를 때까지 기다린다. */
-  const rest = (ms: number | null, kind: 'motion' | 'reading' = 'reading') =>
+  /** ms만큼 쉰다. 화면을 누르면 바로 깬다. */
+  const rest = (ms: number, kind: 'motion' | 'reading' = 'reading') =>
     new Promise<void>((ok) => {
       const l = live.current
       const done = () => {
@@ -108,7 +106,7 @@ export function useGame(onSettle: (game: Game) => void) {
         l.wake = null
         ok()
       }
-      const timer = ms === null ? undefined : setTimeout(done, ms * beat(kind))
+      const timer = setTimeout(done, ms * beat(kind))
       l.wake = done
     })
 
@@ -122,13 +120,19 @@ export function useGame(onSettle: (game: Game) => void) {
     const change = game.players.map((p, i) => p.cash - before.players[i]!.cash)
     const line = lineOf(e, game)
     switch (e.type) {
-      case 'dice':
-        sound('dice', beat('motion'))
-        setView((v) => v && { ...v, game: { ...v.game, dice: e.dice }, throws: v.throws + 1, rolling: true, pace: beat('motion'), focus: null, seal: null })
-        await rest(DICE_MS, 'motion')
-        if (gone()) return
-        patch({ line, rolling: false })
-        return rest(320)
+      case 'answer': {
+        const answer = { ai: e.ai, shop: e.shop, pace: beat('motion') }
+        // 빨리 넘기는 대국에서는 흔들지 않고 바로 연다
+        if (!live.current.watch) {
+          patch({ answer: { ...answer, step: 'shake' }, focus: null, seal: null })
+          sound('shake', beat('motion'))
+          await rest(SHAKE_MS, 'motion')
+          if (gone()) return
+        }
+        patch({ answer: { ...answer, step: 'open' }, line, focus: null, seal: null })
+        sound('pop')
+        break
+      }
       case 'move': {
         const step = Math.max(70, Math.min(170, 1500 / e.path.length))
         for (const [i, cell] of e.path.entries()) {
@@ -140,21 +144,10 @@ export function useGame(onSettle: (game: Game) => void) {
         return rest(180, 'motion')
       }
       case 'ride':
-        patch({ at: game.players.map((p) => p.at), game, line })
+        // 출발로 가면 쪽지를 접고, 가게로 가면 그 집을 적은 쪽지로 바꾼다
+        patch({ at: game.players.map((p) => p.at), game, line, answer: rideTo(e.to) })
         sound('taxi')
         return rest(700)
-      case 'card': {
-        // 빨리 넘기는 대국에서는 카드를 펼치지 않고 어디로 가는지만 적는다
-        if (live.current.watch) {
-          patch({ line })
-          return rest(READ.passed!)
-        }
-        const wait = game.seats[e.seat]!.kind === 'human'
-        patch({ card: { shop: e.shop, wait }, line })
-        sound('card')
-        await rest(wait ? null : READ.card!)
-        return gone() ? undefined : patch({ card: null })
-      }
       case 'offer':
         return patch({ game, focus: e.shop, seal: null, line })
       case 'bought':
@@ -181,10 +174,10 @@ export function useGame(onSettle: (game: Game) => void) {
         sound('broke')
         break
       case 'turn':
-        patch({ game, line, focus: null, seal: null, change: game.players.map(() => 0) })
+        patch({ game, line, focus: null, answer: null, seal: null, change: game.players.map(() => 0) })
         break
       case 'over':
-        patch({ game, line, focus: null, seal: null })
+        patch({ game, line, focus: null, answer: null, seal: null })
         break
       default:
         patch({ game, line, ...(e.type === 'passed' ? { focus: e.shop } : {}) })

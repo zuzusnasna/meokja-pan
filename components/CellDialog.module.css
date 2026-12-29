@@ -148,3 +148,9 @@
   font: 400 var(--t-name)/1.2 var(--jua);
   text-decoration: none;
 }
+
+@media (prefers-reduced-motion: reduce) {
+  .box {
+    animation: none;
+  }
+}

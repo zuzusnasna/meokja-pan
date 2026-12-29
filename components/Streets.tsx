@@ -6,6 +6,7 @@ import { printPath, questionPage, shopPage, shopPath } from '@/lib/links'
 import type { Region } from '@/lib/regions'
 import { BeenButton } from './BeenButton'
 import { Callers, Signboard } from './Deed'
+import { Stamps } from './Stamps'
 import styles from './Streets.module.css'
 
 export const STREETS = ['노랑 골목', '초록 골목', '파랑 골목', '빨강 골목'] as const
@@ -30,6 +31,7 @@ export function Streets({ region, menu, shops, models, week }: { region: Region;
           판을 깔 때마다 골목마다 세 집씩 나옵니다. 간판을 누르면 AI가 그 집을 몇 번 불렀는지 볼 수 있습니다. {weekText(week)}에 GenRank.com이 모은 답변
           기준입니다. 종이로 뽑아서 하려면 <Link href={printPath(region.slug, menu)}>인쇄판</Link>을 쓰세요.
         </p>
+        <Stamps region={{ slug: region.slug, nick: region.nick }} shops={shops} />
       </div>
       {([3, 2, 1, 0] as const).map((tier) => {
         const street = shops.filter((s) => s.tier === tier).reverse()

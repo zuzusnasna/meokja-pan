@@ -50,12 +50,6 @@
   margin: 0 0 -16px 24px;
 }
 
-/* 쏘는 AI는 옆으로 넘어져 있다 */
-.payer .can {
-  margin-bottom: -3px;
-  transform: translateY(5px) rotate(84deg);
-}
-
 .scene b {
   display: flex;
   align-items: center;

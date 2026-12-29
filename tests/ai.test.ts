@@ -10,7 +10,7 @@ const shops: Shop[] = Array.from({ length: 12 }, (_, i) => ({
   sign: `가게${i}`,
   kind: '한식',
   ais: i % 2 ? ['gpt', 'claude'] : ['gemini'],
-  hits: [1],
+  hits: i % 2 ? [1, 1] : [1],
   asked: 4,
   times: 1,
   price: 30_000 + i * 1000,
@@ -26,13 +26,9 @@ const game = (stage: Game['stage'], cash = 200_000): Game => {
   return g
 }
 
-describe('aiAction: AI는 자기가 부른 집에만 돈을 건다', () => {
-  it('부른 집이면 산다', () => expect(aiAction(game({ name: 'offer', shop: 1 }))).toEqual({ type: 'buy' }))
-  it('부르지 않은 집은 지나가고, 이유를 남긴다', () => {
-    const g = game({ name: 'offer', shop: 0 })
-    expect(aiAction(g)).toEqual({ type: 'pass' })
-    expect(play(g, { type: 'pass' })[0]!.event).toEqual({ type: 'passed', seat: 0, shop: 0, why: 'unknown' })
-  })
+describe('aiAction: AI는 자기에게 묻고, 자기가 댄 집에만 돈을 건다', () => {
+  it('제 차례에는 자기에게 묻는다', () => expect(aiAction(game({ name: 'ask' }))).toEqual({ type: 'ask', ai: 'gpt' }))
+  it('자기가 댄 집이면 산다', () => expect(aiAction(game({ name: 'offer', shop: 1 }))).toEqual({ type: 'buy' }))
   it('사고 나서 빈털터리가 되는 집은 사지 않는다', () => {
     const g = game({ name: 'offer', shop: 1 }, 35_000)
     expect(aiAction(g)).toEqual({ type: 'pass' })

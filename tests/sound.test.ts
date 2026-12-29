@@ -34,23 +34,23 @@ async function phone(userActivation?: { hasBeenActive: boolean }) {
 describe('효과음', () => {
   afterEach(() => vi.unstubAllGlobals())
 
-  it('주사위를 굴리면 소리가 나고 휴대폰이 떨린다', async () => {
+  it('통을 흔들면 소리가 나고 휴대폰이 떨린다', async () => {
     const { sound, vibrate } = await phone({ hasBeenActive: true })
-    sound('dice')
+    sound('shake')
     expect(made).toHaveBeenCalledOnce()
     expect(vibrate).toHaveBeenCalledOnce()
   })
 
   it('두던 판을 다시 열고 아직 화면을 누르지 않았으면 부르지 않는다', async () => {
     const { sound, vibrate } = await phone({ hasBeenActive: false })
-    sound('dice')
+    sound('shake')
     expect(made).not.toHaveBeenCalled()
     expect(vibrate).not.toHaveBeenCalled()
   })
 
   it('누른 적이 있는지 알려 주지 않는 브라우저에서도 소리가 난다', async () => {
     const { sound, vibrate } = await phone()
-    sound('dice')
+    sound('shake')
     expect(made).toHaveBeenCalledOnce()
     expect(vibrate).toHaveBeenCalledOnce()
   })

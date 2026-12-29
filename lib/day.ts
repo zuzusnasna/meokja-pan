@@ -13,5 +13,13 @@ export function dayText(day: string): string {
   return `${m}월 ${d}일`
 }
 
+const shift = (day: string, n: number) => new Date(Date.parse(`${day}T00:00:00Z`) + n * DAY).toISOString().slice(0, 10)
+
 /** '2026-12-31' → '2027-01-01' */
-export const nextDay = (day: string) => new Date(Date.parse(`${day}T00:00:00Z`) + DAY).toISOString().slice(0, 10)
+export const nextDay = (day: string) => shift(day, 1)
+
+/** 그날이 든 한 주의 월요일부터 일요일까지 */
+export function weekOf(day: string): string[] {
+  const sinceMonday = (new Date(`${day}T00:00:00Z`).getUTCDay() + 6) % 7
+  return Array.from({ length: 7 }, (_, i) => shift(day, i - sinceMonday))
+}

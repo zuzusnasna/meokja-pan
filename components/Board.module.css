@@ -1,13 +1,14 @@
+/* 길이는 모두 판 한 변(--b)에서 나온다. --k는 휴대폰 판에서 1px쯤 된다 */
 .board {
-  --k: calc(var(--b) / 374);
+  --k: calc(var(--b) / 360);
   position: relative;
+  display: grid;
+  grid-template: repeat(5, minmax(0, 1fr)) / repeat(5, minmax(0, 1fr));
+  gap: 1px;
   width: var(--b);
   height: var(--b);
-  display: grid;
-  grid-template: 18.72% repeat(4, 1fr) 18.72% / 18.72% repeat(4, 1fr) 18.72%;
-  background-color: var(--paper);
-  border: calc(var(--k) * 3) solid var(--ink);
-  transform-style: preserve-3d;
+  background: var(--rule);
+  border: 2.5px solid var(--ink);
 }
 
 .cell {
@@ -18,10 +19,9 @@
   min-width: 0;
   min-height: 0;
   padding: 0;
-  overflow: hidden;
   color: var(--ink);
   background: var(--paper-light);
-  border: calc(var(--k) * 1.4) solid var(--ink);
+  border: 0;
 }
 
 .cell:focus-visible {
@@ -29,22 +29,19 @@
   outline-offset: -3px;
 }
 
-.lit {
-  background: #ffe28a;
-}
-
+/* 말이 선 칸 */
 .lit::after,
 .pick::after {
   content: '';
   position: absolute;
   inset: 0;
-  border: calc(var(--k) * 3) solid var(--red);
+  border: 3px solid var(--red);
   pointer-events: none;
 }
 
 .pick::after {
   border-style: dashed;
-  border-width: calc(var(--k) * 2);
+  border-width: 2px;
   animation: blink 1s steps(2) infinite;
 }
 
@@ -55,39 +52,29 @@
 }
 
 .shop {
-  --w: calc(var(--k) * 56);
-  --h: calc(var(--k) * 40);
-  justify-content: space-between;
+  --w: calc(var(--k) * 64);
+  --h: calc(var(--k) * 34);
 }
 
-.wide {
-  --w: calc(var(--k) * 66);
-  --h: calc(var(--k) * 32);
-}
-
-.shop > :nth-child(2) {
-  flex: 1;
-}
-
+/* 물결 모양 차양. 골목의 색이다 */
 .awning {
   align-self: stretch;
-  height: calc(var(--k) * 12);
-  background: repeating-linear-gradient(90deg, var(--c) 0 calc(var(--k) * 8), var(--cream) calc(var(--k) * 8) calc(var(--k) * 16));
-  border-bottom: calc(var(--k) * 1.4) solid var(--ink);
+  height: calc(var(--k) * 13);
+  filter: drop-shadow(0 1px 0 rgb(43 29 20 / 0.3));
 }
 
-.wide .awning {
-  height: calc(var(--k) * 9);
-}
-
-.awning em {
+.awning::before {
+  content: '';
   display: block;
-  color: var(--red);
-  font: 400 calc(var(--k) * 10) / 1 var(--body);
-  letter-spacing: 1px;
-  text-align: center;
-  -webkit-text-stroke: calc(var(--k) * 2.5) var(--cream);
-  paint-order: stroke;
+  height: 100%;
+  background: linear-gradient(90deg, var(--c) 50%, #fff 50%) 0 0 / calc(200% / 7) 100%;
+  mask:
+    linear-gradient(#000 0 0) 0 0 / 100% 62% no-repeat,
+    radial-gradient(50% 100% at 50% 0, #000 97%, #0000) 0 100% / calc(100% / 7) 40% repeat-x;
+}
+
+.shop > :global([data-sign]) {
+  flex: 1;
 }
 
 .price {
@@ -95,108 +82,101 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  height: calc(var(--k) * 15);
-  color: #fff;
-  background: var(--c);
-  font: 600 calc(var(--k) * 10.5) / 1 var(--body);
-  letter-spacing: -0.02em;
+  height: calc(var(--k) * 19);
+  color: var(--ink-soft);
+  font: 600 max(13px, calc(var(--k) * 12)) / 1 var(--body);
+  letter-spacing: -0.03em;
 }
 
-.shop[style*='--yellow'] .price {
-  color: var(--ink);
-}
-
+/* 주인이 생긴 가게. 주인의 말과 밥값을 적는다 */
 .owned .price {
   justify-content: flex-end;
   padding-right: calc(var(--k) * 4);
-  color: var(--cream) !important;
+  color: var(--cream);
   background: var(--ink);
 }
 
-.owner {
+.price img {
   position: absolute;
-  left: calc(var(--k) * -2);
-  bottom: calc(var(--k) * -2);
-  width: calc(var(--k) * 25);
-  height: calc(var(--k) * 25);
+  left: calc(var(--k) * -7);
+  bottom: calc(var(--k) * -7);
+  width: calc(var(--k) * 38);
+  height: calc(var(--k) * 38);
 }
 
+.shop em {
+  position: absolute;
+  top: calc(var(--k) * 11);
+  color: var(--red);
+  font: 400 calc(var(--k) * 11) / 1 var(--body);
+  letter-spacing: 1px;
+}
+
+/* 고른 AI가 댈 수 있는 집. 자주 댄 집일수록 진하다 */
+.likely {
+  background: color-mix(in srgb, var(--mark) calc(var(--p) * 100% + 14%), var(--paper-light));
+}
+
+/* 통에서 나올 쪽지처럼 붙인다 */
+.odds {
+  position: absolute;
+  top: calc(var(--k) * -1);
+  right: calc(var(--k) * 2);
+  padding: 3px 4px 0;
+  color: var(--ink);
+  background: linear-gradient(var(--red) 2px, var(--sheet) 2px);
+  box-shadow: 0 1px 2px rgb(43 29 20 / 0.45);
+  font: 600 max(13px, calc(var(--k) * 13)) / 1.05 var(--body);
+  font-style: normal;
+  letter-spacing: -0.03em;
+}
+
+/* 통을 흔드는 동안 어느 집이 나올지 모르게 돌아가며 빛난다 */
+.board[data-shaking] .likely {
+  animation: flick 0.4s steps(1) infinite;
+  animation-delay: calc(var(--i) * -0.07s);
+}
+
+@keyframes flick {
+  0% {
+    background: var(--yellow);
+  }
+  34% {
+    background: var(--paper-light);
+  }
+}
+
+/* 이름을 맨 위에 두어 말이 서도 가려지지 않는다 */
 .corner {
-  justify-content: center;
+  justify-content: space-between;
+  padding: calc(var(--k) * 5) 0 calc(var(--k) * 6);
   background: var(--paper-dark);
 }
 
 .corner b {
-  font: 400 calc(var(--k) * 18) / 1.1 var(--jua);
-}
-
-/* 말이 서 있어도 이름이 보이게 아래에 적는다 */
-.start small {
-  order: -1;
-}
-
-.start b {
-  order: 1;
+  font: 400 calc(var(--k) * 18) / 1.15 var(--jua);
 }
 
 .corner small {
-  font: 600 calc(var(--k) * 9) / 1.3 var(--body);
+  color: var(--ink-soft);
+  font: 600 max(12px, calc(var(--k) * 12)) / 1.2 var(--body);
+  letter-spacing: -0.03em;
 }
 
 .art {
-  width: calc(var(--k) * 34);
-  height: calc(var(--k) * 22);
-}
-
-.card {
-  justify-content: center;
-  color: var(--red);
-  background: #fff7e0;
-}
-
-.card i {
-  height: calc(var(--k) * 20);
-  font: 400 calc(var(--k) * 44) / 0.95 var(--do);
-}
-
-.card span {
-  font: 400 calc(var(--k) * 14.5) / 1.1 var(--yeon);
+  width: calc(var(--k) * 36);
+  height: calc(var(--k) * 23);
 }
 
 .center {
   position: relative;
-  grid-area: 2 / 2 / 6 / 6;
-  overflow: hidden;
-  background: radial-gradient(circle, rgb(214 61 42 / 0.13) 1px, transparent 1.4px) 0 0 / 6px 6px;
-  border: calc(var(--k) * 1.4) solid var(--ink);
+  grid-area: 2 / 2 / 5 / 5;
+  background: var(--paper);
 }
 
-/* 주사위를 바로 눌러 굴린다. 같은 일을 하는 버튼이 아래에 있어 읽어 주는 기기에는 숨긴다. */
-.tap {
-  z-index: 1;
-  grid-area: 2 / 2 / 6 / 6;
-  background: none;
-  border: 0;
-}
-
-.foldV,
-.foldH {
-  position: absolute;
-  background: rgb(80 50 20 / 0.16);
-  box-shadow: 0 0 5px rgb(80 50 20 / 0.3);
-  pointer-events: none;
-}
-
-.foldV {
-  left: 50%;
-  top: 0;
-  bottom: 0;
-  width: 1px;
-}
-
-.foldH {
-  top: 50%;
-  left: 0;
-  right: 0;
-  height: 1px;
+@media (prefers-reduced-motion: reduce) {
+  .board[data-shaking] .likely,
+  .pick::after {
+    animation: none;
+  }
 }

@@ -39,6 +39,7 @@ export function regionMeta(slug: string, menu: Menu): Metadata {
   const region = regionOf(slug)
   if (!region) return {}
   const what = WHAT[menu]
+  const bill = menu === 'bap' ? '밥값' : '커피값'
   const pool = archive.pools[slug]![menu]
   const names = pool
     .slice(-4)
@@ -46,8 +47,8 @@ export function regionMeta(slug: string, menu: Menu): Metadata {
     .map((s) => s.sign)
     .join(', ')
   return pageMeta({
-    title: `${region.nick} ${what} 걸고 하는 밥값 내기 보드게임`,
-    description: `오늘 ${region.nick} ${menu === 'bap' ? '밥은' : '커피는'} 누가 쏠까요? 꼴찌가 ${menu === 'bap' ? '밥값' : '커피값'}을 내고 1등이 갈 집을 고릅니다. ${names} 등 AI가 추천한 ${pool.length}곳이 판에 오르고, AI도 자기가 추천한 집에만 돈을 겁니다. ${weekText(archive.week)} 측정, 출처 GenRank.com.`,
+    title: `AI를 주사위로 쓰는 ${region.nick} ${bill} 내기`,
+    description: `오늘 ${region.nick} ${menu === 'bap' ? '밥은' : '커피는'} 누가 쏠까요? AI 하나에게 ${josa(what, '을/를')} 물으면 그 AI가 실제로 댄 집 하나가 나오고, 말이 그 집으로 갑니다. ${names} 등 ${pool.length}곳이 판에 오르고, 꼴찌가 ${bill}을 냅니다. ${weekText(archive.week)} 측정, 출처 GenRank.com.`,
     url: boardPath(slug, menu),
   })
 }
@@ -75,7 +76,7 @@ export function matchMeta(slug: string, menu: Menu, day: string): Metadata {
   const board = `${region.nick} ${menu === 'bap' ? '밥판' : '커피판'}`
   return pageMeta({
     title: `${dayText(day)} ${board} AI 대국, ${josa(last, '이/가')} 쏩니다`,
-    description: `AI ${josa(native(modelsInOrder.length), '이/가')} 저마다 자기가 추천한 집에만 돈을 걸고 둔 ${board}입니다. 1등 ${josa(top, '이/가')} ${josa(game.board.shops[shop]!.sign, '을/를')} 고르고 꼴찌 ${josa(last, '이/가')} ${menu === 'bap' ? '밥값' : '커피값'}을 냅니다. 차례마다 굴린 주사위와 재산을 기보로 봅니다. ${weekText(archive.week)} 측정, 출처 GenRank.com.`,
+    description: `AI ${josa(native(modelsInOrder.length), '이/가')} 저마다 자기가 추천한 집에만 돈을 걸고 둔 ${board}입니다. 1등 ${josa(top, '이/가')} ${josa(game.board.shops[shop]!.sign, '을/를')} 고르고 꼴찌 ${josa(last, '이/가')} ${menu === 'bap' ? '밥값' : '커피값'}을 냅니다. 차례마다 어느 집을 댔고 재산이 어떻게 되었는지 기보로 봅니다. ${weekText(archive.week)} 측정, 출처 GenRank.com.`,
     url: matchPath(slug, menu),
     image: dayImage(matchPath(slug, menu), day),
   })
@@ -87,7 +88,7 @@ export function printMeta(slug: string, menu: Menu): Metadata {
   const what = WHAT[menu]
   return pageMeta({
     title: `${region.nick} ${what} 걸고 하는 종이 보드게임, A4 5장`,
-    description: `AI가 추천한 ${region.nick} ${what} 열두 곳으로 만든 종이 보드게임입니다. 판, 땅문서, 한마디 카드, 각서, 말, 주사위, 돈을 A4 다섯 장으로 뽑아 바로 놀 수 있습니다. 출처 GenRank.com.`,
+    description: `AI가 추천한 ${region.nick} ${what} 열두 곳으로 만든 종이 보드게임입니다. 판, 땅문서, AI가 댄 집이 적힌 주사위 여섯 개, 말, 각서, 돈을 A4 다섯 장으로 뽑아 바로 놀 수 있습니다. 출처 GenRank.com.`,
     url: printPath(slug, menu),
     image: `${boardPath(slug, menu)}/opengraph-image`,
   })

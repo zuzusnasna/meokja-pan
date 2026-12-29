@@ -11,7 +11,7 @@ import { JsonLd } from './JsonLd'
 import { MatchBook } from './MatchBook'
 import styles from './MatchPage.module.css'
 
-/** 오늘의 AI 대국 기보. 누가 쏘는지부터 차례마다 굴린 주사위까지 적는다. */
+/** 오늘의 AI 대국 기보. 누가 쏘는지부터 차례마다 어느 집을 댔는지까지 적는다. */
 export async function MatchPage({ region, menu }: { region: Region; menu: Menu }) {
   const { week, pools } = (await poolsOf(region.slug))!
   return (

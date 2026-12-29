@@ -8,9 +8,9 @@ import type { Metadata, Viewport } from 'next'
 import type { ReactNode } from 'react'
 import { SITE } from '@/lib/site'
 
-const title = '먹자판: 동네 맛집 걸고 하는 밥값 내기 보드게임'
+const title = '먹자판: AI를 주사위로 쓰는 밥값 내기'
 const description =
-  '오늘 밥은 누가 쏠까요? 동네 맛집을 사고파는 판에서 꼴찌가 밥값을 냅니다. AI 여섯 곳도 자기가 추천한 집에 돈을 걸고, 지면 각서를 씁니다. 전국 75개 동네, 날마다 새 판. 데이터 출처 GenRank.com.'
+  'AI에게 맛집을 물으면 물을 때마다 다른 집을 댑니다. 그래서 주사위로 씁니다. AI가 실제로 댄 집으로 말이 가고, 꼴찌가 오늘 밥값을 냅니다. 전국 75개 동네, 날마다 새 판. 데이터 출처 GenRank.com.'
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE),

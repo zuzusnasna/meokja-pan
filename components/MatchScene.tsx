@@ -26,7 +26,7 @@ export function MatchScene({ match, className = '' }: { match: Match; className?
                   </text>
                 </Flag>
               )}
-              <Figure kind={seat.piece as FigureKind} className={styles.can} />
+              <Figure kind={seat.piece as FigureKind} pose={s === payer ? 'down' : 'closed'} size={104} className={styles.can} />
               {worth >= unit / 2 && <Stack n={Math.round(worth / unit)} name={seat.name} gold={s === winner} className={styles.stack} />}
               <b>{seat.name}</b>
               <span>{worth === 0 ? '파산' : won(Math.round(worth / 10_000) * 10_000).replace(/원$/, '')}</span>

@@ -14,6 +14,9 @@ export interface First {
 /** 되풀이한 답을 견줄 때 보는 질문. '○○ 맛집 추천해 줘'와 '○○ 카페 추천해 줘'다 */
 export const ASKED: Record<Menu, string> = { bap: 'places-dining', coffee: 'places-cafes' }
 
+/** 이 판을 깐 질문의 GenRank.com 주소. questions는 그 동네에서 묻는 질문들이다 */
+export const questionOf = (questions: string[], menu: Menu) => questions.find((q) => leafOf(q) === ASKED[menu])
+
 /** 이름 하나가 다른 이름을 품고 있으면 한 집으로 본다. 두 글자는 우연히 겹칠 수 있어 뺀다. */
 export const sameShop = (a: string, b: string) => {
   const [short, long] = a.length < b.length ? [a, b] : [b, a]

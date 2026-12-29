@@ -2,17 +2,23 @@ import { expect, test, type Page } from '@playwright/test'
 import { finishedGame, hurry, savedGame } from './player'
 
 const part = (page: Page) => page.getByRole('region', { name: /^오늘의 AI 대국/ })
+const week = (page: Page) => page.getByRole('region', { name: '이번 주 쏜 AI' })
 /** 제목에서 쏘는 AI의 이름을 꺼낸다 */
 const payerOf = async (page: Page) => (await part(page).getByRole('heading', { level: 2 }).innerText()).match(/대국,\s(.+?)[이가] 쏩니다/)![1]!
 
-test('굴리는 단추 바로 아래에 오늘의 AI 대국 결과가 한 줄로 있고, 누르면 대국으로 간다', async ({ page }) => {
+test('판 아래에 이번 주에 쏜 AI가 날마다 한 칸씩 차 있고, 오늘 칸은 대국 결과와 같다', async ({ page }) => {
+  await page.clock.install({ time: new Date('2026-12-31T12:00:00+09:00') })
   await page.goto('/')
-  const line = page.getByRole('link', { name: /^오늘의 AI 대국.+쏩니다$/ })
-  await expect(line).toBeVisible()
-  expect((await line.boundingBox())!.height).toBeGreaterThanOrEqual(44)
-  expect(await line.innerText()).toContain(await payerOf(page))
-  await line.click()
-  await expect(part(page).getByRole('heading', { level: 2 })).toBeInViewport()
+  await expect(week(page).getByRole('listitem')).toHaveCount(7)
+  await expect(part(page).getByRole('article'), '오늘 판으로 바뀌었다').toContainText('2026년 12월 31일')
+  await expect(week(page).locator('[data-day=오늘]')).toContainText(await payerOf(page))
+  await expect(
+    week(page)
+      .locator('li')
+      .filter({ has: page.locator('img') }),
+    '월요일부터 오늘까지 넷이 찼다',
+  ).toHaveCount(4)
+  await expect(week(page).locator('[data-day=내일]')).toContainText('?')
 })
 
 test('스크립트가 꺼져 있어도 누가 1등이고 누가 쏘는지, 어느 집으로 가는지 읽는다', async ({ browser }) => {
@@ -30,7 +36,7 @@ test('스크립트가 꺼져 있어도 누가 1등이고 누가 쏘는지, 어�
   await context.close()
 })
 
-test('대국을 처음부터 다시 보고 나면 알려 준 결과와 같고, 바로 이어서 굴릴 수 있다', async ({ page }) => {
+test('대국을 처음부터 다시 보고 나면 알려 준 결과와 같고, 바로 이어서 둘 수 있다', async ({ page }) => {
   await hurry(page)
   await page.goto('/')
   const payer = await payerOf(page)
@@ -44,7 +50,7 @@ test('대국을 처음부터 다시 보고 나면 알려 준 결과와 같고, �
   await expect(page.getByText(`${payer}`, { exact: false }).filter({ hasText: '쏩니다' }).first()).toBeVisible()
   await expect(page.getByRole('dialog'), '사람이 두는 판의 결말은 뜨지 않는다').toHaveCount(0)
   expect(await savedGame(page), '다시 본 대국은 두던 판으로 남지 않는다').toBeNull()
-  await page.getByRole('button', { name: '나도 굴리기' }).click()
+  await page.getByRole('button', { name: '나도 한 판' }).click()
   await expect(page.getByRole('list', { name: '참가자와 남은 돈' }).getByRole('listitem')).toHaveCount(4)
   await expect(page.getByText('1/8라운드')).toBeVisible()
 })
@@ -77,22 +83,24 @@ test('내일 쏠 AI를 찍어 두면 다음 날 맞았는지 알려 주고 맞�
   await page.goto('/seoul-mapo')
   // 쪽은 다른 날에 만들었다. 오늘 판으로 바뀌는 동안에는 단추가 움직이므로 다 바뀐 다음에 누른다
   await expect(part(page).getByRole('article')).toContainText('2027년 1월 5일')
-  const pick = part(page).getByRole('group', { name: '내일은 누가 쏠까요?' })
+  const pick = week(page).getByRole('group', { name: '내일은 누가 쏠까요?' })
   await expect(pick.getByRole('button')).toHaveCount(6)
   await pick.getByRole('button', { name: 'GPT' }).click()
   await expect(pick.getByRole('button', { name: 'GPT' })).toHaveAttribute('aria-pressed', 'true')
-  await expect(part(page).getByText(/GPT.*찍었습니다/)).toBeVisible()
+  await expect(week(page).getByText(/^내일 쏠 AI로 GPT를 찍었습니다/)).toBeVisible()
+  await expect(week(page).locator('[data-day=내일]'), '찍은 AI가 내일 칸에 선다').toContainText('GPT')
 
   await page.clock.setFixedTime(new Date('2027-01-06T09:00:00+09:00'))
-  await page.reload()
+  await page.goto('/seoul-mapo')
   await expect(part(page).getByRole('heading', { level: 2 })).toBeVisible()
   const payer = await payerOf(page)
-  await expect(part(page).getByText(payer === 'GPT' ? /맞혔습니다/ : /빗나갔습니다/)).toBeVisible()
-  await expect(part(page).getByText(payer === 'GPT' ? '1번 찍어 1번 맞혔습니다' : '1번 찍어 0번 맞혔습니다')).toBeVisible()
+  await expect(week(page).getByText(payer === 'GPT' ? /맞혔습니다!/ : /빗나갔습니다/)).toBeVisible()
+  await expect(page.getByRole('link', { name: new RegExp(`오늘은 ${payer}[이가] 쏩니다`) }), '맨 위에서도 알려 준다').toBeInViewport({ ratio: 1 })
+  await expect(week(page).getByText(payer === 'GPT' ? '1번 찍어 1번 맞혔습니다' : '1번 찍어 0번 맞혔습니다')).toBeVisible()
   await expect(pick.getByRole('button', { name: 'GPT' }), '새 날에는 새로 찍는다').toHaveAttribute('aria-pressed', 'false')
 })
 
-test('기보 쪽에서 차례마다 몇을 굴려 무엇을 했는지 읽고, 재산이 어떻게 오르내렸는지 본다', async ({ page }) => {
+test('기보 쪽에서 차례마다 어느 집을 대서 무엇을 했는지 읽고, 재산이 어떻게 오르내렸는지 본다', async ({ page }) => {
   await page.goto('/seoul-mapo')
   const payer = await payerOf(page)
   await part(page).getByRole('link', { name: '기보 보기' }).click()

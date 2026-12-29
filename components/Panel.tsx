@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
-import { josa, won } from '@/lib/format'
+import { faceOf } from '@/lib/ais'
+import { won } from '@/lib/format'
 import { ownedBy, tollOf, type Action } from '@/lib/game/engine'
 import { DeedCard, tierStyle } from './Deed'
 import { Figure, type FigureKind } from './Figure'
@@ -11,6 +12,8 @@ interface Props {
   models: string[]
   /** 지금 사람이 무언가 할 차례인지 */
   human: boolean
+  /** 판 가운데에서 고른 AI */
+  chosen: string
   /** AI끼리 둔 대국을 다시 볼 때 아래에 놓는 단추 */
   watch?: ReactNode
   onAct: (action: Action) => void
@@ -18,17 +21,29 @@ interface Props {
   onOpen: (shop: number) => void
 }
 
-export function Panel({ view, models, human, watch, onAct, onSkip, onOpen }: Props) {
+/** 휴대폰에서는 '네이버 브리핑'을 '브리핑'으로 줄인다 */
+const Short = ({ name }: { name: string }) => {
+  const [, maker, rest] = name.match(/^(네이버 )(브리핑)$/) ?? [null, '', name]
+  return (
+    <>
+      {maker && <span className={styles.maker}>{maker}</span>}
+      {rest}
+    </>
+  )
+}
+
+/** 자리가 좁아 '13만 7천원'을 '13만7천'으로 줄인다 */
+const cash = (n: number) => won(n).replace(/ |원/g, '')
+
+/** 두는 동안 판 아래에 놓이는 종이. 남은 돈, 방금 벌어진 일, 땅문서, 그리고 지금 누를 단추 하나가 차례로 온다. */
+export function Panel({ view, models, human, chosen, watch, onAct, onSkip, onOpen }: Props) {
   const { game, focus, line, change } = view
   const { stage } = game
   const me = game.seats[game.turn]!
   const shop = focus === null ? null : game.board.shops[focus]!
-  const owned = focus !== null && game.plots[focus]!.owner >= 0
   const offer = human && stage.name === 'offer' ? game.board.shops[stage.shop]! : null
   const mine = me.kind === 'human' ? ownedBy(game, game.turn) : []
   const crowded = game.seats.length > 4
-  // 여섯이 앉으면 칸이 좁아 '13만 7천원'을 '13만7천'으로 줄인다
-  const cash = (n: number) => (crowded ? won(n).replace(/ |원/g, '') : won(n))
 
   return (
     <div className={styles.panel}>
@@ -42,12 +57,12 @@ export function Panel({ view, models, human, watch, onAct, onSkip, onOpen }: Pro
               className={`${i === game.turn && stage.name !== 'over' ? styles.on : ''} ${p.out ? styles.out : ''}`}
               aria-current={i === game.turn ? 'true' : undefined}
             >
-              <Figure kind={s.piece as FigureKind} />
-              <b>{s.name}</b>
+              <Figure kind={s.piece as FigureKind} size={48} />
+              <b>{s.ai ? <Short name={s.name} /> : s.name}</b>
               <span>{p.out ? '파산' : cash(p.cash)}</span>
               <small>{p.out ? '' : p.resting ? '줄 서는 중' : homes > 0 ? `가게 ${homes}` : '\u00a0'}</small>
               {change[i] !== 0 && (
-                <em key={`${view.throws}-${change[i]}-${p.cash}`} className={change[i]! > 0 ? styles.up : styles.down}>
+                <em key={p.cash} className={change[i]! > 0 ? styles.up : styles.down}>
                   {change[i]! > 0 ? '+' : ''}
                   {cash(change[i]!)}
                 </em>
@@ -63,36 +78,27 @@ export function Panel({ view, models, human, watch, onAct, onSkip, onOpen }: Pro
 
       <div className={styles.body}>
         {shop && focus !== null ? (
-          <DeedCard
-            shop={shop}
-            models={models}
-            value={owned ? `밥값 ${won(tollOf(game, focus))}` : won(shop.price)}
-            seal={view.seal}
-            onOpen={() => onOpen(focus)}
-          />
+          <DeedCard shop={shop} models={models} onOpen={() => onOpen(focus)} />
+        ) : human && stage.name === 'taxi' ? (
+          <p className={styles.tip}>판에서 가고 싶은 칸을 누르세요. 출발을 누르면 월급을 받습니다.</p>
+        ) : mine.length > 0 ? (
+          <>
+            {/* 넷부터는 두 줄이 되므로 제목 자리까지 쓴다 */}
+            <p id="mine" className={mine.length > 3 ? 'sr' : styles.title}>
+              {me.name}의 가게와 받을 밥값
+            </p>
+            <ul className={styles.mine} aria-labelledby="mine">
+              {mine.map((i) => (
+                <li key={i} style={tierStyle(game.board.shops[i]!)}>
+                  <span>{game.board.shops[i]!.sign}</span> <b>{won(tollOf(game, i))}</b>
+                </li>
+              ))}
+            </ul>
+          </>
+        ) : me.kind === 'human' ? (
+          <p className={styles.tip}>AI가 댄 집이 비어 있으면 살 수 있습니다. 남이 산 집이면 밥값을 냅니다.</p>
         ) : (
-          <div className={`${styles.idle} ${mine.length > 2 ? styles.many : ''}`}>
-            <Figure kind={me.piece as FigureKind} />
-            <div>
-              {human && stage.name === 'taxi' && <p>판에서 가고 싶은 칸을 누르세요. 출발을 누르면 월급을 받습니다.</p>}
-              {me.kind === 'human' && stage.name === 'roll' && mine.length === 0 && <p>빈 가게에 서면 살 수 있습니다. 남의 가게에 서면 밥값을 냅니다.</p>}
-              {stage.name !== 'taxi' && mine.length > 0 && (
-                <>
-                  <p id="mine">{me.name}의 가게와 받을 밥값</p>
-                  <ul className={styles.mine} aria-labelledby="mine">
-                    {mine.map((i) => (
-                      <li key={i}>
-                        <button type="button" style={tierStyle(game.board.shops[i]!)} onClick={() => onOpen(i)}>
-                          <span>{game.board.shops[i]!.sign}</span> <b>{won(tollOf(game, i))}</b>
-                        </button>
-                      </li>
-                    ))}
-                  </ul>
-                </>
-              )}
-              {!human && me.kind === 'ai' && <p>{josa(me.name, '은/는')} 자기가 추천한 집에만 돈을 겁니다.</p>}
-            </div>
-          </div>
+          <p className={styles.tip}>AI는 자기 통에서 나온 집만 삽니다.</p>
         )}
       </div>
 
@@ -108,9 +114,9 @@ export function Panel({ view, models, human, watch, onAct, onSkip, onOpen }: Pro
               지나간다
             </button>
           </>
-        ) : human && stage.name === 'roll' ? (
-          <button type="button" className={styles.go} data-go="roll" onClick={() => onAct({ type: 'roll' })}>
-            주사위 굴리기
+        ) : human && stage.name === 'ask' ? (
+          <button type="button" className={styles.go} data-go="ask" onClick={() => onAct({ type: 'ask', ai: chosen })}>
+            {faceOf(chosen).short}에게 묻기
           </button>
         ) : view.busy ? (
           <button type="button" className={styles.skip} onClick={onSkip}>

@@ -45,6 +45,14 @@ describe('자리 앉히기', () => {
     expect(first).toEqual(new Set(['가', '나', '다', '라']))
   })
 
+  it('지난번에 쏜 사람이 이번에도 앉으면 맨 먼저 묻는다', () => {
+    const board = deal(pool, 3)
+    const firsts = (first: string | null) =>
+      new Set(Array.from({ length: 20 }, (_, seed) => seatTable(board, ['가', '나', '다'], 3, AIS.slice(0, 1), seed * 101, first).seats[0]!.name))
+    expect(firsts('나')).toEqual(new Set(['나']))
+    expect(firsts('없는사람').size, '앉지 않은 사람이면 그대로 섞는다').toBe(3)
+  })
+
   it('같은 동네, 날, 차림, 번호면 같은 판이다', () => {
     expect(boardSeed('seoul-mapo', '2026-12-27', 'bap', 1)).toBe(boardSeed('seoul-mapo', '2026-12-27', 'bap', 1))
     expect(boardSeed('seoul-mapo', '2026-12-27', 'bap', 1), '다음 날에는 다른 판이 깔린다').not.toBe(boardSeed('seoul-mapo', '2026-12-28', 'bap', 1))

@@ -95,8 +95,7 @@
   align-items: center;
 }
 
-.spots svg,
-.spots i {
+.spots svg {
   flex: none;
   box-sizing: border-box;
   width: 72px;
@@ -106,14 +105,33 @@
   border: 2.5px solid var(--ink);
 }
 
-.spots i {
-  padding: 8px 0 0;
-  color: var(--red);
-  background: var(--card);
-  --drawn: 74px;
-  font: 400 var(--drawn) / 1 var(--do);
-  text-align: center;
-  overflow: hidden;
+/* 열린 통 옆에 확률이 나오는 까닭을 적는다 */
+.dice {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+}
+
+.dice img {
+  flex: none;
+  width: 124px;
+  height: auto;
+  margin: -32px 0 -16px -16px;
+}
+
+.dice p + p {
+  margin-top: 8px;
+}
+
+@media (max-width: 480px) {
+  .dice {
+    display: block;
+  }
+
+  .dice img {
+    float: right;
+    margin: -40px -8px 0 8px;
+  }
 }
 
 .price {
@@ -172,7 +190,7 @@
   text-align: center;
 }
 
-.cans svg {
+.cans img {
   width: 62px;
   height: 62px;
 }

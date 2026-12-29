@@ -1,34 +1,31 @@
 import type { CSSProperties, ReactNode } from 'react'
 import { LAYOUT, type Corner } from '@/lib/board/deal'
 import type { Shop } from '@/lib/board/pool'
-import { won } from '@/lib/format'
+import { countOf } from '@/lib/board/slips'
+import { percent, won } from '@/lib/format'
 import styles from './Board.module.css'
 import { Figure, type FigureKind } from './Figure'
 import { Sign } from './Sign'
 
 export const TIERS = ['yellow', 'green', 'blue', 'red'] as const
 
-/** 칸 번호 → 6×6 격자의 줄과 칸. 오른쪽 아래에서 시계 방향으로 돈다. */
+/** 칸 번호 → 5×5 격자의 줄과 칸. 오른쪽 아래에서 시계 방향으로 돈다. */
 export function gridOf(cell: number): [row: number, col: number] {
-  const step = cell % 5
+  const step = cell % 4
   return (
     [
-      [6, 6 - step],
-      [6 - step, 1],
+      [5, 5 - step],
+      [5 - step, 1],
       [1, 1 + step],
-      [1 + step, 6],
+      [1 + step, 5],
     ] as const
-  )[Math.floor(cell / 5) as 0 | 1 | 2 | 3] as [number, number]
+  )[Math.floor(cell / 4) as 0 | 1 | 2 | 3] as [number, number]
 }
-
-const CORNER = 70 / 374
-const SIDE = (1 - CORNER * 2) / 4
-const along = (n: number) => (n === 1 ? CORNER / 2 : n === 6 ? 1 - CORNER / 2 : CORNER + SIDE * (n - 1.5))
 
 /** 칸 한가운데 자리. 판 한 변을 1로 본다. */
 export function centerOf(cell: number): { x: number; y: number } {
   const [row, col] = gridOf(cell)
-  return { x: along(col), y: along(row) }
+  return { x: (col - 0.5) / 5, y: (row - 0.5) / 5 }
 }
 
 export const CORNERS: Record<Corner, { name: string; hint: string }> = {
@@ -44,80 +41,90 @@ export interface Mark {
   ownerName: string
   toll: number
   stamps: number
+  /** 주인이 지금 이 칸에 서 있는지. 그러면 작은 주인 그림은 겹치니 뺀다 */
+  home?: boolean
 }
 
 interface Props {
   shops: Shop[]
   salary: number
-  marks?: (Mark | null)[]
+  marks?: (Mark | null | undefined)[]
+  /** 고른 AI의 쪽지가 가게마다 몇 장인지. 주면 칸마다 나올 확률을 적는다 */
+  slips?: number[] | null
+  /** 통을 흔드는 동안에는 쪽지가 든 칸이 번갈아 빛난다 */
+  shaking?: boolean
   /** 지금 말이 선 칸 */
   lit?: number | null
   /** 고를 수 있는 칸. 택시를 탔을 때 쓴다 */
   choosing?: boolean
   onCell?: (cell: number) => void
-  /** 판 한가운데를 눌렀을 때. 주사위를 굴릴 차례에만 준다 */
-  onCenter?: () => void
   center?: ReactNode
   children?: ReactNode
   className?: string
 }
 
-export function Board({ shops, salary, marks = [], lit = null, choosing = false, onCell, onCenter, center, children, className = '' }: Props) {
+export function Board({
+  shops,
+  salary,
+  marks = [],
+  slips = null,
+  shaking = false,
+  lit = null,
+  choosing = false,
+  onCell,
+  center,
+  children,
+  className = '',
+}: Props) {
+  const all = slips ? countOf(slips) : 0
   return (
-    <div className={`${styles.board} ${className}`}>
+    <div className={`${styles.board} ${className}`} data-shaking={shaking || undefined}>
       {LAYOUT.map((cell, i) => {
         const [gridRow, gridColumn] = gridOf(i)
-        const style: CSSProperties = { gridRow, gridColumn }
         const state = `${i === lit ? styles.lit : ''} ${choosing && i !== lit ? styles.pick : ''}`
-        const common = { style, onClick: onCell && (() => onCell(i)), type: 'button' as const, 'data-cell': i }
+        const common = { onClick: onCell && (() => onCell(i)), type: 'button' as const, 'data-cell': i }
         if (cell.kind === 'corner') {
           const c = CORNERS[cell.corner]
-          const hint = cell.corner === 'start' ? `${c.hint} ${won(salary)}` : c.hint
+          const hint = cell.corner === 'start' ? `${c.hint} ${short(salary)}` : c.hint
           return (
             <button
               key={i}
               {...common}
-              className={`${styles.cell} ${styles.corner} ${cell.corner === 'start' ? styles.start : ''} ${state}`}
+              style={{ gridRow, gridColumn }}
+              className={`${styles.cell} ${styles.corner} ${state}`}
               aria-label={`${c.name}, ${hint}`}
             >
-              <CornerArt kind={cell.corner} />
               <b>{c.name}</b>
+              <CornerArt kind={cell.corner} />
               <small>{hint}</small>
-            </button>
-          )
-        }
-        if (cell.kind === 'card') {
-          return (
-            <button key={i} {...common} className={`${styles.cell} ${styles.card} ${state}`} aria-label="한마디 카드">
-              <i aria-hidden="true">“</i>
-              <span>한마디</span>
             </button>
           )
         }
         const shop = shops[cell.shop]!
         const mark = marks[cell.shop]
-        const tall = gridRow === 1 || gridRow === 6
+        const n = slips?.[cell.shop] ?? 0
+        const odds = n > 0 ? percent(n, all) : null
+        const about = mark ? `${mark.ownerName}의 가게, 밥값 ${won(mark.toll)}` : `땅값 ${won(shop.price)}`
         return (
           <button
             key={i}
             {...common}
-            className={`${styles.cell} ${styles.shop} ${tall ? styles.tall : styles.wide} ${mark ? styles.owned : ''} ${state}`}
-            style={{ ...style, '--c': `var(--${TIERS[shop.tier]})` } as CSSProperties}
-            aria-label={mark ? `${shop.sign}, ${mark.ownerName}의 가게, 밥값 ${won(mark.toll)}` : `${shop.sign}, 땅값 ${won(shop.price)}`}
+            className={`${styles.cell} ${styles.shop} ${mark ? styles.owned : ''} ${odds ? styles.likely : ''} ${state}`}
+            style={{ gridRow, gridColumn, '--c': `var(--${TIERS[shop.tier]})`, '--p': odds ? (n / all).toFixed(3) : 0, '--i': i } as CSSProperties}
+            aria-label={`${shop.sign}, ${about}${odds ? `, 나올 확률 ${odds}` : ''}`}
           >
-            <span className={styles.awning}>{mark && mark.stamps > 0 && <em aria-hidden="true">{'●'.repeat(mark.stamps)}</em>}</span>
+            <span className={styles.awning} />
+            {mark && mark.stamps > 0 && <em aria-hidden="true">{'●'.repeat(mark.stamps)}</em>}
             <Sign text={shop.sign} />
             <span className={styles.price}>
-              {mark && <Figure kind={mark.owner} className={styles.owner} />}
+              {mark && !mark.home && <Figure kind={mark.owner} size={38} />}
               {short(mark ? mark.toll : shop.price)}
             </span>
+            {odds && <i className={styles.odds}>{odds}</i>}
           </button>
         )
       })}
       <div className={styles.center}>{center}</div>
-      {onCenter && <button type="button" className={styles.tap} tabIndex={-1} aria-hidden="true" onClick={onCenter} />}
-      <span className={styles.foldV} aria-hidden="true" />
-      <span className={styles.foldH} aria-hidden="true" />
       {children}
     </div>
   )

@@ -19,7 +19,7 @@ test('결과와 각서에서도 글씨가 읽히고 단추마다 이름이 있�
   expect(await hurdles(page), '결과').toEqual([])
   await page.locator('[data-go=pick]').first().click()
   await page.locator('[data-go=thumb]').click({ delay: 900 })
-  await expect(page.getByRole('link', { name: '네이버 지도로 가기' })).toBeVisible()
+  await expect(page.getByRole('link', { name: '네이버 지도로 길 찾기' })).toBeVisible()
   expect(await hurdles(page), '각서').toEqual([])
 })
 
@@ -36,6 +36,6 @@ test('누르는 사이에 글꼴이 늦게 와서 자리가 밀려도 지장이 
   await page.locator('[data-go=thumb]').hover()
   await page.mouse.down()
   arrive()
-  await expect(page.getByRole('link', { name: '네이버 지도로 가기' })).toBeVisible()
+  await expect(page.getByRole('link', { name: '네이버 지도로 길 찾기' })).toBeVisible()
   await page.mouse.up()
 })
