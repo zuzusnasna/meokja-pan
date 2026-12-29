@@ -8,7 +8,7 @@
 
 **AI가 주사위가 되는 까닭은 물을 때마다 다른 집을 대기 때문입니다.** 같은 AI에게 같은 말로 네 번 물었더니, 네 번 다 같은 밥집을 맨 먼저 댄 것은 441번 가운데 42번뿐이었습니다. 버릇은 AI마다 다릅니다. 마포 판에 오르는 스무 집을 두고, 클로드는 여덟 번 물은 답마다 명태공과 두껍삼을 댔고 구글 AI 개요는 열두 집을 돌아가며 댔습니다. 그래서 누구에게 물을지가 승부입니다.
 
-**바로 하기: [meokja-pan.vercel.app](https://meokja-pan.vercel.app)**
+**바로 하기: [meokja-pan.vercel.app](https://meokja-pan.vercel.app)** · [시연 영상](https://youtu.be/Y02QEqHCg-E)
 
 ![휴대폰으로 연 마포 판. GPT에게 물으니 통조림이 열리고 마포옥이라고 적힌 쪽지가 나온다. 말이 마포옥으로 가고, 9만 4천원에 산다](docs/images/play.webp)
 
