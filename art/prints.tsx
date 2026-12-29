@@ -1,6 +1,6 @@
 /**
  * 통조림 라벨, 쪽지, 종이 말에 찍을 그림을 만든다. render.py가 이 그림을 통과 종이에 둘러 렌더링한다.
- *   npm run art
+ *   npm run art   (Blender가 필요하다. pip install bpy)
  * 라벨은 통 둘레를 한 바퀴 펼친 띠이고 한가운데가 앞이다. 치수는 shapes.json에서 셈한다.
  */
 import { chromium } from '@playwright/test'

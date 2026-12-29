@@ -16,6 +16,7 @@
     "test": "vitest run",
     "e2e": "playwright test",
     "snapshot": "node scripts/snapshot.ts",
+    "art": "vite build --logLevel warn --ssr art/prints.tsx --outDir art/out --emptyOutDir false && node art/out/prints.js && python3 art/render.py && node art/finish.ts",
     "format": "prettier --write \"{app,art,components,lib,scripts,tests,types}/**/*.{ts,tsx,css}\""
   },
   "dependencies": {

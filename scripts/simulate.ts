@@ -86,6 +86,20 @@ for (const humans of [1, 4]) {
   }
 }
 
+// 먼저 두는 자리가 유리하면 안 된다. 넷이 모두 같은 요령으로 둘 때 자리마다 1등을 하는 비율을 본다
+for (const name of ['골라 묻고 다 산다', '골라 묻고 아껴 산다', '아무에게나 묻고 다 산다']) {
+  const wins = [0, 0, 0, 0]
+  for (let n = 0; n < games; n++) {
+    const region = archive.regions[n % archive.regions.length]!
+    const seats: Seat[] = Array.from({ length: 4 }, (_, i) => ({ kind: 'human', name: `${i}`, piece: '' }))
+    let g = newGame(deal(archive.pools[region.slug]![n % 4 === 3 ? 'coffee' : 'bap'], n), seats, n * 7919)
+    const next = rng(n)
+    while (g.stage.name !== 'over') for (const f of play(g, act(g, STYLES[name]!, next))) g = f.game
+    wins[g.stage.ranking[0]!]!++
+  }
+  console.log(`넷이 모두 ${name} · 자리별 1등 ${wins.map((w) => percent(w, games)).join(' ')}`)
+}
+
 const league = archive.regions.flatMap(({ slug }) =>
   Array.from({ length: Math.ceil(games / 750) }, (_, i) => matchOf(archive.pools[slug]!.bap, models, { region: slug, day: `모의 ${i}`, menu: 'bap' })),
 )
